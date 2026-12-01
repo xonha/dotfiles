@@ -1,0 +1,44 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "theme": "system",
+  "autoupdate": false,
+  "plugins": [
+    "@cortexkit/opencode-anthropic-auth@2.17.1"
+  ],
+  "mcp": {
+    "miro": {
+      "type": "remote",
+      "url": "https://mcp.miro.com/",
+      "enabled": true
+    },
+    "slack": {
+      "type": "remote",
+      "url": "https://mcp.slack.com/mcp",
+      "enabled": true,
+      "oauth": {
+        "clientId": "{env:SLACK_MCP_CLIENT_ID}",
+        "clientSecret": "{env:SLACK_MCP_CLIENT_SECRET}",
+        "redirectUri": "http://127.0.0.1:19876/mcp/oauth/callback",
+        "scope": "search:read channels:history groups:history im:history mpim:history chat:write users:read canvases:read canvases:write reactions:write"
+      }
+    },
+    "servers": {
+      "datadog": {
+        "type": "remote",
+        "url": "https://mcp.datadoghq.com/v1/mcp"
+      },
+      "sentry": {
+        "type": "remote",
+        "url": "https://mcp.sentry.dev/mcp"
+      },
+      "notion": {
+        "type": "remote",
+        "url": "https://mcp.notion.com/mcp"
+      },
+      "n8n": {
+        "type": "remote",
+        "url": "{env:N8N_MCP_URL}"
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+# Override of /usr/lib/udev/rules.d/99-steamos-automount.rules (same filename
+# in /etc/udev/rules.d replaces the image copy). Identical to upstream except
+# that it skips the media HD, which /etc/fstab mounts at /run/media/system/hd.
+# Without the skip, the SteamOS script runs fsck on the disk during boot and
+# mounts it at /run/media/<user>/hd, racing and breaking the system mount.
+
+KERNEL!="mmcblk*|sd*",          GOTO="steamos_automount_end"
+ENV{ID_FS_USAGE}!="filesystem", GOTO="steamos_automount_end"
+ENV{ID_FS_UUID}=="545d7008-0382-4acc-81a6-fd11e1195bbf", GOTO="steamos_automount_end"
+
+# The service expects to be asynchronous and shouldn't block udev rules
+ACTION=="add",    RUN+="/usr/bin/systemd-run --no-block --collect /usr/libexec/hwsupport/block-device-event.sh add %k"
+ACTION=="remove", RUN+="/usr/bin/systemd-run --no-block --collect /usr/libexec/hwsupport/block-device-event.sh remove %k"
+
+LABEL="steamos_automount_end"

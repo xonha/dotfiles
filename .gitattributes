@@ -1,0 +1,7 @@
+# Keep generated GTK themes and third-party Omarchy plugins out of GitHub's
+# language statistics, so they reflect the code maintained here.
+config/darkppuccin/** linguist-vendored
+config/tinta-dark/** linguist-vendored
+config/tinta-light/** linguist-vendored
+omarchy/plugins/intelligentwolf.*/** linguist-vendored
+omarchy/plugins/rtome85.*/** linguist-vendored

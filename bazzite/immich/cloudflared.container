@@ -1,0 +1,19 @@
+[Unit]
+StartLimitIntervalSec=0
+Description=Cloudflare Tunnel for Immich
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=docker.io/cloudflare/cloudflared:2026.11.2
+ContainerName=cloudflared-immich
+Network=host
+EnvironmentFile=%h/.config/cloudflared/immich.env
+Exec=tunnel --no-autoupdate run
+
+[Service]
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

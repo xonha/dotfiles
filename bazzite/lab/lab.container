@@ -1,0 +1,54 @@
+[Unit]
+StartLimitIntervalSec=0
+Description=Lab — Arch Linux development environment
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=localhost/lab:latest
+ContainerName=lab
+HostName=lab
+
+UserNS=keep-id:uid=1000,gid=1000
+# Startup creates SSH host keys; remote sessions log in as henrique.
+User=root
+
+Volume=lab-home.volume:/home/henrique:Z
+Volume=%h/lab/workspace:/workspace:Z
+Volume=%h/.ssh/authorized_keys:/run/host_ssh_key:ro,Z
+
+PublishPort=2224:22
+
+# Detect an SSH daemon that is listening but no longer completing the banner
+# handshake. An unhealthy container is killed so systemd can restart it.
+# Ten failures (about five minutes) ride out a heavily loaded host; three
+# killed a working Lab during an image build.
+HealthCmd=/usr/bin/bash -c 'exec 3<>/dev/tcp/127.0.0.1/22; IFS= read -r -t 3 banner <&3; [[ "$banner" == SSH-* ]]'
+HealthInterval=30s
+HealthStartPeriod=60s
+HealthRetries=10
+HealthOnFailure=kill
+
+# Nested rootless Podman: fuse and tun back its storage and pasta networking,
+# SELinux labels would block the inner mounts, and the inner containers need
+# to mount a fresh /proc, which masked paths prevent. crun sets each inner
+# container's hostname, and the default seccomp profile denies sethostname.
+AddDevice=/dev/fuse
+AddDevice=/dev/net/tun
+SecurityLabelDisable=true
+Unmask=ALL
+SeccompProfile=unconfined
+
+WorkingDir=/workspace
+Memory=14g
+PidsLimit=4096
+Environment=LANG=C.UTF-8
+Environment=LC_ALL=C.UTF-8
+
+[Service]
+Restart=on-failure
+RestartSec=30
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target
