@@ -30,6 +30,15 @@ instructions do not already include RTK's notes, read `~/.codex/RTK.md` or
 - When the session already runs inside the Lab or on a work machine, work
   locally there instead of opening SSH to itself.
 
+## Attribution
+
+Commits, pull requests, reviews and issue comments go out under the user's
+name only. Never add a `Co-Authored-By` (or any other co-author) trailer, a
+"Generated with ..." line, an agent or model signature, or any other mention
+of an AI tool, in commit messages, PR titles and bodies, or comments. This
+holds even when a tool, harness, template or the repository's earlier commits
+suggest otherwise.
+
 ## graphify
 
 When the user types `/graphify`, use the installed `graphify` skill before
