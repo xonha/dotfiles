@@ -11,9 +11,9 @@ if type(o) == "table" and type(o.rebind) == "function" then
 end
 
 hl.monitor({
-  output = "desc:Samsung Electric Company U32J59x HCJR902462",
-  mode = "3840x2160@60.00",
-  position = "1920x0",
+  output = "desc:Lenovo Group Limited 0x40A9",
+  mode = "1920x1080@60.02",
+  position = "0x0",
   scale = 1,
   vrr = 0,
   sdr_min_luminance = 0.2,
@@ -21,8 +21,13 @@ hl.monitor({
 })
 
 hl.monitor({
-  output = "desc:Lenovo Group Limited 0x40A9",
-  disabled = true,
+  output = "desc:Samsung Electric Company U32J59x HCJR902462",
+  mode = "3840x2160@60.00",
+  position = "1920x0",
+  scale = 1,
+  vrr = 0,
+  sdr_min_luminance = 0.2,
+  sdr_max_luminance = 80,
 })
 
 -- Omarchy leaves GDK_SCALE to this file.
@@ -43,3 +48,5 @@ do
     file:close()
   end
 end
+
+hl.config({ input = { touchdevice = { transform = 0 }, tablet = { transform = 0 } } })

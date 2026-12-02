@@ -28,6 +28,14 @@ Never commit or merge into `main`; the next sync discards it.
 
 Then run `packaging/fork/sync.sh` (dry run) and `packaging/fork/sync.sh --push`. It rebases `fork/base` onto upstream `main`, rebuilds `main`, force-pushes both with leases, and points `remote/main` at upstream `main`. It stops at conflicts that `git rerere` cannot replay; resolve them in the printed worktree and run it again. Pushing, syncing and tagging need Henrique's approval.
 
+## Upstream pull request screenshots
+
+Every upstream pull request that changes something visible includes screenshots of the change; do not open one without them. Capture them on Henrique's phone, never with mockups or generated images:
+
+- Ask Henrique to turn on Wireless debugging and share the pairing and connect ports, then from the Lab run `~/android-sdk/platform-tools/adb pair <phone-ip>:<pair-port> <code>` and `adb connect <phone-ip>:<connect-port>`. The ports change each time debugging is enabled.
+- Install the feature branch's debug build (`./gradlew :androidApp:installDebug`), which installs `com.metrolist.music.debug` beside the release app, and capture with `adb exec-out screencap -p > <name>.png`. Show the before and after state, the new setting, and each meaningful variant.
+- Commit the images to the `pr-screenshots` branch of `xonha/metrolist`, named `<feature>-<state>.png`, and embed them in the body through `https://raw.githubusercontent.com/xonha/metrolist/pr-screenshots/<name>.png` in an HTML table with a header row and `width="240"`.
+
 ## Releases
 
 - Tag a `main` commit `arch-<appVersion>-<pkgrel>` (for example `arch-14.0.1-4`), increasing `<pkgrel>` for each build of the same `appVersion`. Never change `appVersion`.
