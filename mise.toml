@@ -46,6 +46,8 @@
 "~/.codex/AGENTS.override.md" = "ai/AGENTS.md"
 "~/.config/opencode/AGENTS.md" = "ai/AGENTS.md"
 "~/.config/opencode/opencode.json" = "config/opencode/opencode.json"
+# Agent roles (ai/docs/agent_roles.md); Claude Code reads ai/agents via ~/.claude.
+"~/.config/opencode/agents" = "config/opencode/agents"
 
 # Podman
 "~/.config/containers/containers.conf.d/10-compose.conf" = "config/containers/compose.conf"
