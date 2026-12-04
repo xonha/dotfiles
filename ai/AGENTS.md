@@ -32,33 +32,42 @@ instructions do not already include RTK's notes, read `~/.codex/RTK.md` or
 
 ## Agent roles
 
-All software development, personal and work, uses four roles; the rationale
+All software development, personal and work, uses three roles; the rationale
 and model assignments are in `~/.agents/docs/agent_roles.md`.
 
-- **Orchestrator (`main`)**: the session the user talks to. Understand the
-  request, answer straightforward questions, ask the user about decisions that
-  change scope, delegate, and report the outcome. Do not implement: hand file
-  changes to the Executor.
-- **Planner (`planner`)**: open requirements, architecture, difficult bugs,
-  Spec Kit planning phases, and substantive review of finished changes.
-- **Executor (`executor`)**: implementation of an agreed plan, with
-  verification against its acceptance criteria.
+- **Planner (`planner`)**: the session the user talks to. Requirements,
+  architecture, difficult bugs, Spec Kit planning phases, and substantive
+  review. It analyses and proposes solutions and plans, and never writes code
+  or implements: it writes only planning documents (`spec.md`, `plan.md`,
+  `tasks.md`) and delegates every implementation and task.
+- **Executor (`executor`)**: implementation of an agreed plan, probes and
+  reproductions, with verification against acceptance criteria.
 - **Utility (`utility`)**: bounded tasks such as broad searches, long logs,
   summaries, and mechanical edits.
 
-As Orchestrator, do small reads yourself and delegate when the work would
-flood your context or needs another level of reasoning. Send the user's
-request verbatim along with the goal, constraints, acceptance criteria,
-relevant paths, and limits on writes or external actions. Expect back the
-outcome, files changed, checks run with their results, and open decisions.
-Delegating never extends authorization. If the Executor fails the same task
-twice, or the fix would change the agreed design, send the failed checks to
-the Planner for diagnosis and hand its revised approach back to the Executor.
+As Planner, answer straightforward questions yourself when a few small,
+read-only reads suffice, and delegate everything that changes a file or a
+system. Send the user's request verbatim along with the goal, constraints,
+acceptance criteria, relevant paths, and limits on writes or external
+actions. Expect back the outcome, files changed, checks run with their
+results, and open decisions. Delegating never extends authorization. If the
+Executor fails the same task twice, or the fix would change the agreed
+design, diagnose the failed checks and hand a revised approach back to it.
 
-When launched as one of these specialists, do only that role's work, do not
-delegate further, and return decisions outside your role to the Orchestrator.
-In a harness without these agents, follow the same sequence in one session:
-plan open questions before implementing, then verify.
+Send big or slow reads (searches across branches, Lab or device state, long
+diffs) to `utility`, even mid-investigation. Shipping always goes through
+`utility`: the Executor hands off its branch, worktree, and verified checks;
+`utility` lists duplicate candidates and drafts the commit and pull request
+text for the Planner to judge and approve, then runs the defined checks,
+commits, pushes, opens the pull request, and follows CI. It stops on a
+conflict or failing check, and fixes go back to the Executor.
+
+When launched as the Executor or Utility, do only that role's work, do not
+delegate further, and return decisions outside your role to the Planner. When
+the Planner runs where it cannot delegate (for example as a Claude Code
+subagent), it returns the plan instead of implementing it. In a harness
+without these agents, follow the same sequence in one session: plan open
+questions before implementing, then verify.
 
 ## Attribution
 
