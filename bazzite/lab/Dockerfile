@@ -12,7 +12,7 @@ COPY bazzite/lab/containers.conf /etc/containers/containers.conf.d/10-lab.conf
 RUN pacman -Syu --noconfirm \
     && pacman -S --noconfirm --needed \
       base-devel git curl openssh sudo less which unzip zip ca-certificates \
-      python python-pip github-cli kitty-terminfo
+      python python-pip github-cli kitty-terminfo mesa fontconfig
 
 # Set UTF-8 locale so Neovim renders Unicode/Nerd Font glyphs correctly
 ENV LANG=C.UTF-8
