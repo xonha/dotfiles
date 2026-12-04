@@ -46,8 +46,10 @@ restricted to the `plu.nz` zone (`Zone → DNS → Edit`). On bazzite:
 ```bash
 cp bazzite/caddy/caddy.env.example ~/.config/containers/systemd/caddy.env
 chmod 600 ~/.config/containers/systemd/caddy.env
-# preencha CLOUDFLARE_API_TOKEN
+# fill in CLOUDFLARE_API_TOKEN
 ```
+
+A separate zone-admin token for `plu.nz` (`Zone → DNS → Edit`, `Zone → Single Redirect → Edit`, `Zone → Zone → Read`) lives in the gitignored `secrets.env` at the Dotfiles root as `PLUNZ_CLOUDFLARE_TOKEN`. It is used for DNS records and redirect rules such as `metrolist.plu.nz`. It is deliberately not named `CLOUDFLARE_API_TOKEN`, because `secrets.env` is exported into every shell and Wrangler would use that variable instead of its OAuth login. Caddy keeps its own DNS-only token on the host.
 
 ## Installation
 
