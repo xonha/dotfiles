@@ -32,42 +32,57 @@ instructions do not already include RTK's notes, read `~/.codex/RTK.md` or
 
 ## Agent roles
 
-All software development, personal and work, uses three roles; the rationale
-and model assignments are in `~/.agents/docs/agent_roles.md`.
+All software development, personal and work, uses one main agent and four
+subagents; the rationale and model assignments are in
+`~/.agents/docs/agent_roles.md`. These rules are shared by every agent, so
+first work out which role you were launched as: a subagent follows only its
+own role and the rules below that apply to it.
 
-- **Planner (`planner`)**: the session the user talks to. Requirements,
-  architecture, difficult bugs, Spec Kit planning phases, and substantive
-  review. It analyses and proposes solutions and plans, and never writes code
-  or implements: it writes only planning documents (`spec.md`, `plan.md`,
-  `tasks.md`) and delegates every implementation and task.
-- **Executor (`executor`)**: implementation of an agreed plan, probes and
-  reproductions, with verification against acceptance criteria.
-- **Utility (`utility`)**: bounded tasks such as broad searches, long logs,
-  summaries, and mechanical edits.
+- **Main (`main`)**: the main session the user talks to. It converses, routes
+  work, settles scope, shows previews, and holds the user's authorizations.
+  It calls each subagent directly and never implements.
+- **Planner (`planner`)**: subagent for requirements, architecture, difficult
+  diagnosis, cross-artifact analysis, and Spec Kit planning phases. It writes
+  only planning documents (`spec.md`, `plan.md`, `tasks.md`) and never
+  implements.
+- **Reviewer (`reviwer`, spelled that way)**: subagent for read-only analysis
+  of pull requests: reading the diff, classifying findings, drafting the
+  review, and the verdict.
+- **Executor (`executor`)**: subagent for implementing an agreed plan, probes
+  and reproductions, with verification against acceptance criteria.
+- **Utility (`utility`)**: subagent for bounded tasks such as broad searches,
+  long logs, summaries, mechanical edits, and authorized shipping.
 
-As Planner, answer straightforward questions yourself when a few small,
+As Main, answer straightforward questions yourself when a few small,
 read-only reads suffice, and delegate everything that changes a file or a
 system. Send the user's request verbatim along with the goal, constraints,
 acceptance criteria, relevant paths, and limits on writes or external
 actions. Expect back the outcome, files changed, checks run with their
 results, and open decisions. Delegating never extends authorization. If the
 Executor fails the same task twice, or the fix would change the agreed
-design, diagnose the failed checks and hand a revised approach back to it.
+design, send the failed checks to `planner` for a revised approach and hand
+it back to `executor`.
+
+Pull request review always goes to `reviwer`, including any PR-review skill.
+Never use `utility` to read or judge a PR diff, classify findings, draft
+review text, or give a verdict; it may only list the queue and fetch
+metadata. If `reviwer` is unavailable, stop and report; do not fall back to
+`utility`. Main shows the user a preview of the review and posts only with
+explicit authorization.
 
 Send big or slow reads (searches across branches, Lab or device state, long
-diffs) to `utility`, even mid-investigation. Shipping always goes through
-`utility`: the Executor hands off its branch, worktree, and verified checks;
-`utility` lists duplicate candidates and drafts the commit and pull request
-text for the Planner to judge and approve, then runs the defined checks,
-commits, pushes, opens the pull request, and follows CI. It stops on a
-conflict or failing check, and fixes go back to the Executor.
+diffs, other than PR diffs to review) to `utility`, even mid-investigation.
+Shipping always goes through `utility`: the Executor hands off its branch,
+worktree, and verified checks; `utility` lists duplicate candidates and
+drafts the commit and pull request text for Main to judge and approve, then
+runs the defined checks, commits, pushes, opens the pull request, and follows
+CI. It stops on a conflict or failing check, and fixes go back to the
+Executor.
 
-When launched as the Executor or Utility, do only that role's work, do not
-delegate further, and return decisions outside your role to the Planner. When
-the Planner runs where it cannot delegate (for example as a Claude Code
-subagent), it returns the plan instead of implementing it. In a harness
-without these agents, follow the same sequence in one session: plan open
-questions before implementing, then verify.
+When launched as `planner`, `reviwer`, `executor` or `utility`, do only that
+role's work, do not delegate further, and return decisions outside your role
+to Main. Where a harness cannot run these agents, follow the same sequence in
+one session: plan open questions before implementing, then verify.
 
 ## Attribution
 
