@@ -1,62 +1,62 @@
 # InstaMiners
 
-Servidor Minecraft Java **Fabric 26.2**, estilo vanilla+ / quality of life, hospedado no `bazzite` e administrado pelo Crafty Controller.
+**Fabric 26.2** Minecraft Java server, vanilla+ / quality-of-life style, hosted on `bazzite` and administered by Crafty Controller.
 
-## Acesso
+## Access
 
-| Item | Valor |
+| Item | Value |
 |---|---|
-| Endereço do jogo | `bazzite:25565` |
-| Painel Crafty | `https://bazzite:8443` |
-| Rede | Tailscale |
-| Tipo de conta | Online e offline/pirata (`online-mode=false`) |
+| Game address | `bazzite:25565` |
+| Crafty panel | `https://bazzite:8443` |
+| Network | Tailscale |
+| Account type | Online and offline/cracked (`online-mode=false`) |
 
-O servidor fica acessível apenas pela tailnet; não há port-forwarding público.
+The server is reachable only over the tailnet; there is no public port-forwarding.
 
-## Configuração do mundo
+## World configuration
 
-| Propriedade | Valor |
+| Property | Value |
 |---|---|
 | Loader | Fabric 0.19.5 |
 | Minecraft | 26.2 |
 | Java | 25 |
-| Modo | Survival |
-| Dificuldade | Hard |
-| Tipo de mundo | Normal, seed aleatório |
-| Porta | 25565 |
-| Jogadores máximos | 20 |
-| Distância de visão/simulação | 10 chunks |
-| Memória | 4–8 GB |
-| Autostart e crash detection | Ligados |
+| Mode | Survival |
+| Difficulty | Hard |
+| World type | Normal, random seed |
+| Port | 25565 |
+| Max players | 20 |
+| View/simulation distance | 10 chunks |
+| Memory | 4–8 GB |
+| Autostart and crash detection | On |
 | MOTD | `Minerando pelo meme!` |
 
-O mundo atual foi gerado em 4 de setembro de 2026. Para gerar outro, pare o Crafty, apague apenas `world/` dentro da pasta do servidor e inicie-o de novo.
+The current world was generated on September 4, 2026. To generate another one, stop Crafty, delete only `world/` inside the server folder and start it again.
 
-## Identidade visual
+## Visual identity
 
-- Nome no Crafty: **InstaMiners**
+- Name in Crafty: **InstaMiners**
 - MOTD: **Minerando pelo meme!**
-- Ícone exibido no cliente: [`instaminers-server-icon.png`](instaminers-server-icon.png), PNG 64×64 derivado de `instagrau.jpeg` com redução pixelada.
+- Icon shown in the client: [`instaminers-server-icon.png`](instaminers-server-icon.png), 64×64 PNG derived from `instagrau.jpeg` with pixelated downscaling.
 
-## Mods do servidor
+## Server mods
 
-| Mod | Finalidade |
+| Mod | Purpose |
 |---|---|
-| Fabric API | Base para mods Fabric |
-| Carry On | Carregar baús, máquinas e alguns mobs |
-| RightClickHarvest | Colher e replantar com botão direito |
-| Architectury API + JamLib | Dependências do RightClickHarvest |
-| Clumps | Agrupa orbes de XP e reduz lag |
-| Jade | Informações de blocos e entidades |
-| Lithium | Otimizações da lógica do jogo |
-| FerriteCore | Menor consumo de memória |
-| Skin Restorer | Restaura skins em modo offline |
+| Fabric API | Base for Fabric mods |
+| Carry On | Carry chests, machines and some mobs |
+| RightClickHarvest | Harvest and replant with right click |
+| Architectury API + JamLib | Dependencies of RightClickHarvest |
+| Clumps | Groups XP orbs and reduces lag |
+| Jade | Block and entity information |
+| Lithium | Game logic optimizations |
+| FerriteCore | Lower memory usage |
+| Skin Restorer | Restores skins in offline mode |
 
-## Mods do cliente
+## Client mods
 
-Cada jogador precisa de **Fabric 26.2**. Para compatibilidade com o servidor, instale no cliente Fabric API, Carry On e JamLib; sem eles aparecem avisos no log e funções sincronizadas do Carry On não são enviadas ao cliente.
+Each player needs **Fabric 26.2**. For compatibility with the server, install Fabric API, Carry On and JamLib on the client; without them warnings appear in the log and Carry On's synchronized features are not sent to the client.
 
-Estes mods são apenas de cliente e são recomendados:
+These mods are client-only and recommended:
 
 ```text
 Mouse Tweaks
@@ -76,28 +76,28 @@ ImmediatelyFast
 Entity Culling
 ```
 
-Use sempre builds filtradas para **Minecraft 26.2 + Fabric** no Modrinth. Não instale Sodium, ImmediatelyFast ou Entity Culling no servidor: são otimizações de renderização do cliente.
+Always use builds filtered for **Minecraft 26.2 + Fabric** on Modrinth. Do not install Sodium, ImmediatelyFast or Entity Culling on the server: they are client rendering optimizations.
 
-## Skins em modo offline
+## Skins in offline mode
 
-Como `online-mode=false`, o Minecraft não autentica perfis pelo Mojang e não atribui automaticamente uma skin à conta. O Skin Restorer está configurado para buscar a skin a cada login, nesta ordem:
+Because `online-mode=false`, Minecraft does not authenticate profiles through Mojang and does not automatically assign a skin to the account. Skin Restorer is configured to fetch the skin at each login, in this order:
 
 1. Mojang;
 2. Ely.by.
 
-Ele não sobrescreve uma skin que já esteja salva. Depois de instalar ou alterar uma skin, reconecte ao servidor. Para uma conta offline sem skin registrada no Mojang, associe o mesmo nome de usuário no Ely.by.
+It does not overwrite a skin that is already saved. After installing or changing a skin, reconnect to the server. For an offline account without a skin registered with Mojang, associate the same username on Ely.by.
 
-## Operação e arquivos
+## Operation and files
 
-O Crafty roda como um container Podman rootless; o servidor não é um container separado. Os dados ficam em `~/.local/share/crafty/` no `bazzite`:
+Crafty runs as a rootless Podman container; the server is not a separate container. The data lives in `~/.local/share/crafty/` on `bazzite`:
 
-| Caminho | Conteúdo |
+| Path | Contents |
 |---|---|
-| `servers/1e9f95b5-c01c-4b3e-8cfc-709f21c255e1/` | Mundo, mods e configurações do InstaMiners |
-| `backups/` | Backups do Crafty |
-| `config/` | Banco de dados e configurações do Crafty |
+| `servers/1e9f95b5-c01c-4b3e-8cfc-709f21c255e1/` | World, mods and settings of InstaMiners |
+| `backups/` | Crafty backups |
+| `config/` | Crafty database and settings |
 
-Comandos úteis no `bazzite`:
+Useful commands on `bazzite`:
 
 ```bash
 systemctl --user status crafty.service
@@ -105,7 +105,7 @@ systemctl --user restart crafty.service
 tail -f ~/.local/share/crafty/servers/1e9f95b5-c01c-4b3e-8cfc-709f21c255e1/logs/latest.log
 ```
 
-Os arquivos do servidor pertencem ao namespace rootless do Podman. Para corrigir permissões após uma manipulação manual:
+The server files belong to Podman's rootless namespace. To fix permissions after a manual change:
 
 ```bash
 podman unshare chown -R 1000:0 \

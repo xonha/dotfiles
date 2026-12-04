@@ -1,11 +1,11 @@
 # Dotfiles
 
-Configuração pessoal para Arch, instalada com mise. O instalador detecta
-o Omarchy e preserva os componentes que ele administra (shell, Foot, navegador
-e gerenciador de arquivos). As configurações de usuário do Hyprland são
-versionadas neste repositório e aplicadas após os padrões do Omarchy.
+Personal configuration for Arch, installed with mise. The installer detects
+Omarchy and preserves the components it manages (shell, Foot, browser
+and file manager). The user's Hyprland configuration is
+versioned in this repository and applied after the Omarchy defaults.
 
-## Instalação
+## Installation
 
 ```bash
 git clone https://github.com/henriqueluhm/dotfiles.git "$HOME/dotfiles"
@@ -13,35 +13,35 @@ cd "$HOME/dotfiles"
 ./omarchy/setup.sh
 ```
 
-O instalador configura a base de terminal e permite escolher a instalação do
-desktop. O setup verifica e instala `yay` quando necessário antes dos estágios
-que usam o AUR. No Omarchy, o perfil legado do Kitty
-não é aplicado; os componentes correspondentes ficam fora do manifesto dos dotfiles.
-Os ajustes específicos de hardware ficam fora do fluxo principal.
+The installer configures the terminal base and lets you choose whether to install the
+desktop. The setup checks for and installs `yay` when necessary before the stages
+that use the AUR. On Omarchy, the legacy Kitty profile
+is not applied; the corresponding components stay outside the dotfiles manifest.
+Hardware-specific adjustments stay outside the main flow.
 
 ## ThinkPad
 
-Wake por teclado e tampa via udev rules — diagnóstico e configuração manual
-documentados em [`setup/README.md`](setup/README.md).
+Keyboard and lid wake via udev rules — diagnosis and manual configuration
+documented in [`setup/README.md`](setup/README.md).
 
-## Ambientes de desenvolvimento no Bazzite
+## Development environments on Bazzite
 
-`lab` usa uma imagem Arch focada em desenvolvimento no Bazzite. Depois
-de aplicar os dotfiles com mise, execute:
+`lab` uses an Arch image focused on development on Bazzite. After
+applying the dotfiles with mise, run:
 
 ```bash
 ./bazzite/lab/setup.sh
 ```
 
-O guia operacional está em [`bazzite/lab/README.md`](bazzite/lab/README.md).
+The operational guide is in [`bazzite/lab/README.md`](bazzite/lab/README.md).
 
 ## Keeper.sh
 
-O Keeper.sh roda no Bazzite como serviço Quadlet rootless, na porta local
-`8088`. O guia operacional está em [`bazzite/keeper/README.md`](bazzite/keeper/README.md).
+Keeper.sh runs on Bazzite as a rootless Quadlet service, on local port
+`8088`. The operational guide is in [`bazzite/keeper/README.md`](bazzite/keeper/README.md).
 
 ## Immich
 
-O Immich roda no Bazzite com Podman Compose, biblioteca no HD separado e
-acesso LAN/Tailscale/Funnel. O guia operacional está em
+Immich runs on Bazzite with Podman Compose, a library on the separate HDD and
+LAN/Tailscale/Funnel access. The operational guide is in
 [`bazzite/immich/README.md`](bazzite/immich/README.md).

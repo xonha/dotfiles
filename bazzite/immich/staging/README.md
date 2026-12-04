@@ -1,101 +1,101 @@
-# Immich staging no Bazzite
+# Immich staging on Bazzite
 
-Este Compose usa containers, porta, PostgreSQL e mídia separados da produção.
-Nunca use o `UPLOAD_LOCATION` ou `DB_DATA_LOCATION` do `~/immich/.env` aqui.
+This Compose uses containers, port, PostgreSQL and media separate from production.
+Never use the `UPLOAD_LOCATION` or `DB_DATA_LOCATION` from `~/immich/.env` here.
 
-Diretório operacional previsto: `/var/home/henrique/immich-staging`. A mídia
-deve ser uma cópia COW em `/var/home/henrique/immich-staging/media`, criada a
-partir do backup em `/var/home/henrique/immich-backups/pre-fork-2026-10-21/media`.
-O PostgreSQL de staging deve ter seu próprio diretório sob `immich-staging/`.
-A porta `2284` fica vinculada somente a `127.0.0.1`; não configure Funnel.
-Servidor, banco e Redis usam uma rede interna sem saída para a Internet. O
-container de ML tem uma segunda rede para poder baixar modelos, mas não
-publica portas.
+Planned operating directory: `/var/home/henrique/immich-staging`. The media
+must be a COW copy at `/var/home/henrique/immich-staging/media`, created from
+the backup at `/var/home/henrique/immich-backups/pre-fork-2026-10-21/media`.
+The staging PostgreSQL must have its own directory under `immich-staging/`.
+Port `2284` is bound to `127.0.0.1` only; do not configure Funnel.
+Server, database and Redis use an internal network with no outbound Internet access. The
+ML container has a second network so it can download models, but does not
+publish ports.
 
-O `.env` de staging não é versionado. Ele precisa definir `UPLOAD_LOCATION`,
-`DB_DATA_LOCATION`, `DB_USERNAME`, `DB_DATABASE_NAME` e `DB_PASSWORD`. A URL de
-ML deve apontar para `http://immich-machine-learning:3003`. Use senha nova no
-staging e não copie o `.env` de produção. Imagem padrão: release oficial
-`v3.3.1`; `IMMICH_SERVER_IMAGE` pode selecionar uma imagem local do fork após
-os testes de compatibilidade.
+The staging `.env` is not versioned. It must define `UPLOAD_LOCATION`,
+`DB_DATA_LOCATION`, `DB_USERNAME`, `DB_DATABASE_NAME` and `DB_PASSWORD`. The ML
+URL must point to `http://immich-machine-learning:3003`. Use a new password in
+staging and do not copy the production `.env`. Default image: official release
+`v3.3.1`; `IMMICH_SERVER_IMAGE` can select a local image of the fork after
+the compatibility tests.
 
-O script `prepare.sh` cria o `.env` com senha aleatória e recusa sobrescrever
-um ambiente já preparado. Ele recusa usar a mídia da produção ou o backup
-diretamente; não inicia containers nem altera a produção.
-Para ambientes preparados antes da separação entre backup e mídia gravável,
-`use_media_clone.sh` altera somente o caminho da mídia no `.env` após validar
-que a cópia COW existe.
+The `prepare.sh` script creates the `.env` with a random password and refuses to overwrite
+an environment that is already prepared. It refuses to use the production media or the backup
+directly; it does not start containers or change production.
+For environments prepared before the split between backup and writable media,
+`use_media_clone.sh` changes only the media path in the `.env` after validating
+that the COW copy exists.
 
-Sequência segura:
+Safe sequence:
 
-1. Validar a cópia da mídia (contagem, tamanho e `rsync --checksum --dry-run`).
-2. Restaurar o dump do banco em um PostgreSQL novo de staging e comparar as
-   contagens de `asset`/`user` com o dump.
-3. Subir a release oficial em staging e verificar HTTP, logs e biblioteca.
-4. Construir a imagem do fork e testá-la somente em staging. Conferir migrações,
-   buscas, stacks, job e rollback para a imagem oficial no clone.
-5. Antes de qualquer mudança em produção, atualizar a cópia com os uploads
-   recentes, criar um novo dump do banco e testar sua restauração.
+1. Validate the media copy (count, size and `rsync --checksum --dry-run`).
+2. Restore the database dump into a new staging PostgreSQL and compare the
+   `asset`/`user` counts with the dump.
+3. Bring up the official release in staging and check HTTP, logs and library.
+4. Build the fork image and test it only in staging. Check migrations,
+   searches, stacks, jobs and rollback to the official image on the clone.
+5. Before any change in production, update the copy with the recent uploads,
+   create a new database dump and test its restoration.
 
-Não execute `podman compose down -v` e não use a cópia de staging como único
-backup. Uma imagem anterior do servidor não reverte migrações de banco; o
-rollback real exige restaurar também o dump pré-corte.
+Do not run `podman compose down -v` and do not use the staging copy as the only
+backup. An earlier server image does not revert database migrations; a real
+rollback requires restoring the pre-cutover dump as well.
 
-## Teste paralelo da release v3.3.4
+## Parallel test of release v3.3.4
 
-`prepare_release_test.sh` prepara `/var/home/henrique/immich-staging-v334` com
-uma segunda cópia COW do backup pré-fork, banco e senha próprios. O Compose
-versionado aceita nomes de containers e porta por variáveis; sem elas,
-os valores do staging original permanecem iguais. Inicie o Compose paralelo
-com `podman compose -p immich-staging-v334` para dar a ele um projeto próprio;
-o `podman-compose` deste host não expande variáveis no campo `name`. A instância paralela usa
-`127.0.0.1:2285`, sem Serve/Funnel. Restaure o dump no PostgreSQL novo antes de
-subir o servidor oficial v3.3.4, e só depois teste a imagem do fork nessa
-instância. Não use o banco do staging baseado na linha de desenvolvimento como
-entrada para v3.3.4: downgrade de migrações não é um rollback seguro.
+`prepare_release_test.sh` prepares `/var/home/henrique/immich-staging-v334` with
+a second COW copy of the pre-fork backup, with its own database and password. The versioned
+Compose accepts container names and port through variables; without them,
+the original staging values stay the same. Start the parallel Compose
+with `podman compose -p immich-staging-v334` to give it its own project;
+this host's `podman-compose` does not expand variables in the `name` field. The parallel instance uses
+`127.0.0.1:2285`, without Serve/Funnel. Restore the dump into the new PostgreSQL before
+bringing up the official v3.3.4 server, and only then test the fork image on that
+instance. Do not use the staging database based on the development line as
+input for v3.3.4: a migration downgrade is not a safe rollback.
 
-Com o checkout local do fork v3.3.4 como diretório atual, a imagem pode ser
-construída no notebook e enviada ao Bazzite sem passar por registry:
+With the local checkout of the v3.3.4 fork as the current directory, the image can be
+built on the laptop and sent to Bazzite without going through a registry:
 
 ```bash
 podman build --layers -f server/Dockerfile -t localhost/immich-best-pick:v3.3.4-auto-stack .
 podman save localhost/immich-best-pick:v3.3.4-auto-stack | ssh bazzite podman load
 ```
 
-Sequência no Bazzite, sempre com `-p immich-staging-v334` em
+Sequence on Bazzite, always with `-p immich-staging-v334` in
 `/var/home/henrique/immich-staging-v334`:
 
-1. Restaurar o dump no PostgreSQL já criado (`immich_staging_v334_postgres`)
-   com `pg_restore -U postgres -d immich --no-owner --no-acl --clean --if-exists`
-   e conferir as contagens de assets, usuários e stacks contra o dump.
-2. Subir a v3.3.4 oficial e verificar `http://127.0.0.1:2285` e os logs de
-   migração.
-3. Trocar `IMMICH_SERVER_IMAGE` no `.env` dessa instância pela imagem do fork,
-   recriar só o `immich-server` e verificar a migração
-   `1792600000000-AddAutomaticStackFlag` e `No schema drift detected`.
+1. Restore the dump into the already created PostgreSQL (`immich_staging_v334_postgres`)
+   with `pg_restore -U postgres -d immich --no-owner --no-acl --clean --if-exists`
+   and check the counts of assets, users and stacks against the dump.
+2. Bring up the official v3.3.4 and check `http://127.0.0.1:2285` and the
+   migration logs.
+3. Swap `IMMICH_SERVER_IMAGE` in that instance's `.env` for the fork image,
+   recreate only `immich-server` and check the migration
+   `1792600000000-AddAutomaticStackFlag` and `No schema drift detected`.
 
-### Retomada em 2026-10-30
+### Resumed on 2026-10-30
 
-O dump de 2026-10-21 foi restaurado no PostgreSQL vazio do staging v3.3.4;
-as contagens conferiram: 16.127 assets, dois usuários e 18 stacks. A imagem
-oficial v3.3.4 iniciou, aplicou sua migração, não apontou divergência de
-esquema e respondeu ao ping. Em seguida, a imagem local do fork foi carregada
-no Bazzite e instalada somente no servidor desse staging. A migração do fork
-executou, as colunas novas existem, não houve divergência de esquema e o ping
-respondeu; as contagens permaneceram iguais. O ambiente está na porta local
-2285 e usa a cópia antiga da biblioteca, não uma cópia atualizada.
+The 2026-10-21 dump was restored into the empty PostgreSQL of the v3.3.4 staging;
+the counts matched: 16,127 assets, two users and 18 stacks. The official
+v3.3.4 image started, applied its migration, reported no schema
+divergence and answered the ping. Next, the fork's local image was loaded
+on Bazzite and installed only on that staging's server. The fork's migration
+ran, the new columns exist, there was no schema divergence and the ping
+answered; the counts stayed the same. The environment is on local port
+2285 and uses the old copy of the library, not an updated copy.
 
-Ainda faltam testes funcionais controlados de agrupamento, escolha manual,
-idempotência e rollback, além de avaliar a qualidade com fotos reais. A
-imagem do fork não foi instalada na produção. O fork também ainda não adiciona
-fotos novas a stacks automáticas existentes; consulte o plano no checkout.
+Controlled functional tests of grouping, manual selection, idempotence and
+rollback are still missing, as well as evaluating quality with real photos. The
+fork image was not installed in production. The fork also does not yet add new
+photos to existing automatic stacks; see the plan in the checkout.
 
-### Encerramento em 2026-10-30
+### Closure on 2026-10-30
 
-O fork foi abandonado: o repositório `xonha/immich` e os checkouts locais foram
-removidos, e o acesso por Tailscale Serve/Funnel criado para o app Android foi
-desativado. Os dois stagings (`~/immich-staging` e `~/immich-staging-v334`)
-foram apagados com containers, redes, volumes, mídia copiada e bancos, assim
-como as imagens `localhost/immich-best-pick:*` e o contexto de build
-`~/immich-build`. O backup `~/immich-backups/pre-fork-2026-10-21` foi mantido e
-a produção não foi alterada. Para um novo staging, recomece pelo `prepare.sh`.
+The fork was abandoned: the `xonha/immich` repository and the local checkouts were
+removed, and the Tailscale Serve/Funnel access created for the Android app was
+disabled. The two stagings (`~/immich-staging` and `~/immich-staging-v334`)
+were deleted with containers, networks, volumes, copied media and databases, as
+were the `localhost/immich-best-pick:*` images and the build context
+`~/immich-build`. The backup `~/immich-backups/pre-fork-2026-10-21` was kept and
+production was not changed. For a new staging, start again from `prepare.sh`.

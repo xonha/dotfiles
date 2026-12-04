@@ -1,24 +1,24 @@
-# Jellyfin no Bazzite
+# Jellyfin on Bazzite
 
-O Jellyfin roda em um Quadlet Podman rootless com a imagem oficial. Acesse
-`https://jellyfin.plu.nz` pela internet e conclua o assistente inicial, criando
-a conta de administrador. O domínio usa um registro CNAME com proxy da
-Cloudflare para o Cloudflare Tunnel do Bazzite. A rota do túnel encaminha
-`jellyfin.plu.nz` para `http://127.0.0.1:8096`, sem expor a porta do Jellyfin
-diretamente na rede. O acesso privado em
-`https://bazzite.tail9319fe.ts.net:8450` também permanece disponível pela
-tailnet. Descoberta automática e DLNA não estão configurados.
+Jellyfin runs in a rootless Podman Quadlet with the official image. Open
+`https://jellyfin.plu.nz` over the internet and complete the initial wizard,
+creating the administrator account. The domain uses a Cloudflare-proxied CNAME
+record pointing to the Bazzite Cloudflare Tunnel. The tunnel route forwards
+`jellyfin.plu.nz` to `http://127.0.0.1:8096`, without exposing the Jellyfin port
+directly on the network. Private access at
+`https://bazzite.tail9319fe.ts.net:8450` also remains available over the
+tailnet. Automatic discovery and DLNA are not configured.
 
-No assistente, adicione bibliotecas para `/media/movies` (filmes), `/media/tv`
-(séries) e `/media/music` (música). Elas correspondem às pastas do Mediarium no
-HD `/dev/sdb1` e são montadas em modo somente leitura. O serviço verifica o
-mount antes de iniciar e tenta novamente caso o disco ainda não esteja montado.
-O SELinux é desativado apenas neste container para preservar os rótulos do HD.
-A transcodificação por GPU não está configurada; o servidor usa CPU quando
-precisar transcodificar.
+In the wizard, add libraries for `/media/movies` (movies), `/media/tv`
+(series) and `/media/music` (music). They match the Mediarium folders on the
+`/dev/sdb1` drive and are mounted read-only. The service checks the
+mount before starting and retries if the disk is not mounted yet.
+SELinux is disabled only for this container to preserve the drive's labels.
+GPU transcoding is not configured; the server uses the CPU when it needs
+to transcode.
 
-A configuração e o banco ficam em `~/.local/share/jellyfin/config`; faça backup
-dessa pasta. O cache fica em `~/.local/share/jellyfin/cache`.
+The configuration and database live in `~/.local/share/jellyfin/config`; back up
+that folder. The cache lives in `~/.local/share/jellyfin/cache`.
 
 ```bash
 ./bazzite/setup.sh jellyfin

@@ -1,40 +1,39 @@
 # Setup Notes
 
-## Estrutura
+## Structure
 
-A raiz de `setup/` guarda os modulos genericos de bootstrap. Os servicos do
-host Bazzite ficam em `bazzite/<servico>/`, com instalador, artefatos e runbook
-(`README.md`) lado a lado. `bazzite/setup.sh` os orquestra via SSH a partir de
-um cliente com este repositorio.
+The root of `setup/` holds the generic bootstrap modules. The Bazzite host
+services live in `bazzite/<service>/`, with installer, artifacts and runbook
+(`README.md`) side by side. `bazzite/setup.sh` orchestrates them over SSH from
+a client with this repository.
 
-Nada em `setup/` e aplicado como dotfile. Os Quadlets do Bazzite sao copiados
-para o diretorio de unidades do usuario pelo setup remoto, sem exigir mise no host
-no host.
+Nothing in `setup/` is applied as a dotfile. The Bazzite Quadlets are copied
+to the user's unit directory by the remote setup, without requiring mise on the host.
 
-| Arquivo | Responsabilidade |
+| File | Responsibility |
 |---|---|
-| `yay.sh` | Instala yay de forma idempotente para uso standalone ou como pre-requisito dos estagios que usam AUR. |
-| `rtk.sh` | Instala as integrações globais do RTK para Claude Code, Codex e OpenCode. |
-| `pkg_server.sh` | Catalogo CLI comum ao Omarchy, Lab e demais maquinas Arch; instala pacotes de `extra` e `AUR` e Node do sistema (mise) fora do Omarchy. |
-| `mise_tools.sh` | Roda `mise install` com a config global versionada (`config/mise/config.toml`): go, ruby, rust, node, bun, rtk, lazypodman e demais ferramentas do Omarchy. |
-| `dotfiles.sh` | Aplica os dotfiles de `mise.toml` via `apply_mise_dotfiles.sh` e configura o remote Git. |
-| `bash.sh` | Configura Bash como shell de login apos validar `/etc/shells`. |
-| `pkg_client.sh` | Catalogo de apps, ferramentas de monitor e servicos para qualquer cliente Arch-based. |
-| `services.sh` | Habilita os servicos de sistema disponiveis. |
-| `udev/usbc_wakeup.sh` | Instala a regra udev de wake pelo teclado externo neste ThinkPad. |
-| `_shared.sh` | Funcoes auxiliares usadas pelos estagios. |
+| `yay.sh` | Installs yay idempotently for standalone use or as a prerequisite of the stages that use the AUR. |
+| `rtk.sh` | Installs the global RTK integrations for Claude Code, Codex and OpenCode. |
+| `pkg_server.sh` | CLI catalog common to Omarchy, Lab and other Arch machines; installs packages from `extra` and `AUR` and the system Node (mise) outside Omarchy. |
+| `mise_tools.sh` | Runs `mise install` with the versioned global config (`config/mise/config.toml`): go, ruby, rust, node, bun, rtk, lazypodman and the other Omarchy tools. |
+| `dotfiles.sh` | Applies the dotfiles from `mise.toml` via `apply_mise_dotfiles.sh` and configures the Git remote. |
+| `bash.sh` | Configures Bash as the login shell after validating `/etc/shells`. |
+| `pkg_client.sh` | Catalog of apps, monitor tools and services for any Arch-based client. |
+| `services.sh` | Enables the available system services. |
+| `udev/usbc_wakeup.sh` | Installs the udev rule for wake from the external keyboard on this ThinkPad. |
+| `_shared.sh` | Helper functions used by the stages. |
 
-`pkg_server.sh` e `pkg_client.sh` declaram os catalogos compartilhados
-de pacotes deste diretorio. O Lab usa o primeiro no build de
-`bazzite/lab/Dockerfile`; os pre-requisitos da imagem ficam no proprio
-Dockerfile. `bazzite/lab/setup.sh` constroi a imagem e reinicia o servico Lab.
+`pkg_server.sh` and `pkg_client.sh` declare the shared package
+catalogs of this directory. The Lab uses the first in the build of
+`bazzite/lab/Dockerfile`; the image's prerequisites live in the
+Dockerfile itself. `bazzite/lab/setup.sh` builds the image and restarts the Lab service.
 
-O comando `add` consulta os repositorios oficiais antes do registro do mise.
-Quando um nome nao esta nos repositorios oficiais, mas existe no mise, oferece
-mise antes de recorrer ao yay/AUR. Ferramentas mise sao gravadas por `mise use -g` em
-`config/mise/config.toml` (ligado a `~/.config/mise/config.toml` no Omarchy),
-entao aparecem no `git diff` para revisao, sem commit automatico.
-Para passar opcoes diretamente ao yay, use `add` com as opcoes desejadas.
+The `add` command checks the official repositories before the mise registry.
+When a name is not in the official repositories but exists in mise, it offers
+mise before falling back to yay/AUR. Mise tools are written by `mise use -g` to
+`config/mise/config.toml` (linked to `~/.config/mise/config.toml` on Omarchy),
+so they show up in `git diff` for review, with no automatic commit.
+To pass options directly to yay, use `add` with the desired options.
 
 ## Login shell safety
 

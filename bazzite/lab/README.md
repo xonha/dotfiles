@@ -1,81 +1,81 @@
-# Lab — ambiente Arch de desenvolvimento no Bazzite
+# Lab — Arch development environment on Bazzite
 
-O `bazzite` executa uma única máquina rootless Podman chamada `lab`, baseada
-em Arch Linux. Ela usa Bash com Starship e recebe o mesmo catálogo de pacotes
-de desenvolvimento definido no repositório.
+`bazzite` runs a single rootless Podman machine called `lab`, based on
+Arch Linux. It uses Bash with Starship and receives the same catalog of
+development packages defined in the repository.
 
-| Instância | Finalidade | SSH | Workspace | Home persistente |
+| Instance | Purpose | SSH | Workspace | Persistent home |
 |---|---|---|---|---|
-| `lab` | Desenvolvimento | `2224` | `~/lab/workspace` | volume `lab-home` |
+| `lab` | Development | `2224` | `~/lab/workspace` | `lab-home` volume |
 
-A imagem é construída de `bazzite/lab/Dockerfile`. O workspace é uma pasta
-normal no Bazzite e o home persistente fica no volume `lab-home`. Na primeira
-inicialização, o container clona `https://github.com/xonha/dotfiles.git` em
-`~/dotfiles` e executa `bash setup/apply_mise_dotfiles.sh --backup-conflicts --yes` a partir desse clone.
+The image is built from `bazzite/lab/Dockerfile`. The workspace is a normal
+folder on Bazzite and the persistent home lives in the `lab-home` volume. On the first
+start, the container clones `https://github.com/xonha/dotfiles.git` into
+`~/dotfiles` and runs `bash setup/apply_mise_dotfiles.sh --backup-conflicts --yes` from that clone.
 
-## Instalação e atualização
+## Installation and update
 
-Para orquestrar a instalação a partir de um cliente com SSH, use
-`./bazzite/setup.sh lab` na raiz deste repositório. Esse fluxo envia os arquivos
-temporariamente, instala o Quadlet e constrói a imagem no Bazzite; o host não
-precisa de mise nem de um clone persistente dos dotfiles. O clone descrito
-abaixo é criado dentro do container `lab`.
+To orchestrate the installation from a client with SSH, use
+`./bazzite/setup.sh lab` at the root of this repository. That flow sends the files
+temporarily, installs the Quadlet and builds the image on Bazzite; the host does not
+need mise or a persistent clone of the dotfiles. The clone described
+below is created inside the `lab` container.
 
-Se o repositório já estiver no Bazzite, o instalador local também pode ser
-executado diretamente:
+If the repository is already on Bazzite, the local installer can also be
+run directly:
 
 ```bash
 cd ~/Dotfiles
 ./bazzite/lab/setup.sh
 ```
 
-O instalador cria `~/lab/workspace`, constrói a imagem, recarrega a unidade
-Quadlet `lab` e habilita linger para iniciar o serviço no boot.
+The installer creates `~/lab/workspace`, builds the image, reloads the `lab`
+Quadlet unit and enables linger so the service starts at boot.
 
-## Definition of Done da reprodução
+## Definition of Done for the recreation
 
-Uma recriação de `lab` só está concluída quando:
+A recreation of `lab` is only complete when:
 
-- `lab.service` está ativo e `ssh lab` funciona;
-- `~/dotfiles` existe dentro do `lab` e é um clone limpo do repositório;
-- `bash setup/apply_mise_dotfiles.sh --backup-conflicts --yes` foi executado a partir de `~/dotfiles`;
-- o login usa Bash;
-- `config/bash.conf`, `bash_profile`, `config/tmux.conf` e `config/starship.toml` estão
-  presentes no home do usuário;
-- `starship` e `tmux` estão disponíveis;
-- `node -v` responde numa sessão interativa com o Node do mise (ver abaixo);
-- `blesh` está instalado pelo AUR (com build upstream como fallback) e uma
-  sessão Bash interativa expõe `BLE_VERSION`;
-- `rtk` resolve para `/usr/local/bin/rtk` (mise) e `~/.claude/settings.json`
-  contém o hook `rtk hook claude`;
-- os checksums das configurações aplicadas foram comparados com o repositório.
+- `lab.service` is active and `ssh lab` works;
+- `~/dotfiles` exists inside `lab` and is a clean clone of the repository;
+- `bash setup/apply_mise_dotfiles.sh --backup-conflicts --yes` was run from `~/dotfiles`;
+- the login uses Bash;
+- `config/bash.conf`, `bash_profile`, `config/tmux.conf` and `config/starship.toml` are
+  present in the user's home;
+- `starship` and `tmux` are available;
+- `node -v` responds in an interactive session with mise's Node (see below);
+- `blesh` is installed from the AUR (with an upstream build as a fallback) and an
+  interactive Bash session exposes `BLE_VERSION`;
+- `rtk` resolves to `/usr/local/bin/rtk` (mise) and `~/.claude/settings.json`
+  contains the `rtk hook claude` hook;
+- the checksums of the applied configuration were compared with the repository.
 
-O Foot fica fora do container: é uma configuração gráfica do host que abre a
-conexão SSH. Portanto, sua validação ocorre no Omarchy/Bazzite host, não dentro
-do `lab`.
+Foot stays outside the container: it is a graphical configuration of the host that opens the
+SSH connection. Therefore, its validation happens on the Omarchy/Bazzite host, not inside
+`lab`.
 
 ## Node
 
-O Node vem do mise, não do nvm. O estágio `setup/pkg_server.sh` declara a
-versão em `/etc/mise/config.toml` e instala em `/usr/local/share/mise` durante
-o build da imagem, fora do volume `lab-home`; assim, cada rebuild atualiza o
-Node mesmo com o home persistente. O `config/bash.conf` ativa o mise nas
-sessões interativas, e `NPM_CONFIG_PREFIX` faz `npm install -g` instalar em
-`~/.local`. Um `~/.config/mise/config.toml` do usuário tem precedência sobre a
-versão do sistema. Instalações antigas do nvm em `~/.nvm` ficam no volume e
-podem ser apagadas manualmente.
+Node comes from mise, not nvm. The `setup/pkg_server.sh` stage declares the
+version in `/etc/mise/config.toml` and installs it in `/usr/local/share/mise` during
+the image build, outside the `lab-home` volume; this way, each rebuild updates
+Node even with the persistent home. `config/bash.conf` activates mise in
+interactive sessions, and `NPM_CONFIG_PREFIX` makes `npm install -g` install into
+`~/.local`. A user's `~/.config/mise/config.toml` takes precedence over the
+system version. Old nvm installations in `~/.nvm` stay in the volume and
+can be deleted manually.
 
 ## RTK
 
-O `rtk` também vem do mise do sistema: `setup/pkg_server.sh` grava
-`tools.rtk` em `/etc/mise/config.toml` e cria `/usr/local/bin/rtk` apontando
-para o shim do mise, para que o hook `rtk hook claude` funcione mesmo em shells
-não interativos. Como `~/.claude` mora no volume `lab-home`, o `/start.sh`
-executa `setup/rtk.sh` a cada inicialização para (re)instalar o hook global do
-Claude Code, do Codex e do OpenCode; o comando é idempotente e uma falha não
-impede o SSH de subir.
+`rtk` also comes from the system mise: `setup/pkg_server.sh` writes
+`tools.rtk` to `/etc/mise/config.toml` and creates `/usr/local/bin/rtk` pointing
+to mise's shim, so that the `rtk hook claude` hook works even in
+non-interactive shells. Since `~/.claude` lives in the `lab-home` volume, `/start.sh`
+runs `setup/rtk.sh` on every start to (re)install the global hook for
+Claude Code, Codex and OpenCode; the command is idempotent and a failure does not
+stop SSH from coming up.
 
-Validação:
+Validation:
 
 ```bash
 command -v rtk                       # /usr/local/bin/rtk
@@ -83,36 +83,36 @@ grep -n 'rtk hook claude' ~/.claude/settings.json
 rtk gain
 ```
 
-## Acesso
+## Access
 
 ```bash
 ssh lab
 podman exec -it -u henrique lab bash
 ```
 
-O alias SSH encaminha a porta local `3000` para a porta `3000` dentro do
-ambiente.
+The SSH alias forwards local port `3000` to port `3000` inside the
+environment.
 
-## Podman dentro do `lab`
+## Podman inside `lab`
 
-O `lab` roda seu próprio Podman rootless, isolado dos serviços do Bazzite.
-O `docker` é o shim do `podman-docker` e o `docker-compose` é o provider do
+`lab` runs its own rootless Podman, isolated from Bazzite's services.
+`docker` is the `podman-docker` shim and `docker-compose` is the provider of
 `podman compose` (`config/containers/compose.conf`).
 
-- `lab.container` repassa `/dev/fuse` e `/dev/net/tun`, desativa o label
-  SELinux e usa `Unmask=ALL` para que os containers internos montem `/proc`.
-  `SeccompProfile=unconfined` permite o `sethostname` que o `crun` executa
-  em cada container interno; sem ele, `podman run` falha com
+- `lab.container` passes through `/dev/fuse` and `/dev/net/tun`, disables the
+  SELinux label and uses `Unmask=ALL` so the inner containers can mount `/proc`.
+  `SeccompProfile=unconfined` allows the `sethostname` that `crun` runs
+  in each inner container; without it, `podman run` fails with
   `crun: sethostname: Operation not permitted`.
-- O Dockerfile delega ao usuário os IDs `1-999` e `1001-65535` em
-  `/etc/subuid`/`/etc/subgid`, os únicos mapeados pelo `keep-id` externo.
-- `containers.conf` (em `/etc/containers/containers.conf.d/10-lab.conf`) usa
-  `cgroupfs` e eventos em arquivo, pois não há systemd. Sem cgroups delegados,
-  limites de CPU/memória por container interno não são aplicados.
-- O `/start.sh` cria `/run/user/1000` e sobe `podman system service`, e o
-  `config/bash.conf` exporta `XDG_RUNTIME_DIR` e `DOCKER_HOST` nas sessões SSH.
+- The Dockerfile delegates IDs `1-999` and `1001-65535` to the user in
+  `/etc/subuid`/`/etc/subgid`, the only ones mapped by the outer `keep-id`.
+- `containers.conf` (in `/etc/containers/containers.conf.d/10-lab.conf`) uses
+  `cgroupfs` and file-based events, since there is no systemd. Without delegated cgroups,
+  CPU/memory limits per inner container are not enforced.
+- `/start.sh` creates `/run/user/1000` and starts `podman system service`, and
+  `config/bash.conf` exports `XDG_RUNTIME_DIR` and `DOCKER_HOST` in SSH sessions.
 
-Validação:
+Validation:
 
 ```bash
 podman info --format '{{.Host.Security.Rootless}} {{.Store.GraphDriverName}}'
@@ -121,10 +121,10 @@ docker compose version
 echo "$DOCKER_HOST"
 ```
 
-Portas publicadas pelos containers internos ficam na rede do `lab`; acesse
-pelo encaminhamento SSH (por exemplo, a porta `3000`).
+Ports published by the inner containers live on the `lab` network; access them
+through the SSH forwarding (for example, port `3000`).
 
-## Gerenciamento
+## Management
 
 ```bash
 systemctl --user status lab.service
@@ -132,14 +132,14 @@ systemctl --user restart lab.service
 journalctl --user -u lab.service -f
 ```
 
-O container executa o `sshd` em foreground e possui um healthcheck que valida
-o banner SSH a cada 30 segundos. Se o daemon travar depois de abrir a porta,
-após 10 falhas seguidas (cerca de 5 minutos) o healthcheck marca o container
-como unhealthy, o Podman o encerra e o `lab.service` o reinicia
-automaticamente. Com 3 falhas, um build pesado no mesmo host chegou a derrubar
-um Lab que funcionava; por isso o `setup.sh` também constrói a imagem com
-`nice -n 19 ionice -c 3`, cedendo CPU e disco ao Lab e aos demais serviços.
+The container runs `sshd` in the foreground and has a healthcheck that validates
+the SSH banner every 30 seconds. If the daemon hangs after opening the port,
+after 10 consecutive failures (about 5 minutes) the healthcheck marks the container
+as unhealthy, Podman terminates it and `lab.service` restarts it
+automatically. With 3 failures, a heavy build on the same host once took down
+a Lab that was working; that is why `setup.sh` also builds the image with
+`nice -n 19 ionice -c 3`, yielding CPU and disk to the Lab and the other services.
 
-Para recriar completamente a máquina, pare a unidade, remova o container e o
-volume `lab-home`, e execute novamente `./bazzite/lab/setup.sh`. O diretório
-`~/lab/workspace` deve ser preservado se contiver código.
+To fully recreate the machine, stop the unit, remove the container and the
+`lab-home` volume, and run `./bazzite/lab/setup.sh` again. The `~/lab/workspace`
+directory must be preserved if it holds code.

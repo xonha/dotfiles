@@ -1,60 +1,60 @@
-# Immich — Fotos e vídeos no Bazzite
+# Immich — Photos and videos on Bazzite
 
-O Immich roda no `bazzite` como uma implantação Compose rootless usando o
-`podman compose` já disponível no sistema. A configuração segue o Compose
-oficial do Immich, com ajustes mínimos para Podman, SELinux e acesso restrito
-por endereço.
+Immich runs on `bazzite` as a rootless Compose deployment using the
+`podman compose` already available on the system. The configuration follows the official
+Immich Compose, with minimal adjustments for Podman, SELinux and address-restricted
+access.
 
-## Arquitetura
+## Architecture
 
-| Item | Valor |
+| Item | Value |
 |------|-------|
 | Host | `bazzite` — Bazzite Silverblue |
-| Backend | Podman rootless + `podman compose` |
-| Versioned Compose | `bazzite/immich/docker-compose.yml` neste repositório |
-| Diretório Compose | `/var/home/henrique/immich/` |
-| Servidor | `immich_server` |
+| Backend | Rootless Podman + `podman compose` |
+| Versioned Compose | `bazzite/immich/docker-compose.yml` in this repository |
+| Compose directory | `/var/home/henrique/immich/` |
+| Server | `immich_server` |
 | PostgreSQL | `immich_postgres` |
 | Redis/Valkey | `immich_redis` |
 | Machine learning | `immich_machine_learning`, CPU |
-| Versão | `v3` (a versão da imagem é determinada pela release atual) |
-| Porta local | `2283` |
+| Version | `v3` (the image version is determined by the current release) |
+| Local port | `2283` |
 
-O arquivo versionado em `bazzite/immich/docker-compose.yml` é baseado no
-Compose da release oficial atual do Immich. Ele contém os ajustes locais para
-Podman, SELinux e os endereços LAN/Tailscale/localhost. A cópia operacional
-fica em `/var/home/henrique/immich/docker-compose.yml` no Bazzite.
+The versioned file at `bazzite/immich/docker-compose.yml` is based on the
+Compose of the current official Immich release. It contains the local adjustments for
+Podman, SELinux and the LAN/Tailscale/localhost addresses. The operational copy
+lives at `/var/home/henrique/immich/docker-compose.yml` on Bazzite.
 
-O `.env` não é versionado: ele contém a senha do PostgreSQL e valores
-específicos da máquina.
+The `.env` is not versioned: it contains the PostgreSQL password and
+machine-specific values.
 
-De um cliente com este repositório e SSH, execute `./bazzite/setup.sh immich`
-após criar `~/immich/.env` no host. O script valida o disco e os endereços,
-instala o Compose versionado e inicia os containers. Não exige mise nem
-clone dos dotfiles no Bazzite.
+From a client with this repository and SSH, run `./bazzite/setup.sh immich`
+after creating `~/immich/.env` on the host. The script validates the disk and the addresses,
+installs the versioned Compose and starts the containers. It does not require mise or a
+clone of the dotfiles on Bazzite.
 
-## Armazenamento
+## Storage
 
-| Dados | Caminho | Disco |
+| Data | Path | Disk |
 |-------|---------|-------|
-| Compose e configuração | `/var/home/henrique/immich/` | NVMe do Bazzite |
-| PostgreSQL | `/var/home/henrique/immich/postgres` | NVMe local |
-| Fotos e vídeos | `/run/media/system/hd/immich/library` | `/dev/sdb1`, ext4, HD |
-| Cache de modelos | Volume Podman `model-cache` | armazenamento local do Podman |
+| Compose and configuration | `/var/home/henrique/immich/` | Bazzite NVMe |
+| PostgreSQL | `/var/home/henrique/immich/postgres` | Local NVMe |
+| Photos and videos | `/run/media/system/hd/immich/library` | `/dev/sdb1`, ext4, HDD |
+| Model cache | Podman volume `model-cache` | Podman local storage |
 
-O PostgreSQL não deve ser colocado em um futuro pool de mergerfs/SnapRAID ou
-em um compartilhamento de rede. A biblioteca de mídia está separada para
-permitir uma migração futura do armazenamento sem mudar a arquitetura lógica
-do Immich.
+PostgreSQL must not be placed in a future mergerfs/SnapRAID pool or
+on a network share. The media library is kept separate to
+allow a future storage migration without changing Immich's logical
+architecture.
 
-O HD é montado via `/etc/fstab` em `/run/media/system/hd` (veja
-[storage/README.md](../storage/README.md)). Se o automount do SteamOS pegar o
-disco, ele aparece em `/run/media/henrique/hd` e os serviços falham. Antes de iniciar ou atualizar o Immich, confirme que
-esse caminho é realmente `/dev/sdb1`; caso contrário, não inicie o Compose.
+The HDD is mounted via `/etc/fstab` at `/run/media/system/hd` (see
+[storage/README.md](../storage/README.md)). If the SteamOS automount takes the
+disk, it shows up at `/run/media/henrique/hd` and the services fail. Before starting or updating Immich, confirm that
+this path is really `/dev/sdb1`; otherwise, do not start the Compose.
 
-## Rede e acesso
+## Network and access
 
-O servidor está publicado somente nestes endereços locais:
+The server is published only on these local addresses:
 
 ```text
 127.0.0.1:2283          destino do Tailscale Funnel
@@ -64,52 +64,52 @@ LAN and tailnet access are provided through Tailscale Funnel/Serve. Binding
 only to localhost avoids startup failures when the network or Tailscale
 interfaces are not ready yet.
 
-Não há port forwarding no roteador e não há publicação direta da porta 2283
-na Internet.
+There is no port forwarding on the router and no direct publishing of port 2283
+to the Internet.
 
 ### Tailscale Funnel
 
-O Funnel está ativo para permitir que pessoas sem Tailscale acessem o Immich
-pelo navegador:
+Funnel is active so that people without Tailscale can access Immich
+in the browser:
 
 ```text
 https://bazzite.tail9319fe.ts.net:10000
 ```
 
-A configuração atual do Funnel é mantida pelo estado do daemon do Tailscale,
-não por um Quadlet ou arquivo deste repositório. O serviço local encaminhado é
+The current Funnel configuration is kept by the Tailscale daemon's state,
+not by a Quadlet or a file in this repository. The local service it forwards to is
 `http://127.0.0.1:2283`.
 
-Verificar:
+Check:
 
 ```bash
 tailscale funnel status
 tailscale serve status
 ```
 
-Recriar ou atualizar o Funnel:
+Recreate or update Funnel:
 
 ```bash
 tailscale funnel --bg --https=10000 http://127.0.0.1:2283
 ```
 
-Desativar toda a configuração Funnel:
+Disable the entire Funnel configuration:
 
 ```bash
 tailscale funnel reset
 ```
 
-O Funnel torna o endpoint público. Para compartilhar fotos, prefira links
-públicos do Immich com senha e data de expiração, desabilitando download e
-upload quando não forem necessários. Não compartilhe a conta administrativa.
+Funnel makes the endpoint public. To share photos, prefer Immich public
+links with a password and an expiry date, disabling download and
+upload when they are not needed. Do not share the administrative account.
 
-O serviço Tailscale Serve existente para `localhost:3000` deve ser preservado;
-por isso o Immich usa a porta pública `10000`, em vez de substituir o Serve na
-porta 443.
+The existing Tailscale Serve service for `localhost:3000` must be preserved;
+that is why Immich uses public port `10000`, instead of replacing the Serve on
+port 443.
 
-## Operação
+## Operation
 
-No `bazzite`:
+On `bazzite`:
 
 ```bash
 cd /var/home/henrique/immich
@@ -134,23 +134,23 @@ podman compose up -d
 systemctl --user status podman-restart.service
 ```
 
-O `podman-restart.service` deve permanecer habilitado porque os containers
-foram criados com `restart=always`. O `loginctl` do usuário `henrique` deve
-continuar com `Linger=yes`.
+`podman-restart.service` must stay enabled because the containers
+were created with `restart=always`. The `loginctl` of user `henrique` must
+keep `Linger=yes`.
 
-O setup instala um override em
-`~/.config/systemd/user/podman-restart.service.d/` com
-`RequiresMountsFor=/run/media/system/hd`. Assim, o serviço aguarda o HD antes
-de tentar iniciar os containers. O setup também recusa iniciar se o mount não
-for `/dev/sdb1` ou se `UPLOAD_LOCATION` não existir.
+The setup installs an override in
+`~/.config/systemd/user/podman-restart.service.d/` with
+`RequiresMountsFor=/run/media/system/hd`. This way, the service waits for the HDD before
+trying to start the containers. The setup also refuses to start if the mount is not
+`/dev/sdb1` or if `UPLOAD_LOCATION` does not exist.
 
-O setup também habilita `immich-healthcheck.timer`, que executa a cada cinco
-minutos. Ele verifica o mount, a biblioteca e o HTTP local do Immich e tenta
-recriar somente o `immich_server` via Compose quando ele estiver parado ou
-inconsistente. O serviço `immich-start.service` também inicia o servidor
-independentemente do `podman-restart.service` no boot. Para receber
-alertas externos, crie no Bazzite o arquivo
-`~/.config/immich/healthcheck.env` com uma URL privada do Healthchecks.io:
+The setup also enables `immich-healthcheck.timer`, which runs every five
+minutes. It checks the mount, the library and Immich's local HTTP and tries to
+recreate only `immich_server` via Compose when it is stopped or
+inconsistent. The `immich-start.service` service also starts the server
+independently of `podman-restart.service` at boot. To receive
+external alerts, create on Bazzite the file
+`~/.config/immich/healthcheck.env` with a private Healthchecks.io URL:
 
 ```bash
 mkdir -p ~/.config/immich
@@ -158,42 +158,42 @@ printf 'HEALTHCHECKS_URL=https://hc-ping.com/SEU_TOKEN\n' > ~/.config/immich/hea
 chmod 600 ~/.config/immich/healthcheck.env
 ```
 
-A URL não é versionada. O heartbeat só é enviado depois que o mount e o
-endpoint HTTP local passam nas verificações.
+The URL is not versioned. The heartbeat is only sent after the mount and the
+local HTTP endpoint pass the checks.
 
-Não use `podman compose down` como rotina de atualização sem confirmar o
-impacto; o PostgreSQL e a biblioteca são dados persistentes importantes.
+Do not use `podman compose down` as an update routine without confirming the
+impact; PostgreSQL and the library are important persistent data.
 
-### Fork de stacks automáticas (staging)
+### Automatic-stacks fork (staging)
 
-O protótipo do fork é validado em uma implantação separada antes de qualquer
-troca de imagem em produção. Os artefatos e o procedimento ficam em
-[`staging/README.md`](staging/README.md). O staging usa cópias do banco e da
-mídia, outro diretório Compose, containers próprios e a porta local `2284`.
-Não aponte o staging para os caminhos de `UPLOAD_LOCATION` ou
-`DB_DATA_LOCATION` desta implantação.
+The fork prototype is validated in a separate deployment before any
+image swap in production. The artifacts and the procedure are in
+[`staging/README.md`](staging/README.md). Staging uses copies of the database and
+media, another Compose directory, its own containers and local port `2284`.
+Do not point staging at this deployment's `UPLOAD_LOCATION` or
+`DB_DATA_LOCATION` paths.
 
-## Segurança e escopo
+## Security and scope
 
-- PostgreSQL e Redis não têm portas publicadas para a rede.
-- SELinux permanece `Enforcing`; os bind mounts do Immich usam `:Z`.
-- CUDA, ROCm, OpenVINO e outras acelerações de ML não estão configuradas.
-- Google Takeout, NAS, parity, backups off-site e serviços adicionais ainda
-  não fazem parte desta implantação.
-- O Funnel deve ser tratado como exposição pública e desligado quando não for
-  necessário.
+- PostgreSQL and Redis have no ports published to the network.
+- SELinux stays `Enforcing`; Immich's bind mounts use `:Z`.
+- CUDA, ROCm, OpenVINO and other ML accelerations are not configured.
+- Google Takeout, NAS, parity, off-site backups and additional services are not
+  yet part of this deployment.
+- Funnel must be treated as public exposure and turned off when it is not
+  needed.
 
-## Referências
+## References
 
 - [Immich — Docker Compose](https://docs.immich.app/install/docker-compose/)
 - [Immich — Sharing](https://docs.immich.app/features/sharing/)
 - [Tailscale — Funnel](https://tailscale.com/docs/features/tailscale-funnel)
 
-### Recuperação automática
+### Automatic recovery
 
-`immich-start.service` aguarda o término de `podman-restart.service` e usa o
-mesmo script do healthcheck para validar o disco e recuperar o servidor.
-Falhas na inicialização são repetidas após 60 segundos. O timer verifica a
-cada cinco minutos; suas falhas ficam no journal, sem um loop a cada 15 segundos.
-O script também recupera um servidor que esteja rodando sem responder ao ping,
-aguardando a aplicação ficar pronta. Nenhuma recuperação remove volumes ou dados.
+`immich-start.service` waits for `podman-restart.service` to finish and uses the
+same script as the healthcheck to validate the disk and recover the server.
+Startup failures are retried after 60 seconds. The timer checks every
+five minutes; its failures go to the journal, without a loop every 15 seconds.
+The script also recovers a server that is running without answering the ping,
+waiting for the application to become ready. No recovery removes volumes or data.

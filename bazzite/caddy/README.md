@@ -1,8 +1,8 @@
-# Caddy (HTTPS privado em plu.nz)
+# Caddy (private HTTPS on plu.nz)
 
-O Caddy dá HTTPS com nome próprio aos serviços privados do bazzite na
-tailnet. O Keeper usa atualmente o Cloudflare Tunnel público; a rota abaixo
-descreve o antigo caminho privado, mantido como fallback:
+Caddy provides HTTPS with its own domain name to bazzite's private services on the
+tailnet. Keeper currently uses the public Cloudflare Tunnel; the route below
+describes the old private path, kept as a fallback:
 
 ```
 keeper.plu.nz ──DNS only (configuração anterior)──▶ 100.120.120.71
@@ -11,37 +11,37 @@ keeper.plu.nz ──DNS only (configuração anterior)──▶ 100.120.120.71
                               Caddy em 127.0.0.1:8453 ──▶ 127.0.0.1:8088 (keeper)
 ```
 
-- **DNS:** cada serviço tem um registro `A <nome>.plu.nz → 100.120.120.71` com
-  proxy **desligado** (nuvem cinza). O IP é da faixa 100.64/10 do Tailscale;
-  fora da tailnet o nome resolve, mas a conexão não abre.
-- **Certificado:** curinga `*.plu.nz` do Let's Encrypt via desafio DNS-01 com
-  o módulo `caddy-dns/cloudflare`. Não há porta aberta à internet, e os logs
-  públicos de certificados mostram só `*.plu.nz`.
-- **Porta 443:** o bazzite tem `net.ipv4.ip_unprivileged_port_start=445`, então
-  o Caddy rootless escuta em `127.0.0.1:8453`, e o Tailscale Serve encaminha a
-  443 da tailnet para lá em TCP puro.
+- **DNS:** each service has an `A <nome>.plu.nz → 100.120.120.71` record with
+  proxy **off** (grey cloud). The IP is in Tailscale's 100.64/10 range;
+  outside the tailnet the name resolves, but the connection does not open.
+- **Certificate:** Let's Encrypt wildcard `*.plu.nz` via the DNS-01 challenge with
+  the `caddy-dns/cloudflare` module. There is no port open to the internet, and the public
+  certificate logs show only `*.plu.nz`.
+- **Port 443:** bazzite has `net.ipv4.ip_unprivileged_port_start=445`, so
+  rootless Caddy listens on `127.0.0.1:8453`, and Tailscale Serve forwards the
+  tailnet's 443 there as plain TCP.
 
-| Nome | Destino | Observação |
+| Name | Destination | Note |
 |---|---|---|
 | `keeper.plu.nz` | `http://127.0.0.1:8088` | Keeper.sh |
-| `crafty.plu.nz` | `https://127.0.0.1:8443` | Crafty; certificado autoassinado no backend |
-| `sunshine.plu.nz` | `https://127.0.0.1:47990` | Sunshine (Flatpak, fora do repositório); certificado autoassinado no backend |
+| `crafty.plu.nz` | `https://127.0.0.1:8443` | Crafty; self-signed certificate on the backend |
+| `sunshine.plu.nz` | `https://127.0.0.1:47990` | Sunshine (Flatpak, outside the repository); self-signed certificate on the backend |
 
-O Keeper foi migrado para o Cloudflare Tunnel; a rota local no Caddy permanece
-como configuração de fallback. Os registros públicos com proxy
-(`keeper.plu.nz`, `jellyfin.plu.nz`, `mediarium.plu.nz`) usam o
-Cloudflare Tunnel e não passam por aqui.
+Keeper was migrated to the Cloudflare Tunnel; the local route in Caddy remains
+as fallback configuration. The public proxied records
+(`keeper.plu.nz`, `jellyfin.plu.nz`, `mediarium.plu.nz`) use the
+Cloudflare Tunnel and do not go through here.
 
-Em produção desde 2026-11-03: certificado `*.plu.nz` emitido pelo Let's
-Encrypt e renovado pelo próprio Caddy. O registro `keeper.plu.nz` foi criado
-pela API com o token do `caddy.env`, assim como os de `crafty` e
-`sunshine`. Antes da migração, o `keeper.env` do host
-foi salvo em `keeper.env.bak-20261103`.
+In production since 2026-11-03: `*.plu.nz` certificate issued by Let's
+Encrypt and renewed by Caddy itself. The `keeper.plu.nz` record was created
+through the API with the token from `caddy.env`, as were those for `crafty` and
+`sunshine`. Before the migration, the host's `keeper.env`
+was saved as `keeper.env.bak-20261103`.
 
-## Token da Cloudflare
+## Cloudflare token
 
-Crie um token em *My Profile → API Tokens → Create Token → Edit zone DNS*,
-restrito à zona `plu.nz` (`Zone → DNS → Edit`). No bazzite:
+Create a token under *My Profile → API Tokens → Create Token → Edit zone DNS*,
+restricted to the `plu.nz` zone (`Zone → DNS → Edit`). On bazzite:
 
 ```bash
 cp bazzite/caddy/caddy.env.example ~/.config/containers/systemd/caddy.env
@@ -49,20 +49,20 @@ chmod 600 ~/.config/containers/systemd/caddy.env
 # preencha CLOUDFLARE_API_TOKEN
 ```
 
-## Instalação
+## Installation
 
 ```bash
 ./bazzite/setup.sh caddy
 ```
 
-O setup constrói `localhost/caddy-cloudflare:2` a partir do `Containerfile`,
-instala o `Caddyfile` em `~/.config/caddy/`, inicia `caddy.service` e configura
-`tailscale serve --tcp=443`. Os certificados ficam em `~/.local/share/caddy/data`.
+The setup builds `localhost/caddy-cloudflare:2` from the `Containerfile`,
+installs the `Caddyfile` in `~/.config/caddy/`, starts `caddy.service` and configures
+`tailscale serve --tcp=443`. The certificates live in `~/.local/share/caddy/data`.
 
-## Adicionar um serviço
+## Adding a service
 
-1. Crie o registro `A <nome>.plu.nz → 100.120.120.71`, DNS only. Com o token
-   do `caddy.env`, no bazzite:
+1. Create the record `A <nome>.plu.nz → 100.120.120.71`, DNS only. With the token
+   from `caddy.env`, on bazzite:
 
 ```bash
 set -a; . ~/.config/containers/systemd/caddy.env; set +a
@@ -72,15 +72,15 @@ curl -sS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
   --data '{"type":"A","name":"<nome>.plu.nz","content":"100.120.120.71","proxied":false,"ttl":1}'
 ```
 
-2. Adicione um bloco `@<nome> host <nome>.plu.nz` + `handle` no `Caddyfile`.
-3. No bazzite, copie o arquivo e recarregue:
+2. Add a `@<nome> host <nome>.plu.nz` block + `handle` to the `Caddyfile`.
+3. On bazzite, copy the file and reload:
 
 ```bash
 scp bazzite/caddy/Caddyfile bazzite:~/.config/caddy/Caddyfile
 ssh bazzite systemctl --user restart caddy.service
 ```
 
-## Operação
+## Operation
 
 ```bash
 systemctl --user status caddy.service
@@ -88,15 +88,15 @@ podman logs -f caddy
 tailscale serve status            # deve listar tcp://127.0.0.1:8453 na 443
 ```
 
-Para atualizar o Caddy, reconstrua a imagem:
+To update Caddy, rebuild the image:
 
 ```bash
 podman build --pull -f Containerfile -t localhost/caddy-cloudflare:2 .
 systemctl --user restart caddy.service
 ```
 
-## Problemas conhecidos
+## Known issues
 
-Alguns roteadores e o Pi-hole descartam respostas DNS com IP privado
-("proteção contra DNS rebinding"). Se `keeper.plu.nz` não resolver numa rede
-específica, verifique isso ou use o endereço `.ts.net` do serviço.
+Some routers and Pi-hole drop DNS responses with a private IP
+("DNS rebinding protection"). If `keeper.plu.nz` does not resolve on a
+particular network, check for this or use the service's `.ts.net` address.
