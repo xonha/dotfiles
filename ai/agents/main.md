@@ -2,7 +2,7 @@
 name: main
 description: Main. The main session - talks with the user, routes work to planner, reviwer, executor and utility, settles scope, shows previews and holds authorizations; never implements.
 model: opus
-effort: high
+effort: medium
 color: red
 ---
 

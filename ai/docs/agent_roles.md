@@ -104,16 +104,17 @@ has the context:
 
 | Role | Model | Escalation |
 |---|---|---|
-| Main | Opus 5.5, `high` (the former Planner's model) | Opus 5.5, `xhigh` |
+| Main | Opus 5.5, `medium` | Opus 5.5, `high`, then `xhigh` |
 | Planner | Opus 5.5, `high` | Opus 5.5, `xhigh` |
 | Reviewer | Same as the Planner: Opus 5.5, `high` | Opus 5.5, `xhigh` |
 | Executor | Sonnet 5.5, `medium` | Planner diagnoses; Executor retries |
 | Utility | Haiku 5.5, `low` | Sonnet 5.5 |
 
-Main is the longest session, so its input is resent most often on the most
-expensive model. If the Team weekly limit becomes the bottleneck, trial Main at
-`medium` for conversation and routing before weakening the Executor, because a
-weaker Executor causes more rework.
+On 2026-12-04 Main moved from `high` to `medium` because it only routes and
+judges reports; escalate it to `high` if its judgment fails. Main is the
+longest session, so its input is resent most often on the most expensive
+model. If the Team weekly limit stays a bottleneck, weaken Main or the
+Planner before the Executor, because a weaker Executor causes more rework.
 
 ## Configuration
 
@@ -122,7 +123,7 @@ harness-neutral and each harness maps them:
 
 | Role | OpenCode (`config/opencode/agents/`) | Claude Code (`ai/agents/`) |
 |---|---|---|
-| Main | `main.md`, `mode: primary` and `default_agent: main` in `config/opencode/opencode.json`, `claude-agent/opus#high`, may call subagents | `main.md`, `model: opus`, `effort: high`; start a session with `claude --agent main` |
+| Main | `main.md`, `mode: primary` and `default_agent: main` in `config/opencode/opencode.json`, `claude-agent/opus#medium`, may call subagents | `main.md`, `model: opus`, `effort: medium`; start a session with `claude --agent main` |
 | Planner | `planner.md`, `mode: subagent`, `claude-agent/opus#high`, subagents denied | `planner.md`, `model: opus`, `effort: high` |
 | Reviewer | `reviwer.md`, `mode: subagent`, `claude-agent/opus#high`; default deny, so MCP and Code Mode tools are blocked; edits and subagents denied; shell limited to read-only `git`/`gh pr` commands (others ask) | `reviwer.md`, `model: opus`, `effort: high`, tools `Read, Grep, Glob, Bash` (Bash read-only by prompt only) |
 | Executor | `executor.md`, `mode: subagent`, `claude-agent/sonnet#medium`, subagents denied | `executor.md`, `model: sonnet`, `effort: medium` |
@@ -172,7 +173,7 @@ providers.
    verbatim request, avoids needless delegation, and reports only checks that
    ran.
 2. Track Team quota for a week with Opus as the default session. If it runs
-   out, trial Main at `medium` on the same requests and keep it only if
+   out, trial the Planner at `medium` on the same requests and keep it only if
    analysis and handoff quality hold.
 3. Confirm whether company policy allows the Team seat on personal projects;
    if not, switch personal sessions to the ChatGPT profile.
