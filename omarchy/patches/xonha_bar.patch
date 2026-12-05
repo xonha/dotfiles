@@ -1,0 +1,21 @@
+--- a/Bar.qml
++++ b/Bar.qml
+@@ -2185,5 +2185,8 @@
+       Loader {
+-        anchors.fill: parent
++        // Limit the widget layout, not the native background or reservation.
++        anchors.centerIn: parent
++        width: root.vertical ? parent.width : Math.min(parent.width, 1920)
++        height: root.vertical ? Math.min(parent.height, 1920) : parent.height
+         sourceComponent: root.vertical ? verticalBar : horizontalBar
+       }
+     }
+@@ -2871,7 +2874,7 @@
+         suppressClick = false
+         return
+       }
+-      if (mouse.button === Qt.LeftButton) {
++      if (mouse.button === Qt.LeftButton && root.barConfig.transparencyToggle !== false) {
+         root.cycleBackground()
+         mouse.accepted = true
+       }

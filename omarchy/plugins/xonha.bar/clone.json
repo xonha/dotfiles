@@ -1,0 +1,8 @@
+{
+  "id": "xonha.bar",
+  "name": "Xonha Bar",
+  "author": "xonha",
+  "omarchy": {
+    "clonedFrom": "omarchy.bar"
+  }
+}

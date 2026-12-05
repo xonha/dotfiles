@@ -10,6 +10,60 @@ DOTFILES_ROOT="$(cd "$OMARCHY_ROOT/.." && pwd)"
 SETUP_ROOT="$DOTFILES_ROOT/setup"
 source "$SETUP_ROOT/_shared.sh"
 
+install_xonha_bar() (
+  local native="${OMARCHY_PATH:-/usr/share/omarchy}/shell/plugins/bar"
+  local config="$HOME/.config/omarchy"
+  local target="$config/plugins/xonha.bar"
+  local clone="$OMARCHY_ROOT/plugins/xonha.bar/clone.json"
+  local bar_patch="$OMARCHY_ROOT/patches/xonha_bar.patch"
+  local stage comparison
+
+  if [[ -L $target || ( -e $target && ! -d $target ) ]]; then
+    error "Refusing to replace a non-directory or symlinked plugin: $target"
+    return 1
+  fi
+  if ! jq -e '.id == "omarchy.bar" and .entryPoints.bar == "Bar.qml"' "$native/manifest.json" >/dev/null; then
+    error "Unexpected Omarchy bar bundle: $native"
+    return 1
+  fi
+
+  # Stage outside the watched plugins directory, but on the same filesystem.
+  mkdir -p "$config/plugins" || return 1
+  stage=$(mktemp -d "$config/.xonha-bar.XXXXXX") || return 1
+  trap '[[ -z $stage ]] || rm -rf -- "$stage"' EXIT
+  cp -aL "$native/." "$stage/" || return 1
+  if ! patch --batch --forward --fuzz=0 -p1 -d "$stage" < "$bar_patch"; then
+    error "Omarchy bar changed upstream; review $bar_patch. Installed bar was not touched."
+    return 1
+  fi
+  jq --slurpfile clone "$clone" '. * $clone[0] | del(.omarchy.clonePaths)' \
+    "$native/manifest.json" > "$stage/manifest.json" || return 1
+  omarchy plugin validate "$stage" || return 1
+
+  if [[ -L $target || ( -e $target && ! -d $target ) ]]; then
+    error "Refusing to replace a non-directory or symlinked plugin: $target"
+    return 1
+  elif [[ -d $target ]]; then
+    if diff -qr --no-dereference "$target" "$stage" >/dev/null; then
+      success "xonha.bar is up to date."
+      return 0
+    else
+      comparison=$?
+      (( comparison == 1 )) || return "$comparison"
+    fi
+
+    # Atomically exchange complete directories; the old tree becomes the backup.
+    mv -T --exchange --no-copy -- "$stage" "$target" || return 1
+    local backup="$stage"
+    stage=""
+    success "Previous xonha.bar saved at $backup"
+  else
+    mv -T --update=none-fail --no-copy -- "$stage" "$target" || return 1
+    stage=""
+  fi
+  success "Installed xonha.bar."
+)
+
 run() {
   header "Install Omarchy shell plugins"
 
@@ -71,10 +125,12 @@ run() {
       "$clock_panel"
   fi
 
+  install_xonha_bar
+
   # Keep the local plugin forks in sync with the versioned copies. Plugin code
   # must be copied: Omarchy does not load plugin directories through symlinks.
   local fork source target
-  for fork in xonha.bar xonha.omavoice xonha.microphone-rnnoise xonha.next-event xonha.fingerprint xonha.lg-pl5; do
+  for fork in xonha.omavoice xonha.microphone-rnnoise xonha.next-event xonha.fingerprint xonha.lg-pl5; do
     source="$OMARCHY_ROOT/plugins/$fork"
     target="$HOME/.config/omarchy/plugins/$fork"
     if [[ -L $target ]]; then
@@ -110,5 +166,9 @@ run() {
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-  run
+  case "${1:-}" in
+    "") run ;;
+    --xonha-bar-only) install_xonha_bar ;;
+    *) error "Usage: $0 [--xonha-bar-only]"; exit 2 ;;
+  esac
 fi
