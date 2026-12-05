@@ -157,6 +157,25 @@ one session.
 Recorded in case Team quota or policy changes. Keep work code on approved
 providers.
 
+When the Claude Team quota is exhausted, use this as an operational fallback
+in OpenCode, not an automatic failover: Main may explicitly select or hand off
+the affected role to its listed ChatGPT model for the current task. Before
+starting, verify that the model and variant are available and that the `openai`
+provider has access and quota. Keep the existing defaults, role definitions,
+and permissions unchanged; preserve the task's scope and authorizations.
+Use this fallback only for personal work, or when policy approves that provider
+for the work. Resume the normal Claude configuration once its quota works again.
+This emergency path covers the roles still on Claude (Main, Planner, Reviewer,
+Executor); Utility already runs on DeepSeek. If DeepSeek fails or its free tier
+ends, switch Utility to `openai/gpt-6-luna#low` as a manual override, never an
+automatic one. The OpenCode free tier is offered for a limited time and,
+per its documentation, without retention or training on the data; the work
+provider still needs company approval, so never send work code or data to an
+unapproved provider. Main must explicitly pick an approved model for work
+tasks.
+In Codex CLI, these agent definitions remain unconfigured; follow the existing
+single-session Codex workflow instead.
+
 | Role | ChatGPT (personal Plus) | OpenCode Go |
 |---|---|---|
 | Main, Planner, Reviewer | `openai/gpt-6.2-sol#high` | `opencode-go/kimi-k3.1-pro` or `glm-5.3` at `high` |
