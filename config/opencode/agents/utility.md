@@ -2,7 +2,7 @@
 description: Utility. Use for bounded tasks with clear inputs and outputs - broad searches, long logs or diffs, summaries, mechanical edits, tldr-generate, agent-context-update, taskstoissues, ship-run.
 mode: subagent
 color: "#f9e2af"
-model: claude-agent/haiku#low
+model: opencode/deepseek-v4.1-flash-free#low
 permissions:
   - action: subagent
     resource: "*"

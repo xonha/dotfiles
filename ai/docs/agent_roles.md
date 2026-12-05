@@ -8,9 +8,13 @@ directly. Subagents never call each other, so every handoff goes through Main.
 `ai/AGENTS.md` carries the binding rule for every coding agent; this document
 explains it and records the model assignments.
 
-Decided on 2026-12-03: every role runs on the Claude Team seat, in personal and
-work projects alike. The ChatGPT and OpenCode Go profiles below are recorded
-alternatives, not configured. Also on 2026-12-03 a separate Orchestrator
+Decided on 2026-12-03: every role ran on the Claude Team seat, in personal and
+work projects alike. On 2026-12-05 Utility moved to the free
+`opencode/deepseek-v4.1-flash-free#low` model as its real default, not a
+failover, while a one-week pilot checks whether it holds quality; the other
+roles stay on Claude. GPT-6 Luna remains a manual override for Utility if
+DeepSeek fails or the free tier ends. The ChatGPT and OpenCode Go profiles
+below are recorded alternatives, not configured. Also on 2026-12-03 a separate Orchestrator
 (`main`) was removed and the Planner became the main agent. On 2026-12-04 the
 Planner became a subagent that plans and analyses, and the main agent was
 briefly named Dev; the same day it was renamed to Main (`main`), the same ID the
@@ -108,7 +112,7 @@ has the context:
 | Planner | Opus 5.5, `high` | Opus 5.5, `xhigh` |
 | Reviewer | Same as the Planner: Opus 5.5, `high` | Opus 5.5, `xhigh` |
 | Executor | Sonnet 5.5, `medium` | Planner diagnoses; Executor retries |
-| Utility | Haiku 5.5, `low` | Sonnet 5.5 |
+| Utility | DeepSeek V4.1 Flash Free, `low` (OpenCode free tier, zero cost) | GPT-6 Luna, `low`, manual override; Sonnet 5.5 on Claude only if returning to the Team seat |
 
 On 2026-12-04 Main moved from `high` to `medium` because it only routes and
 judges reports; escalate it to `high` if its judgment fails. Main is the
@@ -127,7 +131,7 @@ harness-neutral and each harness maps them:
 | Planner | `planner.md`, `mode: subagent`, `claude-agent/opus#high`, subagents denied | `planner.md`, `model: opus`, `effort: high` |
 | Reviewer | `reviwer.md`, `mode: subagent`, `claude-agent/opus#high`; default deny, so MCP and Code Mode tools are blocked; edits and subagents denied; shell limited to read-only `git`/`gh pr` commands (others ask) | `reviwer.md`, `model: opus`, `effort: high`, tools `Read, Grep, Glob, Bash` (Bash read-only by prompt only) |
 | Executor | `executor.md`, `mode: subagent`, `claude-agent/sonnet#medium`, subagents denied | `executor.md`, `model: sonnet`, `effort: medium` |
-| Utility | `utility.md`, `mode: subagent`, `claude-agent/haiku#low`, subagents denied | `utility.md`, `model: haiku`, `effort: low` |
+| Utility | `utility.md`, `mode: subagent`, `opencode/deepseek-v4.1-flash-free#low` (manual override `openai/gpt-6-luna#low`), subagents denied | `utility.md`, `model: haiku`, `effort: low` |
 
 In OpenCode, `claude-agent` is the provider backed by the Claude Team seat.
 The agent shows under its ID (`main`); V2 has no separate display-name field.
@@ -177,3 +181,16 @@ providers.
    analysis and handoff quality hold.
 3. Confirm whether company policy allows the Team seat on personal projects;
    if not, switch personal sessions to the ChatGPT profile.
+
+### DeepSeek Utility pilot (2026-12-05)
+
+Run Utility on `opencode/deepseek-v4.1-flash-free#low` for one week of
+observable use, starting with the first five representative tasks: a broad
+search, a log summary, a check, and a mechanical edit (plus one more of any of
+those kinds). Judge it on accuracy against sources and check results, respect
+for scope and permissions, tool or quota errors, and how much rework it needs
+compared with GPT-6 Luna. Record the observations in the handoffs and
+reassess at the end of the week. No automation: no cron, diary, or posts. The
+pilot makes no external actions beyond what each task already authorizes, so
+the approval gate stays unchanged. This is not an automatic fallback, and for
+work Main must explicitly choose a provider the company approves.
