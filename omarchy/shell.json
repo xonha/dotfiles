@@ -147,8 +147,8 @@
       "centerEnd": [],
       "tray": []
     },
+    "background": "opaque",
     "position": "top",
-    "transparent": false,
     "transparencyToggle": false,
     "id": "xonha.bar"
   },
