@@ -46,7 +46,7 @@ o.bind(
 		"brave-origin --profile-directory=Default --app=https://web.whatsapp.com/"
 	)
 )
-o.bind("SUPER + W", "Files", grid_app(match_classes("org.gnome.Nautilus"), "nautilus"))
+o.bind("SUPER + W", "Files", grid_app(match_classes("folio"), "folio"))
 o.bind(
 	"SUPER + T",
 	"Todoist",

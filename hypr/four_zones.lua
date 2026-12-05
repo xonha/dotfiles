@@ -14,12 +14,14 @@ local fixed_size_on_focus_classes = {
   ["brave-cinhimbnkkaeohfgghhklpknlkffjgod-Default"] = true,
   ["brave-dlgohinmglaoopaiplliaecdpmnepmga-Default"] = true,
   ["org.gnome.Nautilus"] = true,
+  ["folio"] = true,
 }
 local preferred_zone_by_class = {
   ["brave-web.whatsapp.com__-Default"] = 6,
   ["brave-cinhimbnkkaeohfgghhklpknlkffjgod-Default"] = 4,
   ["brave-dlgohinmglaoopaiplliaecdpmnepmga-Default"] = 3,
   ["org.gnome.Nautilus"] = 1,
+  ["folio"] = 1,
   ["brave-origin"] = 5,
   ["google-chrome-maistodos"] = 2,
   ["google-chrome"] = 2,
