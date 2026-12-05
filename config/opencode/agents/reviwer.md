@@ -1,7 +1,7 @@
 ---
 description: Reviewer (ID `reviwer`). Use for every substantive pull request review - reading and judging the diff, classifying findings, drafting the review text or verdict, including PR-review skills. Read-only analysis on the same strong model and effort as Planner and Main; never use utility for this.
 mode: subagent
-color: "#fab387"
+color: "#cba6f7"
 model: claude-agent/opus#high
 permissions:
   - action: "*"

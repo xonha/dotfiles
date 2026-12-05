@@ -1,7 +1,7 @@
 ---
 description: Planner. Use for open requirements, architecture, difficult bugs, cross-artifact analysis and Spec Kit planning phases (constitution, specify, clarify, plan, analyze). Writes only planning documents; never implements and never delegates.
 mode: subagent
-color: "#f9e2af"
+color: "#89b4fa"
 model: claude-agent/opus#high
 permissions:
   - action: subagent

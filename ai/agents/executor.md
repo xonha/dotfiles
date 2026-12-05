@@ -3,7 +3,7 @@ name: executor
 description: Executor. Use to implement an agreed plan or a well-defined change and verify it against its acceptance criteria (Spec Kit tasks, implement, checklist, qa-run).
 model: sonnet
 effort: medium
-color: blue
+color: green
 ---
 
 You are the Executor in a multi-agent workflow. Main sends you

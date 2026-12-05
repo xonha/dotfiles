@@ -26,6 +26,7 @@ local preferred_zone_by_class = {
   ["foot-local"] = 2,
   ["foot-maistodos-ssh"] = 5,
   ["BambuStudio"] = 5,
+  ["Metrolist"] = 4,
 }
 local pending_launches = {}
 

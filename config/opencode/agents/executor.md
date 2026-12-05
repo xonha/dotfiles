@@ -1,7 +1,7 @@
 ---
 description: Executor. Use to implement an agreed plan or a well-defined change and verify it against its acceptance criteria (Spec Kit tasks, implement, checklist, qa-run).
 mode: subagent
-color: "#89b4fa"
+color: "#a6e3a1"
 model: claude-agent/sonnet#medium
 permissions:
   - action: subagent

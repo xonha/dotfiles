@@ -1,7 +1,7 @@
 ---
 description: Utility. Use for bounded tasks with clear inputs and outputs - broad searches, long logs or diffs, summaries, mechanical edits, tldr-generate, agent-context-update, taskstoissues, ship-run.
 mode: subagent
-color: "#a6e3a1"
+color: "#f9e2af"
 model: claude-agent/haiku#low
 permissions:
   - action: subagent

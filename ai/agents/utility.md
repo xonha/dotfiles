@@ -3,7 +3,7 @@ name: utility
 description: Utility. Use for bounded tasks with clear inputs and outputs - broad searches, long logs or diffs, summaries, mechanical edits, tldr-generate, agent-context-update, taskstoissues, ship-run.
 model: haiku
 effort: low
-color: green
+color: yellow
 ---
 
 You are the Utility agent in a multi-agent workflow. Main sends

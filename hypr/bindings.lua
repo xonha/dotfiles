@@ -23,6 +23,7 @@ local function grid_app(classes, command, default_zone)
 end
 hl.unbind("SUPER + C")
 hl.unbind("SUPER + D")
+hl.unbind("SUPER + V")
 hl.unbind("SUPER + F")
 hl.unbind("SUPER + Q")
 hl.unbind("SUPER + W")
@@ -54,9 +55,9 @@ o.bind(
 		brave_app("dlgohinmglaoopaiplliaecdpmnepmga")
 	)
 )
-o.rebind("SUPER + E", "Metrolist", grid_app(match_classes("Metrolist"), "metrolist", 4))
+o.rebind("SUPER + E", "Metrolist", grid_app(match_classes("Metrolist"), "metrolist"))
 o.bind(
-	"SUPER + D",
+	"SUPER + V",
 	"Mais Todos",
 	grid_app(
 		match_classes("google-chrome-maistodos", "google-chrome"),
@@ -66,7 +67,6 @@ o.bind(
 o.bind("SUPER + A", "Editor", grid_app(match_classes("code"), "code"))
 -- Windows
 hl.unbind("SUPER + B")
-o.bind("SUPER + B", "Move window to new workspace", hl.dsp.window.move({ workspace = "emptynm" }))
 o.bind("SUPER + H", "Focus left", hl.dsp.focus({ direction = "l" }))
 o.bind("SUPER + ALT + H", "Move window left", hl.dsp.window.move({ direction = "l" }))
 o.bind("SUPER + ALT + L", "Move window right", hl.dsp.window.move({ direction = "r" }))
@@ -104,49 +104,16 @@ o.rebind("SUPER + X", "Nexus", "~/.local/bin/nexus-toggle")
 o.bind("F19", "Nexus (airmouse)", "~/.local/bin/nexus-toggle")
 hl.unbind("SUPER + S")
 o.bind("SUPER + S", "Passport", grid_app(match_classes("nz.plu.passport"), "passport"))
-hl.unbind("SUPER + V")
 o.bind(
-	"SUPER + V",
+	"SUPER + D",
 	"Foot + tmux (position 5)",
 	grid_app(match_classes("foot-local"), "foot --app-id=foot-local -e tmux new-session -A -s main", 5)
 )
--- Clipboard
-local function send_shortcut_once(mods, key)
-	return function()
-		hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "down" }))
-
-		hl.timer(function()
-			hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "up" }))
-		end, { timeout = 50, type = "oneshot" })
-	end
-end
-local function active_window_is_terminal()
-	local window = hl.get_active_window()
-	if not window then
-		return false
-	end
-	for _, tag in ipairs(window.tags or {}) do
-		if tag:gsub("%*$", "") == "terminal" then
-			return true
-		end
-	end
-	return false
-end
-local function universal_clipboard_shortcut(default_mods, default_key, terminal_mods, terminal_key)
-	return function()
-		if active_window_is_terminal() then
-			send_shortcut_once(terminal_mods, terminal_key)()
-		else
-			send_shortcut_once(default_mods, default_key)()
-		end
-	end
-end
 -- System shortcuts
 hl.unbind("SUPER + BACKSPACE")
 hl.unbind("SUPER + P")
 hl.unbind("SUPER + SHIFT + M")
 hl.unbind("SUPER + SHIFT + B")
-hl.unbind("SUPER + SHIFT + X") -- Omarchy default: X
 hl.unbind("SUPER + SHIFT + W") -- Omarchy default: Omawrite
 hl.unbind("SUPER + SHIFT + RETURN")
 hl.unbind("SUPER + L")
@@ -154,15 +121,15 @@ hl.unbind("SUPER + J")
 hl.unbind("SUPER + K")
 o.bind("SUPER + BACKSPACE", "Menu de sessão", "omarchy-menu toggle system")
 o.bind("SUPER + P", "Selecionar cor da tela", "hyprpicker --autocopy --notify")
-o.bind("SUPER + G", "Ativar/silenciar microfone", "~/.config/scripts/mute-microphone.sh")
+o.bind("SUPER + B", "Ativar/silenciar microfone", "~/.config/scripts/mute-microphone.sh")
 o.bind(
 	"SUPER + SHIFT + M",
 	"Reativar tela interna",
 	[[hyprctl eval 'hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1, disabled = false })']]
 )
 o.bind("SUPER + SHIFT + B", "Toggle fullscreen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
-o.bind("SUPER + SHIFT + X", "Toggle simulated fullscreen", hl.dsp.window.fullscreen_state({ internal = 0, client = 2 }))
 o.bind("SUPER + SHIFT + RETURN", "Toggle fullscreen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+o.rebind("SUPER + SHIFT + X", "Kill window (pick with cursor)", "hyprctl kill") -- Omarchy default: X
 o.bind("SUPER + L", "Focus right", hl.dsp.focus({ direction = "r" }))
 
 -- Previous SUPER + SHIFT actions replaced by the 4K zones.
@@ -173,9 +140,14 @@ o.bind("SUPER + L", "Focus right", hl.dsp.focus({ direction = "r" }))
 -- o.bind("SUPER + SHIFT + D", "Docker", { tui = "omarchy-launch-docker-tui" }) -- Omarchy default
 -- Omarchy's older SUPER + SHIFT + C action was Calendar (https://app.hey.com/calendar/weeks/).
 
--- Keep universal copy on SUPER + SHIFT + C.
+-- Free SUPER + SHIFT + C (Omarchy's older SUPER + SHIFT + C was Calendar).
+-- D toggles floating and C toggles simulated fullscreen; V is the lower-center zone.
 hl.unbind("SUPER + SHIFT + C")
-o.bind("SUPER + SHIFT + C", "Universal copy", universal_clipboard_shortcut("CTRL", "C", "CTRL", "Insert"))
+hl.unbind("SUPER + SHIFT + D")
+hl.unbind("SUPER + SHIFT + V")
+-- Cleared Omarchy defaults: Q was Calculator, A was ChatGPT. Z stays unbound.
+hl.unbind("SUPER + SHIFT + Q")
+hl.unbind("SUPER + SHIFT + A")
 
 -- Restore the SUPER + ALT actions replaced by the former zone shortcuts.
 hl.unbind("SUPER + ALT + E")
@@ -192,13 +164,75 @@ local window_zone_shortcuts_4k = {
 	{ key = "F", zone = 5, name = "upper center" },
 	{ key = "T", zone = 6, name = "upper right" },
 	{ key = "S", zone = 1, name = "lower left" },
-	{ key = "D", zone = 2, name = "lower center" },
+	{ key = "V", zone = 2, name = "lower center" },
 	{ key = "G", zone = 3, name = "lower right" },
 }
 
 hl.unbind("SUPER + SHIFT + E")
 hl.unbind("SUPER + SHIFT + R")
-o.bind("SUPER + SHIFT + E", "Toggle floating window", function()
+o.bind("SUPER + SHIFT + E", "Move window to new workspace", hl.dsp.window.move({ workspace = "emptynm" }))
+o.bind("SUPER + SHIFT + D", "Docker", { tui = "omarchy-launch-docker-tui" }) -- Omarchy default
+-- Omarchy's older SUPER + SHIFT + C action was Calendar (https://app.hey.com/calendar/weeks/).
+
+-- Free SUPER + SHIFT + C (Omarchy's older SUPER + SHIFT + C was Calendar).
+-- D toggles floating and C toggles simulated fullscreen; V is the lower-center zone.
+hl.unbind("SUPER + SHIFT + C")
+hl.unbind("SUPER + SHIFT + D")
+hl.unbind("SUPER + SHIFT + V")
+-- Cleared Omarchy defaults: Q was Calculator, A was ChatGPT. Z stays unbound.
+hl.unbind("SUPER + SHIFT + Q")
+hl.unbind("SUPER + SHIFT + A")
+
+-- Restore the SUPER + ALT actions replaced by the former zone shortcuts.
+hl.unbind("SUPER + ALT + E")
+hl.unbind("SUPER + ALT + R")
+hl.unbind("SUPER + ALT + F")
+hl.unbind("SUPER + ALT + D")
+hl.unbind("SUPER + ALT + C")
+o.bind("SUPER + ALT + E", "Emojis", "omarchy-shell shell toggle omarchy.emojis")
+o.bind("SUPER + ALT + R", "Show reminders", "omarchy-reminder show")
+o.bind("SUPER + ALT + D", "Display", "omarchy-shell shell toggle omarchy.monitor")
+o.bind("SUPER + ALT + C", "Control center", "omarchy-menu toggle system")
+local window_zone_shortcuts_4k = {
+	{ key = "W", zone = 4, name = "upper left" },
+	{ key = "F", zone = 5, name = "upper center" },
+	{ key = "T", zone = 6, name = "upper right" },
+	{ key = "S", zone = 1, name = "lower left" },
+	{ key = "V", zone = 2, name = "lower center" },
+	{ key = "G", zone = 3, name = "lower right" },
+}
+
+hl.unbind("SUPER + SHIFT + E")
+hl.unbind("SUPER + SHIFT + R")
+o.bind("SUPER + SHIFT + E", "Move window to new workspace", hl.dsp.window.move({ workspace = "emptynm" }))
+-- Floating-window helpers. Window and monitor coordinates are global logical
+-- pixels; monitor.size is in physical pixels, so it is divided by the scale,
+-- and monitor.reserved holds the bar/panel edges in logical pixels.
+local function fit_box(window_box, monitor)
+	local scale = monitor.scale > 0 and monitor.scale or 1
+	local reserved = monitor.reserved or {}
+	local left, top = reserved.left or 0, reserved.top or 0
+	local area = {
+		x = math.floor(monitor.x + left),
+		y = math.floor(monitor.y + top),
+		w = math.floor(monitor.width / scale - left - (reserved.right or 0)),
+		h = math.floor(monitor.height / scale - top - (reserved.bottom or 0)),
+	}
+	local w = math.min(window_box.w, area.w)
+	local h = math.min(window_box.h, area.h)
+	local x = math.max(area.x, math.min(window_box.x, area.x + area.w - w))
+	local y = math.max(area.y, math.min(window_box.y, area.y + area.h - h))
+	return { x = x, y = y, w = w, h = h }
+end
+
+local function active_floating_window()
+	local window = hl.get_active_window()
+	if window and window.floating then
+		return window
+	end
+end
+
+o.bind("SUPER + SHIFT + D", "Toggle floating window", function()
 	local window = hl.get_active_window()
 	if not window then
 		return
@@ -210,6 +244,7 @@ o.bind("SUPER + SHIFT + E", "Toggle floating window", function()
 		hl.dispatch(hl.dsp.window.center({ window = window }))
 	end
 end)
+o.bind("SUPER + SHIFT + C", "Toggle simulated fullscreen", hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }))
 o.bind("SUPER + SHIFT + R", "Toggle 4K center column", function()
 	four_zones.toggle_center_tall()
 end)

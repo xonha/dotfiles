@@ -3,7 +3,7 @@ name: reviwer
 description: Reviewer (ID `reviwer`). Use for every substantive pull request review - reading and judging the diff, classifying findings, drafting the review text or verdict, including PR-review skills. Read-only analysis on the same strong model and effort as Planner and Main; never use utility for this.
 model: opus
 effort: high
-color: orange
+color: purple
 tools: Read, Grep, Glob, Bash
 ---
 
