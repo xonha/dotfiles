@@ -26,9 +26,9 @@ the work, and never implements.
 | Display name | Agent ID | Kind | Owns |
 |---|---|---|---|
 | Main | `main` | Main (primary, default) | Talks to the user, answers straightforward questions, routes work, settles scope, shows previews of outward-facing actions, and holds the user's authorizations. Never implements. |
-| Planner | `planner` | Subagent | Requirements, architecture, difficult diagnosis, cross-artifact analysis, and Spec Kit planning phases: `constitution`, `specify`, `clarify`, `plan`, `analyze`. Writes only planning documents (`spec.md`, `plan.md`, `tasks.md`); never implements. |
+| Planner | `planner` | Subagent | Requirements, architecture, difficult diagnosis, cross-artifact analysis, and Spec Kit planning phases: `constitution`, `specify`, `clarify`, `plan`, `analyze`. Writes only planning documents (`spec.md`, `plan.md`, `tasks.md`); never implements. May propose parallel fronts and their dependency order. |
 | Reviewer | `reviwer` | Subagent | Read-only substantive review of pull requests: reads the diff, classifies findings, drafts the review text, gives the verdict, including PR-review skills and `staff-review-run`. Never posts, approves, merges, or edits; returns a preview to Main. |
-| Executor | `executor` | Subagent | Turns an agreed plan into tasks, implements changes, runs probes and reproductions, and verifies acceptance criteria: `tasks`, `implement`, `checklist`, `qa-run`. Hands its state to Utility for shipping instead of committing or publishing. |
+| Executor | `executor` | Subagent | Turns an agreed plan into tasks, implements changes, runs probes and reproductions, and verifies acceptance criteria: `tasks`, `implement`, `checklist`, `qa-run`. May recommend independent fronts and work its own once Main authorizes. Hands its state to Utility for shipping instead of committing or publishing. |
 | Utility | `utility` | Subagent | Bounded tasks with clear inputs and outputs: broad searches, summaries, mechanical edits, `tldr-generate`, `agent-context-update`, `taskstoissues`, `ship-run`. Also authorized shipping (commit, push, pull request, CI follow-up), defined checks without fixing them, installs of built artifacts, and cleanup. |
 
 The subagents return results to Main, which decides the next step. The user
@@ -72,6 +72,29 @@ does small read-only lookups itself.
 - **Keep durable context in the project:** reference `spec.md`, `plan.md`,
   `tasks.md`, and verification results instead of restating them, so the next
   agent does not depend on the chat.
+
+### Parallel work
+
+A plan can split into independent fronts that run at the same time without any
+agent launching another. The Planner may propose a DAG of fronts, naming for
+each one its prerequisites and dependencies, any shared interface contract, the
+paths it writes exclusively, its acceptance checks, and the integration order
+and owner. The Executor may identify and recommend fronts from the agreed plan,
+report them to Main, and continue on its own independent front once Main
+authorizes it; it never dispatches another agent.
+
+Main decides how many fronts to run and may launch several Executor instances
+directly, but only when a front has no dependency or blocker on another and the
+fronts do not write to the same files. Main integrates the fronts in the plan's
+order through the Executor and verifies their combined result before the usual
+shipping. Contracts or shared files that are still undefined stay serial:
+settle them in one front first, then fan out, and escalate a conflict instead
+of guessing. This adds no permission: every subagent still returns to Main, and
+no agent launches another.
+
+Example: two fronts editing separate files can run in parallel; if both depend
+on a new shared interface, settle that contract first, or keep it in one front,
+before splitting.
 
 ### Shipping
 
