@@ -188,9 +188,15 @@ Item {
     return entry ? String(entry.id) : ""
   }
 
-  function iconPathFor(name) {
-    if (name) {
-      var themed = Quickshell.iconPath(String(name), true)
+  function iconPathFor(names) {
+    for (var i = 0; i < names.length; i++) {
+      var name = String(names[i] || "")
+      if (!name) continue
+      // Desktop entries may specify an absolute icon file instead of a theme
+      // name. Encode each segment, as the shell's own icon resolver does.
+      if (name.charAt(0) === "/")
+        return "file://" + name.split("/").map(encodeURIComponent).join("/")
+      var themed = Quickshell.iconPath(name, true)
       if (themed.length > 0) return themed
     }
     return Quickshell.iconPath("application-x-executable", true)
@@ -231,11 +237,12 @@ Item {
   function iconForCell(cell) {
     if (cell.kind === "launcher") {
       var entry = root.pinEntryFor(cell.pin)
-      if (entry) return root.iconPathFor(entry.icon)
-      return root.iconPathFor(cell.pin ? cell.pin.appId : "")
+      return root.iconPathFor([entry ? entry.icon : "", entry ? entry.id : "",
+                               cell.pin ? cell.pin.appId : ""])
     }
     var windowEntry = root.desktopEntryFor(cell.toplevel)
-    return root.iconPathFor(windowEntry ? windowEntry.icon : "")
+    return root.iconPathFor([windowEntry ? windowEntry.icon : "", windowEntry ? windowEntry.id : "",
+                             root.appIdOf(cell.toplevel)])
   }
 
   // The text a button would carry with all the room in the world. Compaction is
