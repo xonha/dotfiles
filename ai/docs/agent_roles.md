@@ -15,8 +15,10 @@ Decided on 2026-12-03: every role ran on the Claude Team seat, in personal and
 work projects alike. On 2026-12-05 Utility moved to the free
 `opencode/deepseek-v4.1-flash-free#low` model as its real default, not a
 failover, while a one-week pilot checks whether it holds quality; the other
-roles stay on Claude. GPT-6 Luna remains a manual override for Utility if
-DeepSeek fails or the free tier ends. The ChatGPT and OpenCode Go profiles
+roles stay on Claude. On 2026-12-07 that pilot moved to `opencode/big-pickle`,
+the free stealth model on OpenCode Zen, which exposes no effort variant, so
+Utility carries no `#low` suffix; GPT-6 Luna remains the manual override for
+Utility if the free tier ends. The ChatGPT and OpenCode Go profiles
 below are recorded alternatives, not configured. Also on 2026-12-03 a separate Orchestrator
 (`main`) was removed and the Planner became the main agent. On 2026-12-04 the
 Planner became a subagent that plans and analyses, and the main agent was
@@ -147,7 +149,7 @@ has the context:
 | Planner | Opus 5.5, `high` | Opus 5.5, `xhigh` |
 | Reviewer | Same as the Planner: Opus 5.5, `high` | Opus 5.5, `xhigh` |
 | Executor | Sonnet 5.5, `medium` | Planner diagnoses; Executor retries |
-| Utility | DeepSeek V4.1 Flash Free, `low` (OpenCode free tier, zero cost) | GPT-6 Luna, `low`, manual override; Sonnet 5.5 on Claude only if returning to the Team seat |
+| Utility | Big Pickle (OpenCode Zen free tier, zero cost) | GPT-6 Luna, `low`, manual override; Sonnet 5.5 on Claude only if returning to the Team seat |
 
 On 2026-12-04 Main moved from `high` to `medium` because it only routes and
 judges reports; escalate it to `high` if its judgment fails. The main agent is the
@@ -168,7 +170,7 @@ harness-neutral and each harness maps them:
 | Planner | `planner.md`, `mode: subagent`, `claude-agent/opus#high`, subagents denied | `planner.md`, `model: opus`, `effort: high` |
 | Reviewer | `reviwer.md`, `mode: subagent`, `claude-agent/opus#high`; default deny, so MCP and Code Mode tools are blocked; edits and subagents denied; shell limited to read-only `git`/`gh pr` commands (others ask) | `reviwer.md`, `model: opus`, `effort: high`, tools `Read, Grep, Glob, Bash` (Bash read-only by prompt only) |
 | Executor | `executor.md`, `mode: subagent`, `claude-agent/sonnet#medium`, subagents denied | `executor.md`, `model: sonnet`, `effort: medium` |
-| Utility | `utility.md`, `mode: subagent`, `opencode/deepseek-v4.1-flash-free#low` (manual override `openai/gpt-6-luna#low`), subagents denied | `utility.md`, `model: haiku`, `effort: low` |
+| Utility | `utility.md`, `mode: subagent`, `opencode/big-pickle` (manual override `openai/gpt-6-luna#low`), subagents denied | `utility.md`, `model: haiku`, `effort: low` |
 
 In OpenCode, `claude-agent` is the provider backed by the Claude Team seat.
 Agents show under their IDs (`claude`, `codex`, `advisor`); V2 has no separate
@@ -215,12 +217,13 @@ approval, runs planning or implementation steps in `general` (on its own
 model), and PR review stops and reports. `codex` sends code to OpenAI, so use it
 for work only when company policy approves that provider. This emergency path
 covers the roles still on Claude (`claude`, Planner, Reviewer, Executor);
-Utility already runs on DeepSeek. If DeepSeek fails or its free tier ends, switch Utility to `openai/gpt-6-luna#low` as a manual override, never an
-automatic one. The OpenCode free tier is offered for a limited time and,
-per its documentation, without retention or training on the data; the work
+Utility already runs on Big Pickle. If it fails or its free tier ends, switch Utility to `openai/gpt-6-luna#low` as a manual override, never an
+automatic one. Both free models are offered for a limited time; DeepSeek V4.1
+Flash Free carries a zero-retention policy, while Big Pickle's free period
+collects data and may use it to improve the model. The work
 provider still needs company approval, so never send work code or data to an
-unapproved provider. The main agent must explicitly pick an approved model for work
-tasks.
+unapproved provider; Big Pickle was approved for work on 2026-12-07. The main
+agent must explicitly pick an approved model for work tasks.
 In Codex CLI, these agent definitions remain unconfigured; follow the existing
 single-session Codex workflow instead.
 
@@ -264,3 +267,5 @@ reassess at the end of the week. No automation: no cron, diary, or posts. The
 pilot makes no external actions beyond what each task already authorizes, so
 the approval gate stays unchanged. This is not an automatic fallback, and for
 work the main agent must explicitly choose a provider the company approves.
+On 2026-12-07 the same pilot continued on `opencode/big-pickle` instead of
+DeepSeek, with the same judgment criteria and no effort variant.
