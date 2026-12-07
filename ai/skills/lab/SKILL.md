@@ -32,6 +32,16 @@ container reached by `ssh lab`.
 - For command-only SSH sessions, add `-o ClearAllForwardings=yes` so the
   alias's default port forward leaves port 3000 available for previews.
 
+## Parallel fronts
+
+When a task fans out into independent fronts, give each front its own branch
+and worktree in the Lab so edits do not collide, and keep every checkout,
+install, and test in the Lab as the rules above require. Do not let concurrent
+builds share a directory: give each front its own worktree or build output.
+Running in parallel grants nothing beyond the task, so a shared contract must
+be settled before the fronts that depend on it split, and a conflict goes back
+to the controlling agent instead of being guessed.
+
 ## Deliver a browser preview
 
 Start the dev server inside Lab, binding to its loopback interface when the
