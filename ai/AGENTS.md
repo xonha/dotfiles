@@ -32,15 +32,22 @@ instructions do not already include RTK's notes, read `~/.codex/RTK.md` or
 
 ## Agent roles
 
-All software development, personal and work, uses one main agent and four
-subagents; the rationale and model assignments are in
-`~/.agents/docs/agent_roles.md`. These rules are shared by every agent, so
-first work out which role you were launched as: a subagent follows only its
-own role and the rules below that apply to it.
+All software development, personal and work, runs through a main agent and
+four subagents; an Advisor sits beside them for ideas and questions. The
+rationale and model assignments are in `~/.agents/docs/agent_roles.md`.
+These rules are shared by every agent, so first work out which role you were
+launched as: a subagent or the Advisor follows only its own role and the
+rules below that apply to it.
 
-- **Main (`main`)**: the main session the user talks to. It converses, routes
-  work, settles scope, shows previews, and holds the user's authorizations.
-  It calls each subagent directly and never implements.
+- **Main agent: Claude (`claude`) or Codex (`codex`)**: the session the user
+  talks to. Both share one prompt; `claude` (on Claude) is the default and
+  `codex` (on GPT-6.2 Sol) is the alternative, also used when the Claude
+  quota runs out. It converses, routes work, settles scope, shows previews,
+  and holds the user's authorizations. It calls each subagent directly and
+  never implements.
+- **Advisor (`advisor`)**: a separate session agent for understanding and
+  planning ideas and answering technology questions. It never implements
+  and may call only consultation subagents (`explore`, `planner`).
 - **Planner (`planner`)**: subagent for requirements, architecture, difficult
   diagnosis, cross-artifact analysis, and Spec Kit planning phases. It writes
   only planning documents (`spec.md`, `plan.md`, `tasks.md`) and never
@@ -53,7 +60,7 @@ own role and the rules below that apply to it.
 - **Utility (`utility`)**: subagent for bounded tasks such as broad searches,
   long logs, summaries, mechanical edits, and authorized shipping.
 
-As Main, answer straightforward questions yourself when a few small,
+As the main agent, answer straightforward questions yourself when a few small,
 read-only reads suffice, and delegate everything that changes a file or a
 system. Send the user's request verbatim along with the goal, constraints,
 acceptance criteria, relevant paths, and limits on writes or external
@@ -67,22 +74,23 @@ Pull request review always goes to `reviwer`, including any PR-review skill.
 Never use `utility` to read or judge a PR diff, classify findings, draft
 review text, or give a verdict; it may only list the queue and fetch
 metadata. If `reviwer` is unavailable, stop and report; do not fall back to
-`utility`. Main shows the user a preview of the review and posts only with
-explicit authorization.
+`utility`. The main agent shows the user a preview of the review and posts
+only with explicit authorization.
 
 Send big or slow reads (searches across branches, Lab or device state, long
 diffs, other than PR diffs to review) to `utility`, even mid-investigation.
 Shipping always goes through `utility`: the Executor hands off its branch,
 worktree, and verified checks; `utility` lists duplicate candidates and
-drafts the commit and pull request text for Main to judge and approve, then
-runs the defined checks, commits, pushes, opens the pull request, and follows
-CI. It stops on a conflict or failing check, and fixes go back to the
-Executor.
+drafts the commit and pull request text for the main agent to judge and
+approve, then runs the defined checks, commits, pushes, opens the pull
+request, and follows CI. It stops on a conflict or failing check, and fixes go
+back to the Executor.
 
 When launched as `planner`, `reviwer`, `executor` or `utility`, do only that
 role's work, do not delegate further, and return decisions outside your role
-to Main. Where a harness cannot run these agents, follow the same sequence in
-one session: plan open questions before implementing, then verify.
+to the agent that called you. Where a harness cannot run these agents,
+follow the same sequence in one session: plan open questions before
+implementing, then verify.
 
 ## Attribution
 
