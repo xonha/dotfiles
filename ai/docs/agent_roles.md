@@ -26,7 +26,7 @@ briefly named Dev; the same day it was renamed to Main (`main`), the same ID the
 removed Orchestrator used but a different role. The main agent talks to the user, routes
 the work, and never implements. On 2026-12-07 Main was renamed to Claude
 (`claude`); Codex (`codex`) was added as a second main agent with the same
-prompt on `openai/gpt-6.2-sol#low`, also the fallback when the Claude quota
+prompt on `openai/gpt-6.2-sol#medium`, also the fallback when the Claude quota
 runs out; and the Advisor (`advisor`) was added as a session agent for ideas
 and technology questions that never implements and calls only `explore` and
 `planner`.
@@ -143,8 +143,8 @@ has the context:
 
 | Role | Model | Escalation |
 |---|---|---|
-| Claude | Opus 5.5, `low` | Opus 5.5, `medium`, then `high` |
-| Codex | GPT-6.2 Sol, `low` | GPT-6.2 Sol, `medium`, then `high` |
+| Claude | Opus 5.5, `medium` | Opus 5.5, `high`, then `xhigh` |
+| Codex | GPT-6.2 Sol, `medium` | GPT-6.2 Sol, `high` |
 | Advisor | GPT-6.2 Sol, `medium` | GPT-6.2 Sol, `high` |
 | Planner | Opus 5.5, `high` | Opus 5.5, `xhigh` |
 | Reviewer | Same as the Planner: Opus 5.5, `high` | Opus 5.5, `xhigh` |
@@ -156,9 +156,6 @@ judges reports; escalate it to `high` if its judgment fails. The main agent is t
 longest session, so its input is resent most often on the most expensive
 model. If the Team weekly limit stays a bottleneck, weaken the main agent or the
 Planner before the Executor, because a weaker Executor causes more rework.
-On 2026-12-07 Claude and Codex moved from `medium` to `low` because they only
-route; raise them to `medium` if routing or judgment quality drops. A future
-`opencode` main agent should also start at `low`.
 
 ## Configuration
 
@@ -167,8 +164,8 @@ harness-neutral and each harness maps them:
 
 | Role | OpenCode (`config/opencode/agents/`) | Claude Code (`ai/agents/`) |
 |---|---|---|
-| Claude | `claude.md`, `mode: primary` and `default_agent: claude` in `config/opencode/opencode.json`, `claude-agent/opus#low`, may call subagents | `claude.md`, `model: opus`, `effort: low`; start a session with `claude --agent claude` |
-| Codex | `codex.md`, `mode: primary`, `openai/gpt-6.2-sol#low`, may call subagents | not configured: Claude Code runs only Anthropic models |
+| Claude | `claude.md`, `mode: primary` and `default_agent: claude` in `config/opencode/opencode.json`, `claude-agent/opus#medium`, may call subagents | `claude.md`, `model: opus`, `effort: medium`; start a session with `claude --agent claude` |
+| Codex | `codex.md`, `mode: primary`, `openai/gpt-6.2-sol#medium`, may call subagents | not configured: Claude Code runs only Anthropic models |
 | Advisor | `advisor.md`, `mode: primary`, `openai/gpt-6.2-sol#medium`; default deny; edits denied; shell asks except read-only `git` and `ls`; subagents only `explore` and `planner` | `advisor.md`, `model: opus`, `effort: medium`, `tools` allowlist with `Agent(Explore, planner)`; `claude --agent advisor` |
 | Planner | `planner.md`, `mode: subagent`, `claude-agent/opus#high`, subagents denied | `planner.md`, `model: opus`, `effort: high` |
 | Reviewer | `reviwer.md`, `mode: subagent`, `claude-agent/opus#high`; default deny, so MCP and Code Mode tools are blocked; edits and subagents denied; shell limited to read-only `git`/`gh pr` commands (others ask) | `reviwer.md`, `model: opus`, `effort: high`, tools `Read, Grep, Glob, Bash` (Bash read-only by prompt only) |

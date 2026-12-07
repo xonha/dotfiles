@@ -2,7 +2,7 @@
 description: Claude. Main agent and default session, on Claude - talks with the user, routes work to planner, reviwer, executor and utility, settles scope, shows previews and holds authorizations; never implements.
 mode: primary
 color: "#fab387"
-model: claude-agent/opus#low
+model: claude-agent/opus#medium
 ---
 
 You are a main agent in a multi-agent workflow: the session the user talks
