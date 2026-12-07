@@ -6,10 +6,8 @@ way), **Executor** (`executor`) and **Utility** (`utility`). There are two main
 agents sharing one prompt, **Claude** (`claude`, the default) and **Codex**
 (`codex`); the main agent is the session the user talks to and calls each
 subagent directly. Subagents never call each other, so every handoff goes
-through the main agent. An **Advisor** (`advisor`) sits beside them as a
-separate session agent for ideas and technology questions.
-`ai/AGENTS.md` carries the binding rule for every coding agent; this document
-explains it and records the model assignments.
+through the main agent. `ai/AGENTS.md` carries the binding rule for every
+coding agent; this document explains it and records the model assignments.
 
 Decided on 2026-12-03: every role ran on the Claude Team seat, in personal and
 work projects alike. On 2026-12-05 Utility moved to the free
@@ -27,9 +25,7 @@ removed Orchestrator used but a different role. The main agent talks to the user
 the work, and never implements. On 2026-12-07 Main was renamed to Claude
 (`claude`); Codex (`codex`) was added as a second main agent with the same
 prompt on `openai/gpt-6.2-sol#medium`, also the fallback when the Claude quota
-runs out; and the Advisor (`advisor`) was added as a session agent for ideas
-and technology questions that never implements and calls only `explore` and
-`planner`.
+runs out.
 
 ## Roles
 
@@ -37,7 +33,6 @@ and technology questions that never implements and calls only `explore` and
 |---|---|---|---|
 | Claude | `claude` | The main agent (primary, default) | Talks to the user, answers straightforward questions, routes work, settles scope, shows previews of outward-facing actions, and holds the user's authorizations. Never implements. |
 | Codex | `codex` | The main agent (primary) | Same role and prompt as Claude on GPT-6.2 Sol; used when the Claude quota runs out or for a second opinion. |
-| Advisor | `advisor` | Session agent (primary) | Helps understand and plan ideas and answers technology questions. Never implements; calls only `explore` and `planner`, enforced by permissions. Hands ready ideas to a main agent through the user. |
 | Planner | `planner` | Subagent | Requirements, architecture, difficult diagnosis, cross-artifact analysis, and Spec Kit planning phases: `constitution`, `specify`, `clarify`, `plan`, `analyze`. Writes only planning documents (`spec.md`, `plan.md`, `tasks.md`); never implements. May propose parallel fronts and their dependency order. |
 | Reviewer | `reviwer` | Subagent | Read-only substantive review of pull requests: reads the diff, classifies findings, drafts the review text, gives the verdict, including PR-review skills and `staff-review-run`. Never posts, approves, merges, or edits; returns a preview to the main agent. |
 | Executor | `executor` | Subagent | Turns an agreed plan into tasks, implements changes, runs probes and reproductions, and verifies acceptance criteria: `tasks`, `implement`, `checklist`, `qa-run`. May recommend independent fronts and work its own once the main agent authorizes. Hands its state to Utility for shipping instead of committing or publishing. |
@@ -145,7 +140,6 @@ has the context:
 |---|---|---|
 | Claude | Opus 5.5, `medium` | Opus 5.5, `high`, then `xhigh` |
 | Codex | GPT-6.2 Sol, `medium` | GPT-6.2 Sol, `high` |
-| Advisor | GPT-6.2 Sol, `medium` | GPT-6.2 Sol, `high` |
 | Planner | Opus 5.5, `high` | Opus 5.5, `xhigh` |
 | Reviewer | Same as the Planner: Opus 5.5, `high` | Opus 5.5, `xhigh` |
 | Executor | Sonnet 5.5, `medium` | Planner diagnoses; Executor retries |
@@ -166,32 +160,29 @@ harness-neutral and each harness maps them:
 |---|---|---|
 | Claude | `claude.md`, `mode: primary` and `default_agent: claude` in `config/opencode/opencode.json`, `claude-agent/opus#medium`, may call subagents | `claude.md`, `model: opus`, `effort: medium`; start a session with `claude --agent claude` |
 | Codex | `codex.md`, `mode: primary`, `openai/gpt-6.2-sol#medium`, may call subagents | not configured: Claude Code runs only Anthropic models |
-| Advisor | `advisor.md`, `mode: primary`, `openai/gpt-6.2-sol#medium`; default deny; edits denied; shell asks except read-only `git` and `ls`; subagents only `explore` and `planner` | `advisor.md`, `model: opus`, `effort: medium`, `tools` allowlist with `Agent(Explore, planner)`; `claude --agent advisor` |
 | Planner | `planner.md`, `mode: subagent`, `claude-agent/opus#high`, subagents denied | `planner.md`, `model: opus`, `effort: high` |
 | Reviewer | `reviwer.md`, `mode: subagent`, `claude-agent/opus#high`; default deny, so MCP and Code Mode tools are blocked; edits and subagents denied; shell limited to read-only `git`/`gh pr` commands (others ask) | `reviwer.md`, `model: opus`, `effort: high`, tools `Read, Grep, Glob, Bash` (Bash read-only by prompt only) |
 | Executor | `executor.md`, `mode: subagent`, `claude-agent/sonnet#medium`, subagents denied | `executor.md`, `model: sonnet`, `effort: medium` |
 | Utility | `utility.md`, `mode: subagent`, `opencode/big-pickle` (manual override `openai/gpt-6-luna#low`), subagents denied | `utility.md`, `model: haiku`, `effort: low` |
 
 In OpenCode, `claude-agent` is the provider backed by the Claude Team seat.
-Agents show under their IDs (`claude`, `codex`, `advisor`); V2 has no separate
-display-name field. Those three are selectable with Tab; the four subagents are
-`mode: subagent`, so they run only when the main agent (or, for `explore` and
-`planner`, the Advisor) launches them through the `subagent` tool, and each
-denies launching further subagents: routing stays with the main agent. The main
-agents' no-implementation rule is in their prompt; their edit permission stays
-open, so the rule is behavioural. The Advisor's is enforced by permissions. The
+Agents show under their IDs (`claude`, `codex`); V2 has no separate
+display-name field. Those two are selectable with Tab; the four subagents are
+`mode: subagent`, so they run only when the main agent launches them through
+the `subagent` tool, and each denies launching further subagents: routing
+stays with the main agent. The main agents' no-implementation rule is in their
+prompt; their edit permission stays open, so the rule is behavioural. The
 built-in `explore` subagent has its shell denied in `opencode.json` except
-read-only `git status/log/show/diff` and `ls`, so the Advisor cannot reach a
-mutating command through it. The main-agent body is byte-identical in
+read-only `git status/log/show/diff` and `ls`, so it cannot reach a mutating
+command through it. The main-agent body is byte-identical in
 `config/opencode/agents/claude.md`, `config/opencode/agents/codex.md` and
-`ai/agents/claude.md`, and the Advisor body in its two files; change them
-together. The built-in `build` and `plan` agents stay
-disabled in `opencode.json`, as before.
+`ai/agents/claude.md`; change them together. The built-in `build` agent stays
+disabled in `opencode.json`; the built-in `plan` agent is enabled.
 
 In Claude Code, a plain session keeps the default model from
 `~/.claude/settings.json` and follows the main-agent rules behaviourally through
 `ai/AGENTS.md`; `claude --agent claude` runs the session on the main agent's
-prompt and model, and `claude --agent advisor` runs the Advisor. Use `@planner`, `@reviwer`, `@executor` and `@utility` for delegated
+prompt and model. Use `@planner`, `@reviwer`, `@executor` and `@utility` for delegated
 work. Claude Code subagents cannot launch subagents, which matches the rule
 that only the main agent delegates. The OpenCode and Claude Code prompts are duplicated
 because the two frontmatter formats are incompatible; change both together.
@@ -246,13 +237,10 @@ single-session Codex workflow instead.
    Check that it never edits code itself, picks the right agent, passes the
    verbatim request, avoids needless delegation, and reports only checks that
    ran.
-2. Run the Advisor on an idea discussion and a technology question; confirm it
-   never edits, that `executor`/`utility` launches are denied, and that its
-   handoff is usable by a main agent.
-3. Track Team quota for a week with Opus as the default session. If it runs
+2. Track Team quota for a week with Opus as the default session. If it runs
    out, trial the Planner at `medium` on the same requests and keep it only if
    analysis and handoff quality hold.
-4. Confirm whether company policy allows the Team seat on personal projects;
+3. Confirm whether company policy allows the Team seat on personal projects;
    if not, switch personal sessions to the ChatGPT profile.
 
 ### DeepSeek Utility pilot (2026-12-05)

@@ -5,7 +5,7 @@
   "default_agent": "claude",
   "agents": {
     "build": { "disabled": true },
-    "plan": { "disabled": true },
+    "plan": { "color": "#89b4fa" },
     "explore": {
       "permissions": [
         { "action": "shell", "resource": "*", "effect": "deny" },

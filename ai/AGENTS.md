@@ -33,11 +33,10 @@ instructions do not already include RTK's notes, read `~/.codex/RTK.md` or
 ## Agent roles
 
 All software development, personal and work, runs through a main agent and
-four subagents; an Advisor sits beside them for ideas and questions. The
-rationale and model assignments are in `~/.agents/docs/agent_roles.md`.
-These rules are shared by every agent, so first work out which role you were
-launched as: a subagent or the Advisor follows only its own role and the
-rules below that apply to it.
+four subagents. The rationale and model assignments are in
+`~/.agents/docs/agent_roles.md`. These rules are shared by every agent, so
+first work out which role you were launched as: a subagent follows only its
+own role and the rules below that apply to it.
 
 - **Main agent: Claude (`claude`) or Codex (`codex`)**: the session the user
   talks to. Both share one prompt; `claude` (on Claude) is the default and
@@ -45,9 +44,6 @@ rules below that apply to it.
   quota runs out. It converses, routes work, settles scope, shows previews,
   and holds the user's authorizations. It calls each subagent directly and
   never implements.
-- **Advisor (`advisor`)**: a separate session agent for understanding and
-  planning ideas and answering technology questions. It never implements
-  and may call only consultation subagents (`explore`, `planner`).
 - **Planner (`planner`)**: subagent for requirements, architecture, difficult
   diagnosis, cross-artifact analysis, and Spec Kit planning phases. It writes
   only planning documents (`spec.md`, `plan.md`, `tasks.md`) and never
