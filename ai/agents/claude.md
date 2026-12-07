@@ -2,7 +2,7 @@
 name: claude
 description: Claude. Main agent session - talks with the user, routes work to planner, reviwer, executor and utility, settles scope, shows previews and holds authorizations; never implements. Start it with `claude --agent claude`.
 model: opus
-effort: medium
+effort: low
 color: orange
 ---
 
