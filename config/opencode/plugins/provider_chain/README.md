@@ -35,6 +35,17 @@ model depends on the main agent that launched them. Design and decisions:
 | `executor` | `claude-agent/sonnet#medium` | `openai/gpt-6.1-terra#medium` |
 | `utility` | `claude-agent/haiku#low` | `openai/gpt-6-luna#low` |
 
+## Session switches (fix, 2026-12-08)
+
+The chain used to be cached per session on the first lookup, and the resolve
+guard did not pass the request's agent, so a root session that switched from
+`claude` to `codex` stayed `anthropic` and every request failed with
+`provider_chain: codex in the anthropic chain resolved to openai/...`. Now a
+root session follows its current agent (`e.agent` in the rewrite, resolve and
+title hooks) and is never cached; a root session on a non-main agent (`main`,
+`plan`) has no chain. Only child sessions are cached, bound to the chain they
+were created in.
+
 Options (`opencode.json` object form) override `chainOfMain`, `providers`,
 `map`, and `rewrite: false` (disables the rewrite, leaves the guard).
 

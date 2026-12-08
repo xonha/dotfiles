@@ -50,23 +50,34 @@ export default {
     const log = (level: "info" | "error", message: string) =>
       (level === "error" ? console.error : console.info)(`provider_chain: ${message}`)
 
-    // Walk up parentID until a session whose agent is a main agent.
+    // The chain a session runs in. A root session follows its own current
+    // agent (the user can switch claude <-> codex mid-session), so it is never
+    // cached; a child session stays bound to the chain it was created in.
     const mainOf = async (sessionID: string, agent?: string): Promise<Main | null> => {
       if (agent && chainOfMain[agent]) return { agent, chain: chainOfMain[agent] }
       const hit = cache.get(sessionID)
       if (hit !== undefined) return hit
       let found: Main | null = null
       let id: string | undefined = sessionID
+      let cacheable = false
       for (let depth = 0; id && depth < 16; depth++) {
         const s: any = await ctx.session.get({ sessionID: id }).catch(() => undefined)
         if (!s) break
+        if (depth === 0 && !s.parentID) {
+          // Root session: its current agent decides; a non-main agent
+          // (main, plan) is outside every chain.
+          const current = agent ?? s.agent
+          if (current && chainOfMain[current]) found = { agent: current, chain: chainOfMain[current] }
+          break
+        }
+        if (depth === 0) cacheable = true
         if (s.agent && chainOfMain[s.agent]) {
           found = { agent: s.agent, chain: chainOfMain[s.agent] }
           break
         }
         id = s.parentID
       }
-      if (found) cache.set(sessionID, found)
+      if (found && cacheable) cache.set(sessionID, found)
       return found
     }
 
@@ -115,7 +126,7 @@ export default {
     // Guard: refuse a request outside the chain's provider.
     await ctx.session.hook("experimental.model.resolve", async (e: any) => {
       if (e.kind === "title") return
-      const main = await mainOf(e.sessionID)
+      const main = await mainOf(e.sessionID, typeof e.agent === "string" ? e.agent : undefined)
       if (!main) return
       if (providers[main.chain].includes(e.model.providerID)) return
       throw new Error(
@@ -125,7 +136,7 @@ export default {
 
     // Titles: no model call outside the chain; use a plain fallback instead.
     await ctx.session.hook("title", async (e: any) => {
-      const main = await mainOf(e.sessionID)
+      const main = await mainOf(e.sessionID, typeof e.agent === "string" ? e.agent : undefined)
       if (!main || providers[main.chain].includes(e.model.providerID)) return
       const first = JSON.stringify(e.messages ?? "").match(/"text":"([^"]{1,60})/)?.[1]
       e.result = first ?? "Session"
