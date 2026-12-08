@@ -8,7 +8,7 @@
     "main": {
       "mode": "primary",
       "description": "The default agent. Executes tools based on configured permissions.",
-      "color": "#89B4FA",
+      "color": "#A6E3A1",
       "permissions": [
         { "action": "question", "resource": "*", "effect": "allow" }
       ]
