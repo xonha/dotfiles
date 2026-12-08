@@ -1,13 +1,15 @@
 {
   "bar": {
+    "background": "opaque",
     "centerAnchor": "",
     "expandPeripheralSections": false,
+    "id": "xonha.bar",
     "layout": {
       "center": [
         {
-          "id": "xonha.next-event",
           "colorOnBar": true,
           "eventsJsonPath": "/home/henrique/.local/state/omarchy/calendar-events.json",
+          "id": "xonha.next-event",
           "showCalendarLabel": true,
           "showDaysAhead": 0,
           "sourceMode": "json",
@@ -15,10 +17,10 @@
           "useCalendarColors": true
         },
         {
-          "id": "promaa.clock",
           "birthYear": 1998,
           "format": "ddd, MMM dd HH:mm",
           "formatAlt": "ddd, MMM dd HH:mm",
+          "id": "promaa.clock",
           "lifeExpectancy": 101,
           "showNextEvent": true,
           "weekStartDay": "monday"
@@ -27,12 +29,16 @@
           "id": "apach.notifications"
         }
       ],
+      "centerBegin": [],
+      "centerEnd": [],
       "left": [
         {
           "id": "omarchy.menu"
         },
         {
-          "id": "io.github.diegopluna.argus",
+          "alertsOn": [
+            "disk"
+          ],
           "homeTiles": [
             "cpu",
             "ram",
@@ -41,6 +47,7 @@
             "disk",
             "bat"
           ],
+          "id": "io.github.diegopluna.argus",
           "intervalSec": 3,
           "show": [
             "cpu",
@@ -48,17 +55,14 @@
             "ram",
             "disk"
           ],
-          "urgentDiskPct": 80,
-          "alertsOn": [
-            "disk"
-          ]
+          "urgentDiskPct": 80
         },
         {
-          "id": "xonha.tray",
-          "pinned": [],
           "hidden": [
             "1"
-          ]
+          ],
+          "id": "xonha.tray",
+          "pinned": []
         },
         {
           "id": "intelligentwolf.taskbar",
@@ -76,24 +80,24 @@
           "id": "omarchy.keyboard-layout"
         },
         {
-          "id": "dorneles.lock-keys",
-          "style": "icons",
           "badgeStyle": "flat",
+          "id": "dorneles.lock-keys",
           "mode": "active-only",
+          "showNotifications": false,
           "showNum": false,
           "showScroll": false,
-          "showNotifications": false
+          "style": "icons"
         },
         {
           "id": "io.github.emdmed.omantra"
         },
         {
+          "iconAlwaysUnlit": true,
           "id": "robzolkos.github",
           "includeContributions": false,
           "linkBehavior": "Browser tab",
-          "repositoryScope": "Owned and organizations",
           "refreshIntervalSec": 1800,
-          "iconAlwaysUnlit": true
+          "repositoryScope": "Owned and organizations"
         },
         {
           "id": "xonha.cycle_browser",
@@ -129,9 +133,9 @@
           "id": "omarchy.bluetooth"
         },
         {
-          "id": "io.github.birajdotdev.omacore",
           "batteryDisplayMode": 0,
-          "hideWhenDisconnected": true
+          "hideWhenDisconnected": true,
+          "id": "io.github.birajdotdev.omacore"
         },
         {
           "id": "xonha.lg-pl5"
@@ -141,31 +145,33 @@
         },
         {
           "id": "omarchy.power"
+        },
+        {
+          "id": "omarchy.mv7plus"
         }
       ],
-      "centerBegin": [],
-      "centerEnd": [],
       "tray": []
     },
-    "background": "opaque",
     "position": "top",
-    "transparencyToggle": false,
-    "id": "xonha.bar"
+    "transparencyToggle": false
+  },
+  "cloneSourceRestores": [
+    "apach.notification-engine"
+  ],
+  "disabledPlugins": [
+    "omarchy.notifications"
+  ],
+  "dock": {
+    "visibility": "off"
   },
   "idle": {
     "lock": 300,
     "screensaver": 150
   },
-  "version": 1,
   "plugins": [
     {
       "id": "apach.notification-engine"
     }
   ],
-  "disabledPlugins": [
-    "omarchy.notifications"
-  ],
-  "cloneSourceRestores": [
-    "apach.notification-engine"
-  ]
+  "version": 1
 }
