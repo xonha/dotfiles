@@ -49,6 +49,8 @@
 "~/.config/opencode/opencode.json" = "config/opencode/opencode.json"
 # Agent roles (ai/docs/agent_roles.md); Claude Code reads ai/agents via ~/.claude.
 "~/.config/opencode/agents" = "config/opencode/agents"
+# Plugin that runs each main agent's subagents on its own provider (specs/006).
+"~/.config/opencode/plugins/provider_chain" = "config/opencode/plugins/provider_chain"
 
 # Podman
 "~/.config/containers/containers.conf.d/10-compose.conf" = "config/containers/compose.conf"

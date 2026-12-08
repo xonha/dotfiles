@@ -10,29 +10,28 @@ through the main agent. `ai/AGENTS.md` carries the binding rule for every
 coding agent; this document explains it and records the model assignments.
 
 Decided on 2026-12-03: every role ran on the Claude Team seat, in personal and
-work projects alike. On 2026-12-05 Utility moved to the free
-`opencode/deepseek-v4.1-flash-free#low` model as its real default, not a
-failover, while a one-week pilot checks whether it holds quality; the other
-roles stay on Claude. On 2026-12-07 that pilot moved to `opencode/big-pickle`,
-the free stealth model on OpenCode Zen, which exposes no effort variant, so
-Utility carries no `#low` suffix; GPT-6 Luna remains the manual override for
-Utility if the free tier ends. The ChatGPT and OpenCode Go profiles
-below are recorded alternatives, not configured. Also on 2026-12-03 a separate Orchestrator
-(`main`) was removed and the Planner became the main agent. On 2026-12-04 the
-Planner became a subagent that plans and analyses, and the main agent was
-briefly named Dev; the same day it was renamed to Main (`main`), the same ID the
-removed Orchestrator used but a different role. The main agent talks to the user, routes
-the work, and never implements. On 2026-12-07 Main was renamed to Claude
-(`claude`); Codex (`codex`) was added as a second main agent with the same
-prompt on `openai/gpt-6.2-sol#medium`, also the fallback when the Claude quota
-runs out.
+work projects alike. Utility ran on free OpenCode Zen models (DeepSeek V4.1
+Flash Free, then Big Pickle) from 2026-12-05 until 2026-12-08. Also on
+2026-12-03 a separate Orchestrator (`main`) was removed and the Planner became
+the main agent. On 2026-12-04 the Planner became a subagent that plans and
+analyses, and the main agent was briefly named Dev; the same day it was
+renamed to Main (`main`), the same ID the removed Orchestrator used but a
+different role. The main agent talks to the user, routes the work, and never
+implements. On 2026-12-07 Main was renamed to Claude (`claude`); Codex
+(`codex`) was added as a second main agent with the same prompt on
+`openai/gpt-6.2-sol#medium`, also the fallback when the Claude quota runs out.
+On 2026-12-08 each main agent got its own provider chain: under `claude`
+every subagent runs on Anthropic, Utility on Haiku; under `codex` every
+subagent runs on OpenAI. There is one set of subagent IDs; the
+`provider_chain` plugin picks the model from the calling main agent. The
+OpenCode Go profile below is a recorded alternative, not configured.
 
 ## Roles
 
 | Display name | Agent ID | Kind | Owns |
 |---|---|---|---|
 | Claude | `claude` | The main agent (primary, default) | Talks to the user, answers straightforward questions, routes work, settles scope, shows previews of outward-facing actions, and holds the user's authorizations. Never implements. |
-| Codex | `codex` | The main agent (primary) | Same role and prompt as Claude on GPT-6.2 Sol; used when the Claude quota runs out or for a second opinion. |
+| Codex | `codex` | The main agent (primary) | Same role and prompt as Claude on GPT-6.2 Sol, with its subagents on OpenAI; used when the Claude quota runs out or for a second opinion. |
 | Planner | `planner` | Subagent | Requirements, architecture, difficult diagnosis, cross-artifact analysis, and Spec Kit planning phases: `constitution`, `specify`, `clarify`, `plan`, `analyze`. Writes only planning documents (`spec.md`, `plan.md`, `tasks.md`); never implements. May propose parallel fronts and their dependency order. |
 | Reviewer | `reviwer` | Subagent | Read-only substantive review of pull requests: reads the diff, classifies findings, drafts the review text, gives the verdict, including PR-review skills and `staff-review-run`. Never posts, approves, merges, or edits; returns a preview to the main agent. |
 | Executor | `executor` | Subagent | Turns an agreed plan into tasks, implements changes, runs probes and reproductions, and verifies acceptance criteria: `tasks`, `implement`, `checklist`, `qa-run`. May recommend independent fronts and work its own once the main agent authorizes. Hands its state to Utility for shipping instead of committing or publishing. |
@@ -129,21 +128,22 @@ has the context:
    failure, or the fix would change the agreed design, the main agent sends
    the failed checks to the Planner, which diagnoses them and returns a
    revised approach; the main agent hands it back to the Executor. Agent
-   models are fixed, so escalation moves the reasoning, not the
+   models are fixed per chain, so escalation moves the reasoning, not the
    implementation, to the stronger model.
 2. If the Planner (or the main agent) is stuck on a hard problem, retry with
    `xhigh` reasoning before considering a larger model.
 
 ## Models
 
-| Role | Model | Escalation |
-|---|---|---|
-| Claude | Opus 5.5, `medium` | Opus 5.5, `high`, then `xhigh` |
-| Codex | GPT-6.2 Sol, `medium` | GPT-6.2 Sol, `high` |
-| Planner | Opus 5.5, `high` | Opus 5.5, `xhigh` |
-| Reviewer | Same as the Planner: Opus 5.5, `high` | Opus 5.5, `xhigh` |
-| Executor | Sonnet 5.5, `medium` | Planner diagnoses; Executor retries |
-| Utility | Big Pickle (OpenCode Zen free tier, zero cost) | GPT-6 Luna, `low`, manual override; Sonnet 5.5 on Claude only if returning to the Team seat |
+Subagents run on the provider of the main agent that launched them.
+
+| Role | `claude` chain (Anthropic) | `codex` chain (OpenAI) | Escalation |
+|---|---|---|---|
+| Main agent | Opus 5.5, `medium` | GPT-6.2 Sol, `medium` | `high`, then `xhigh` for Opus; `high` for Sol |
+| Planner | Opus 5.5, `high` | GPT-6.2 Sol, `high` | `xhigh` |
+| Reviewer | Same as the Planner: Opus 5.5, `high` | GPT-6.2 Sol, `high` | `xhigh` |
+| Executor | Sonnet 5.5, `medium` | GPT-6.1 Terra, `medium` | Planner diagnoses; Executor retries |
+| Utility | Haiku (`claude-agent/haiku#low` alias), `low` | GPT-6 Luna, `low` | none |
 
 On 2026-12-04 Main moved from `high` to `medium` because it only routes and
 judges reports; escalate it to `high` if its judgment fails. The main agent is the
@@ -159,11 +159,22 @@ harness-neutral and each harness maps them:
 | Role | OpenCode (`config/opencode/agents/`) | Claude Code (`ai/agents/`) |
 |---|---|---|
 | Claude | `claude.md`, `mode: primary` and `default_agent: claude` in `config/opencode/opencode.json`, `claude-agent/opus#medium`, may call subagents | `claude.md`, `model: opus`, `effort: medium`; start a session with `claude --agent claude` |
-| Codex | `codex.md`, `mode: primary`, `openai/gpt-6.2-sol#medium`, may call subagents | not configured: Claude Code runs only Anthropic models |
+| Codex | `codex.md`, `mode: primary`, `openai/gpt-6.2-sol#medium`, may call subagents; its subagents run on OpenAI | not configured: Claude Code runs only Anthropic models |
 | Planner | `planner.md`, `mode: subagent`, `claude-agent/opus#high`, subagents denied | `planner.md`, `model: opus`, `effort: high` |
 | Reviewer | `reviwer.md`, `mode: subagent`, `claude-agent/opus#high`; default deny, so MCP and Code Mode tools are blocked; edits and subagents denied; shell limited to read-only `git`/`gh pr` commands (others ask) | `reviwer.md`, `model: opus`, `effort: high`, tools `Read, Grep, Glob, Bash` (Bash read-only by prompt only) |
 | Executor | `executor.md`, `mode: subagent`, `claude-agent/sonnet#medium`, subagents denied | `executor.md`, `model: sonnet`, `effort: medium` |
-| Utility | `utility.md`, `mode: subagent`, `opencode/big-pickle` (manual override `openai/gpt-6-luna#low`), subagents denied | `utility.md`, `model: haiku`, `effort: low` |
+| Utility | `utility.md`, `mode: subagent`, `claude-agent/haiku#low`, subagents denied | `utility.md`, `model: haiku`, `effort: low` |
+
+The agent files hold the `claude` chain. Under `codex`, the plugin
+`config/opencode/plugins/provider_chain` (loaded from
+`~/.config/opencode/plugins/provider_chain`) rewrites the `model` of every
+`subagent` call to the OpenAI mapping, so the child session's first request is
+already on OpenAI. Subagents outside the mapping (`general`, `explore`) run on
+the main agent's own model. The plugin also refuses any request whose provider
+is outside the chain (`claude-agent` for `claude`, `openai` for `codex`; the
+`anthropic` and `opencode/claude-*` providers are blocked): the request fails
+with a `provider_chain:` error. Without the plugin the `claude` chain still
+runs on Anthropic from the agent files; the `codex` subagents would not.
 
 In OpenCode, `claude-agent` is the provider backed by the Claude Team seat.
 Agents show under their IDs (`claude`, `codex`); V2 has no separate
@@ -189,43 +200,30 @@ because the two frontmatter formats are incompatible; change both together.
 Codex CLI (the separate OpenAI tool, not the `codex` OpenCode agent) is not
 configured with these agents; it follows the same sequence within one session.
 
-## Alternatives (not configured)
+## Fallback and alternatives
 
-Recorded in case Team quota or policy changes. Keep work code on approved
-providers.
+Keep work code on approved providers.
 
-When the Claude Team quota is exhausted, use this as an operational fallback
-in OpenCode, not an automatic failover: the main agent may explicitly select or
-hand off the affected role to its listed ChatGPT model for the current task. Before
-starting, verify that the model and variant are available and that the `openai`
-provider has access and quota. Keep the existing defaults, role definitions,
-and permissions unchanged; preserve the task's scope and authorizations.
-Use this fallback only for personal work, or when policy approves that provider
-for the work. Resume the normal Claude configuration once its quota works again.
-For the main role, the fallback is to select `codex` (Tab) in a new session. The
-Claude-backed subagents still fail during an outage, so Codex, with the user's
-approval, runs planning or implementation steps in `general` (on its own
-model), and PR review stops and reports. `codex` sends code to OpenAI, so use it
-for work only when company policy approves that provider. This emergency path
-covers the roles still on Claude (`claude`, Planner, Reviewer, Executor);
-Utility already runs on Big Pickle. If it fails or its free tier ends, switch Utility to `openai/gpt-6-luna#low` as a manual override, never an
-automatic one. Both free models are offered for a limited time; DeepSeek V4.1
-Flash Free carries a zero-retention policy, while Big Pickle's free period
-collects data and may use it to improve the model. The work
-provider still needs company approval, so never send work code or data to an
-unapproved provider; Big Pickle was approved for work on 2026-12-07. The main
-agent must explicitly pick an approved model for work tasks.
-In Codex CLI, these agent definitions remain unconfigured; follow the existing
-single-session Codex workflow instead.
+When the Claude Team quota is exhausted, start a new session on `codex`
+(Tab); its whole chain runs on OpenAI. There is no `general` fallback inside a
+`claude` session, and PR review uses the reviewer of the chain in use, or
+otherwise stops and reports. Before relying on it, verify that the `openai`
+provider has access and quota. `codex` sends code to OpenAI, so for work use it
+only when company policy approves that provider. Resume `claude` once its
+quota works again. In Codex CLI, these agent definitions remain unconfigured;
+follow the existing single-session Codex workflow instead.
 
-| Role | ChatGPT (personal Plus) | OpenCode Go |
-|---|---|---|
-| The main agent, Planner, Reviewer | `openai/gpt-6.2-sol#high` | `opencode-go/kimi-k3.1-pro` or `glm-5.3` at `high` |
-| Executor | `openai/gpt-6.1-terra#medium`, escalate to Sol | `opencode-go/glm-5.3` |
-| Utility | `openai/gpt-6-luna#low` | `opencode-go/deepseek-v4.1-flash` |
+Recorded alternative, not configured:
 
-- Avoid Claude through OpenCode Zen (`opencode/claude-*`): it is billed per
-  token while the Team seat already covers it.
+| Role | OpenCode Go |
+|---|---|
+| The main agent, Planner, Reviewer | `opencode-go/kimi-k3.1-pro` or `glm-5.3` at `high` |
+| Executor | `opencode-go/glm-5.3` |
+| Utility | `opencode-go/deepseek-v4.1-flash` |
+
+- Avoid Claude through OpenCode Zen (`opencode/claude-*`) and the `anthropic`
+  provider: they are billed per token while the Team seat already covers it,
+  and the provider guard blocks them.
 - Exclude Go models with training enabled or without zero data retention from
   work code; see the [Go model catalog](https://opencode.ai/zen/go/v1/models).
 - Reserve `xhigh`/`max`, Fable, and Astra for escalation.
@@ -235,25 +233,10 @@ single-session Codex workflow instead.
 1. Run `claude` and `codex` on three representative requests each: a simple question, a
    bounded utility task, and a feature that needs planning and execution.
    Check that it never edits code itself, picks the right agent, passes the
-   verbatim request, avoids needless delegation, and reports only checks that
-   ran.
+   verbatim request, avoids needless delegation, reports only checks that
+   ran, and that its subagents run on its provider.
 2. Track Team quota for a week with Opus as the default session. If it runs
    out, trial the Planner at `medium` on the same requests and keep it only if
    analysis and handoff quality hold.
 3. Confirm whether company policy allows the Team seat on personal projects;
-   if not, switch personal sessions to the ChatGPT profile.
-
-### DeepSeek Utility pilot (2026-12-05)
-
-Run Utility on `opencode/deepseek-v4.1-flash-free#low` for one week of
-observable use, starting with the first five representative tasks: a broad
-search, a log summary, a check, and a mechanical edit (plus one more of any of
-those kinds). Judge it on accuracy against sources and check results, respect
-for scope and permissions, tool or quota errors, and how much rework it needs
-compared with GPT-6 Luna. Record the observations in the handoffs and
-reassess at the end of the week. No automation: no cron, diary, or posts. The
-pilot makes no external actions beyond what each task already authorizes, so
-the approval gate stays unchanged. This is not an automatic fallback, and for
-work the main agent must explicitly choose a provider the company approves.
-On 2026-12-07 the same pilot continued on `opencode/big-pickle` instead of
-DeepSeek, with the same judgment criteria and no effort variant.
+   if not, switch personal sessions to `codex`.

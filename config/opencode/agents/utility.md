@@ -2,7 +2,7 @@
 description: Utility. Use for bounded tasks with clear inputs and outputs - broad searches, long logs or diffs, summaries, mechanical edits, tldr-generate, agent-context-update, taskstoissues, ship-run.
 mode: subagent
 color: "#f9e2af"
-model: opencode/big-pickle
+model: claude-agent/haiku#low
 permissions:
   - action: subagent
     resource: "*"
