@@ -5,7 +5,15 @@
   "default_agent": "claude",
   "agents": {
     "build": { "disabled": true },
-    "plan": { "color": "#89b4fa" },
+    "main": {
+      "mode": "primary",
+      "description": "The default agent. Executes tools based on configured permissions.",
+      "color": "#89B4FA",
+      "permissions": [
+        { "action": "question", "resource": "*", "effect": "allow" }
+      ]
+    },
+    "plan": { "color": "#F9E2AF", "hidden": true },
     "explore": {
       "permissions": [
         { "action": "shell", "resource": "*", "effect": "deny" },

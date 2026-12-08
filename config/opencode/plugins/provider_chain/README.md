@@ -2,7 +2,7 @@
 
 OpenCode server plugin that gives each main agent its own provider chain:
 `claude` runs its subagents on Anthropic (`claude-agent`), `codex` on OpenAI.
-The subagent IDs stay `planner`, `reviwer`, `executor`, `utility`; only the
+The subagent IDs stay `planner`, `reviwer`, `executor`, `utility`, `bazzite`, `dotfiles`; only the
 model depends on the main agent that launched them. Design and decisions:
 `specs/006-provider-per-main-agent/plan.md`; model table:
 `ai/docs/agent_roles.md`.
@@ -34,6 +34,13 @@ model depends on the main agent that launched them. Design and decisions:
 | `reviwer` | `claude-agent/opus#high` | `openai/gpt-6.2-sol#high` |
 | `executor` | `claude-agent/sonnet#medium` | `openai/gpt-6.1-terra#medium` |
 | `utility` | `claude-agent/haiku#low` | `openai/gpt-6-luna#low` |
+| `bazzite` | `claude-agent/sonnet#medium` | `openai/gpt-6.1-terra#medium` |
+| `dotfiles` | `claude-agent/opus#medium` | `openai/gpt-6.2-sol#medium` |
+
+`dotfiles` is a subagent like the others (it was a primary agent in the
+`anthropic` chain until 2026-12-08). The
+`main` agent (the replacement for the built-in `build`, which is disabled) is
+not in any chain: the plugin neither rewrites nor guards it or its subagents.
 
 ## Session switches (fix, 2026-12-08)
 
@@ -62,7 +69,7 @@ hot-reloads them. No `node_modules` are needed (no imports).
 
 ```bash
 opencode plugin list | grep provider_chain
-opencode run --agent codex --auto "Call planner, reviwer, executor and utility, one at a time, each with the task: reply with the word ok and change nothing. Do not pass a model."
+opencode run --agent codex --auto "Call planner, reviwer, executor, utility, bazzite and dotfiles, one at a time, each with the task: reply with the word ok and change nothing. Do not pass a model."
 opencode session export <child> | jq -r '.messages[] | select(.type=="assistant") | "\(.model.providerID)/\(.model.id)#\(.model.variant)"'
 ```
 

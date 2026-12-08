@@ -1,8 +1,9 @@
 # Agent Roles and Model Tiers
 
 All software development, personal and work, runs through a main agent and
-four subagents: **Planner** (`planner`), **Reviewer** (`reviwer`, spelled that
-way), **Executor** (`executor`) and **Utility** (`utility`). There are two main
+six subagents: **Planner** (`planner`), **Reviewer** (`reviwer`, spelled that
+way), **Executor** (`executor`), **Utility** (`utility`), **Bazzite**
+(`bazzite`) and **Dotfiles** (`dotfiles`). There are two main
 agents sharing one prompt, **Claude** (`claude`, the default) and **Codex**
 (`codex`); the main agent is the session the user talks to and calls each
 subagent directly. Subagents never call each other, so every handoff goes
@@ -25,6 +26,23 @@ every subagent runs on Anthropic, Utility on Haiku; under `codex` every
 subagent runs on OpenAI. There is one set of subagent IDs; the
 `provider_chain` plugin picks the model from the calling main agent. The
 OpenCode Go profile below is a recorded alternative, not configured.
+On 2026-12-08 the built-in `build` agent was enabled again, outside the
+provider chain (it keeps the global model `claude-agent/sonnet`), and two
+agents were added: `dotfiles`, first a primary agent that implemented this
+repository's dotfiles changes itself, and `bazzite`, a subagent for Bazzite host operations. The same
+day the plugin was fixed so a session switched between `claude` and `codex`
+follows its current agent instead of the first one it saw. Later that day the
+built-in `build` agent was disabled and replaced by a custom primary agent
+`main` that works exactly like it (same permissions, no model override, no
+system prompt, same color), since OpenCode has no display-name field to rename
+it; the built-in `plan` agent was hidden. This `main` is a different role from
+the Main agent removed earlier in this history (now `claude`). Later on
+2026-12-08 `dotfiles` moved from primary agent to subagent: the main agents
+(`claude`, `codex`) call it for changes to this repository, it runs on Opus
+`medium` under `claude` and GPT-6.2 Sol `medium` under `codex`, it never
+commits or pushes, and it cannot call `bazzite` (it reports host operations
+back to the main agent). The exception to the main agent never implementing
+was dropped. The `main` agent color changed to `#89B4FA`.
 
 ## Roles
 
@@ -32,6 +50,8 @@ OpenCode Go profile below is a recorded alternative, not configured.
 |---|---|---|---|
 | Claude | `claude` | The main agent (primary, default) | Talks to the user, answers straightforward questions, routes work, settles scope, shows previews of outward-facing actions, and holds the user's authorizations. Never implements. |
 | Codex | `codex` | The main agent (primary) | Same role and prompt as Claude on GPT-6.2 Sol, with its subagents on OpenAI; used when the Claude quota runs out or for a second opinion. |
+| Dotfiles | `dotfiles` | Subagent | Implements and validates changes to this dotfiles repository (config, setup scripts, desktop, OpenCode and agent config), following the `dotfiles` skill. Never commits, pushes or publishes; destructive actions need the authorization the caller passes along. Cannot call `bazzite`: it reports host operations back to the main agent. |
+| Bazzite | `bazzite` | Subagent | Operates and troubleshoots the Bazzite host per the `bazzite` skill. Read-only by default; mutating actions need the authorization the caller passes along. Called by `claude` and `codex`. |
 | Planner | `planner` | Subagent | Requirements, architecture, difficult diagnosis, cross-artifact analysis, and Spec Kit planning phases: `constitution`, `specify`, `clarify`, `plan`, `analyze`. Writes only planning documents (`spec.md`, `plan.md`, `tasks.md`); never implements. May propose parallel fronts and their dependency order. |
 | Reviewer | `reviwer` | Subagent | Read-only substantive review of pull requests: reads the diff, classifies findings, drafts the review text, gives the verdict, including PR-review skills and `staff-review-run`. Never posts, approves, merges, or edits; returns a preview to the main agent. |
 | Executor | `executor` | Subagent | Turns an agreed plan into tasks, implements changes, runs probes and reproductions, and verifies acceptance criteria: `tasks`, `implement`, `checklist`, `qa-run`. May recommend independent fronts and work its own once the main agent authorizes. Hands its state to Utility for shipping instead of committing or publishing. |
@@ -140,10 +160,12 @@ Subagents run on the provider of the main agent that launched them.
 | Role | `claude` chain (Anthropic) | `codex` chain (OpenAI) | Escalation |
 |---|---|---|---|
 | Main agent | Opus 5.5, `medium` | GPT-6.2 Sol, `medium` | `high`, then `xhigh` for Opus; `high` for Sol |
+| Dotfiles | Opus 5.5, `medium` | GPT-6.2 Sol, `medium` | `high` |
 | Planner | Opus 5.5, `high` | GPT-6.2 Sol, `high` | `xhigh` |
 | Reviewer | Same as the Planner: Opus 5.5, `high` | GPT-6.2 Sol, `high` | `xhigh` |
 | Executor | Sonnet 5.5, `medium` | GPT-6.1 Terra, `medium` | Planner diagnoses; Executor retries |
 | Utility | Haiku (`claude-agent/haiku#low` alias), `low` | GPT-6 Luna, `low` | none |
+| Bazzite | Sonnet 5.5, `medium` | GPT-6.1 Terra, `medium` | none |
 
 On 2026-12-04 Main moved from `high` to `medium` because it only routes and
 judges reports; escalate it to `high` if its judgment fails. The main agent is the
@@ -160,6 +182,8 @@ harness-neutral and each harness maps them:
 |---|---|---|
 | Claude | `claude.md`, `mode: primary` and `default_agent: claude` in `config/opencode/opencode.json`, `claude-agent/opus#medium`, may call subagents | `claude.md`, `model: opus`, `effort: medium`; start a session with `claude --agent claude` |
 | Codex | `codex.md`, `mode: primary`, `openai/gpt-6.2-sol#medium`, may call subagents; its subagents run on OpenAI | not configured: Claude Code runs only Anthropic models |
+| Dotfiles | `dotfiles.md`, `mode: subagent`, `claude-agent/opus#medium`, subagents denied; `openai/gpt-6.2-sol#medium` under `codex` | `dotfiles.md`, `model: opus`, `effort: medium` |
+| Bazzite | `bazzite.md`, `mode: subagent`, `claude-agent/sonnet#medium`, subagents denied; `openai/gpt-6.1-terra#medium` under `codex` | `bazzite.md`, `model: sonnet`, `effort: medium` |
 | Planner | `planner.md`, `mode: subagent`, `claude-agent/opus#high`, subagents denied | `planner.md`, `model: opus`, `effort: high` |
 | Reviewer | `reviwer.md`, `mode: subagent`, `claude-agent/opus#high`; default deny, so MCP and Code Mode tools are blocked; edits and subagents denied; shell limited to read-only `git`/`gh pr` commands (others ask) | `reviwer.md`, `model: opus`, `effort: high`, tools `Read, Grep, Glob, Bash` (Bash read-only by prompt only) |
 | Executor | `executor.md`, `mode: subagent`, `claude-agent/sonnet#medium`, subagents denied | `executor.md`, `model: sonnet`, `effort: medium` |
@@ -178,7 +202,7 @@ runs on Anthropic from the agent files; the `codex` subagents would not.
 
 In OpenCode, `claude-agent` is the provider backed by the Claude Team seat.
 Agents show under their IDs (`claude`, `codex`); V2 has no separate
-display-name field. Those two are selectable with Tab; the four subagents are
+display-name field. `claude` and `codex` are selectable with Tab; the six subagents are
 `mode: subagent`, so they run only when the main agent launches them through
 the `subagent` tool, and each denies launching further subagents: routing
 stays with the main agent. The main agents' no-implementation rule is in their
@@ -187,13 +211,19 @@ built-in `explore` subagent has its shell denied in `opencode.json` except
 read-only `git status/log/show/diff` and `ls`, so it cannot reach a mutating
 command through it. The main-agent body is byte-identical in
 `config/opencode/agents/claude.md`, `config/opencode/agents/codex.md` and
-`ai/agents/claude.md`; change them together. The built-in `build` agent stays
-disabled in `opencode.json`; the built-in `plan` agent is enabled.
+`ai/agents/claude.md`; change them together. The built-in `build` agent is
+disabled (2026-12-08) and replaced by `main`, defined in `opencode.json` as a
+primary agent that works like `build` (same permissions, including `question`
+allowed, no model override, no system prompt), so it uses the global model
+`claude-agent/sonnet`; `main` is outside `provider_chain` (not in
+`chainOfMain`), so neither it nor its subagents are touched or guarded. It is
+not the removed Main agent, which became `claude`. The built-in `plan` agent
+is hidden (`hidden: true`), not disabled.
 
 In Claude Code, a plain session keeps the default model from
 `~/.claude/settings.json` and follows the main-agent rules behaviourally through
 `ai/AGENTS.md`; `claude --agent claude` runs the session on the main agent's
-prompt and model. Use `@planner`, `@reviwer`, `@executor` and `@utility` for delegated
+prompt and model. Use `@planner`, `@reviwer`, `@executor`, `@utility`, `@bazzite` and `@dotfiles` for delegated
 work. Claude Code subagents cannot launch subagents, which matches the rule
 that only the main agent delegates. The OpenCode and Claude Code prompts are duplicated
 because the two frontmatter formats are incompatible; change both together.

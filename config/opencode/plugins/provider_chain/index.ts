@@ -19,12 +19,16 @@ const MAP: Record<Chain, Record<string, string>> = {
     reviwer: "claude-agent/opus#high",
     executor: "claude-agent/sonnet#medium",
     utility: "claude-agent/haiku#low",
+    bazzite: "claude-agent/sonnet#medium",
+    dotfiles: "claude-agent/opus#medium",
   },
   openai: {
     planner: "openai/gpt-6.2-sol#high",
     reviwer: "openai/gpt-6.2-sol#high",
     executor: "openai/gpt-6.1-terra#medium",
     utility: "openai/gpt-6-luna#low",
+    bazzite: "openai/gpt-6.1-terra#medium",
+    dotfiles: "openai/gpt-6.2-sol#medium",
   },
 }
 

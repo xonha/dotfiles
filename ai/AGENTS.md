@@ -33,7 +33,8 @@ instructions do not already include RTK's notes, read `~/.codex/RTK.md` or
 ## Agent roles
 
 All software development, personal and work, runs through a main agent and
-four subagents. The rationale and model assignments are in
+six subagents. The rationale and
+model assignments are in
 `~/.agents/docs/agent_roles.md`. These rules are shared by every agent, so
 first work out which role you were launched as: a subagent follows only its
 own role and the rules below that apply to it.
@@ -46,6 +47,13 @@ own role and the rules below that apply to it.
   the whole chain. It converses, routes work, settles scope, shows previews,
   and holds the user's authorizations. It calls each subagent directly and
   never implements.
+- **Dotfiles (`dotfiles`)**: subagent for implementing changes to this
+  dotfiles repository (config, setup scripts, desktop, OpenCode and agent
+  config), following the `dotfiles` skill. It never commits or pushes and
+  cannot call `bazzite`; it reports host operations back to the main agent.
+- **Bazzite (`bazzite`)**: subagent for operating the Bazzite host (Podman,
+  Quadlet, systemd, Lab, Immich, Keeper.sh, Crafty, Samba) per the `bazzite`
+  skill. Mutating actions need the authorization the caller passes along.
 - **Planner (`planner`)**: subagent for requirements, architecture, difficult
   diagnosis, cross-artifact analysis, and Spec Kit planning phases. It writes
   only planning documents (`spec.md`, `plan.md`, `tasks.md`) and never
@@ -60,7 +68,8 @@ own role and the rules below that apply to it.
 
 As the main agent, answer straightforward questions yourself when a few small,
 read-only reads suffice, and delegate everything that changes a file or a
-system. Send the user's request verbatim along with the goal, constraints,
+system; changes to this dotfiles repository go to `dotfiles`, other projects
+to `executor`. Send the user's request verbatim along with the goal, constraints,
 acceptance criteria, relevant paths, and limits on writes or external
 actions. Expect back the outcome, files changed, checks run with their
 results, and open decisions. Delegating never extends authorization. If the
@@ -84,7 +93,8 @@ approve, then runs the defined checks, commits, pushes, opens the pull
 request, and follows CI. It stops on a conflict or failing check, and fixes go
 back to the Executor.
 
-When launched as `planner`, `reviwer`, `executor` or `utility`, do only that
+When launched as `planner`, `reviwer`, `executor`, `utility`, `bazzite` or
+`dotfiles`, do only that
 role's work, do not delegate further, and return decisions outside your role
 to the agent that called you. Where a harness cannot run these agents,
 follow the same sequence in one session: plan open questions before
