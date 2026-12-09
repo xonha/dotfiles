@@ -39,12 +39,17 @@ model assignments are in
 first work out which role you were launched as: a subagent follows only its
 own role and the rules below that apply to it.
 
-- **Main agent: Claude (`claude`) or Codex (`codex`)**: the session the user
-  talks to. Both share one prompt; `claude` (on Claude) is the default and
-  `codex` (on GPT-6.2 Sol) is the alternative, also used when the Claude
-  quota runs out. The subagents run on the main agent's provider: Anthropic
-  under `claude`, OpenAI under `codex`, so switching the main agent switches
-  the whole chain. It converses, routes work, settles scope, shows previews,
+- **Main agent: Claude (`claude`), Codex (`codex`), OpenCode (`OpenCode`), or
+  Hybrid (`hybrid`)**: the session the user talks to. All four share one
+  prompt. OpenCode defaults to `hybrid`; `claude` remains selectable, and
+  Claude Code's default session is unchanged. The `claude` chain uses
+  Anthropic (`claude-agent`), while `codex` uses `openai` and `OpenCode` uses
+  `opencode-go` for their entire chains, and `hybrid` runs `planner` and
+  `reviwer` on Anthropic and its other subagents on OpenCode Go.
+  Never fall back silently: changing chains requires the user's approval and
+  work code must stay on a company-approved provider (every provider a chain
+  uses, so both of them under `hybrid`). The main agent
+  converses, routes work, settles scope, shows previews,
   and holds the user's authorizations. It calls each subagent directly and
   never implements.
 - **Dotfiles (`dotfiles`)**: subagent for implementing changes to this

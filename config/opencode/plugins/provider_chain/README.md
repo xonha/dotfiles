@@ -1,7 +1,9 @@
 # provider_chain
 
 OpenCode server plugin that gives each main agent its own provider chain:
-`claude` runs its subagents on Anthropic (`claude-agent`), `codex` on OpenAI.
+`claude` runs its subagents on Anthropic (`claude-agent`), `codex` on OpenAI
+(`openai`), `OpenCode` on OpenCode Go (`opencode-go`), and `hybrid` on a mix
+of Anthropic and OpenCode Go.
 The subagent IDs stay `planner`, `reviwer`, `executor`, `utility`, `bazzite`, `dotfiles`; only the
 model depends on the main agent that launched them. Design and decisions:
 `specs/006-provider-per-main-agent/plan.md`; model table:
@@ -12,35 +14,63 @@ model depends on the main agent that launched them. Design and decisions:
 1. **Rewrite (mechanism A).** A `tool.execute.before` hook on the `subagent`
    tool sets the call's `model` input from the mapping below, so the child
    session is created on the right model and its first request is already
-   correct. The chain comes from the calling agent (`claude` or `codex`), or,
-   for any other caller, from walking `parentID` up to the main agent. A
-   `model` the caller passed on purpose is kept when it belongs to the chain,
-   and replaced when it does not. Subagents outside the mapping (`general`,
+   correct. The chain comes from the calling agent (`claude`, `codex`,
+   `OpenCode`, or `hybrid`), or from walking `parentID` up to the main
+   agent. A `model` the caller passed on purpose is kept when it belongs to
+   the chain (either provider, for `hybrid`), and replaced when it does not.
+   Subagents outside the mapping (`general`,
    `explore`) keep a configured in-chain model, otherwise run on the main
    agent's own model (`codex`: `openai/gpt-6.2-sol#medium`).
 2. **Guard.** An `experimental.model.resolve` hook throws
    `provider_chain: <agent> in the <chain> chain resolved to <model>; refusing
-   to send it` when a request would leave the chain's provider. Only
+   to send it` when a request would leave the chain's providers. Only
    `claude-agent` counts as Anthropic (`anthropic` and `opencode/claude-*` are
-   blocked); only `openai` counts as OpenAI. Sessions with no `claude`/`codex`
-   ancestor (for example the built-in `plan`) are not guarded.
+   blocked); only `openai` counts as OpenAI, and only `opencode-go` counts
+   as OpenCode Go (`opencode` is Zen and is blocked). The `hybrid` chain
+   accepts `claude-agent` and `opencode-go` and blocks everything else.
+   Sessions outside all four chains (for example the built-in `plan`) are not
+   guarded.
 3. **Titles.** A `title` hook never lets a title request leave the chain: it
    sets a plain fallback title instead. In practice titles already stay on the
    session's provider (see P4).
 
-| Subagent | `claude` chain | `codex` chain |
-|---|---|---|
-| `planner` | `claude-agent/opus#high` | `openai/gpt-6.2-sol#high` |
-| `reviwer` | `claude-agent/opus#high` | `openai/gpt-6.2-sol#high` |
-| `executor` | `claude-agent/sonnet#medium` | `openai/gpt-6.1-terra#medium` |
-| `utility` | `claude-agent/haiku#low` | `openai/gpt-6-luna#low` |
-| `bazzite` | `claude-agent/sonnet#medium` | `openai/gpt-6.1-terra#medium` |
-| `dotfiles` | `claude-agent/opus#medium` | `openai/gpt-6.2-sol#medium` |
+| Subagent | `claude` chain | `codex` chain | `OpenCode` chain | `hybrid` chain |
+|---|---|---|---|---|
+| `planner` | `claude-agent/opus#high` | `openai/gpt-6.2-sol#high` | `opencode-go/glm-5.4#high` | `claude-agent/opus#high` |
+| `reviwer` | `claude-agent/opus#high` | `openai/gpt-6.2-sol#high` | `opencode-go/glm-5.4#high` | `claude-agent/opus#high` |
+| `executor` | `claude-agent/sonnet#medium` | `openai/gpt-6.1-terra#medium` | `opencode-go/minimax-m4#medium` | `opencode-go/glm-5.4#high` |
+| `utility` | `claude-agent/haiku#low` | `openai/gpt-6-luna#low` | `opencode-go/glm-5.3-flash#low` | `opencode-go/glm-5.3-flash#low` |
+| `bazzite` | `claude-agent/sonnet#medium` | `openai/gpt-6.1-terra#medium` | `opencode-go/minimax-m4#medium` | `opencode-go/minimax-m4#medium` |
+| `dotfiles` | `claude-agent/opus#medium` | `openai/gpt-6.2-sol#medium` | `opencode-go/glm-5.4#high` | `opencode-go/glm-5.4#high` |
+
+If a Go model is unavailable, stop and report; do not change privacy settings
+or switch chains automatically.
+
+## Hybrid chain (2026-12-09)
+
+`hybrid` is the OpenCode default and the one chain with two providers. Its
+main agent runs on `opencode-go/glm-5.4#high`. `planner` and `reviwer` run on
+Anthropic, because those roles call for the stronger coding models; the main
+agent, `executor` and `dotfiles` run on GLM-5.4, `utility` on GLM-5.3 Flash
+and `bazzite` on MiniMax M4, all through OpenCode Go. It is OpenCode only:
+Claude Code runs Anthropic models alone, where `hybrid` would equal `claude`,
+so it has no `hybrid` agent.
+
+- **Explicit models.** A `model` passed on a subagent call is kept when its
+  provider is `claude-agent` or `opencode-go`; any other provider is replaced
+  by the mapped model and refused by the guard if it still reaches a request.
+- **Escalation.** Escalating means passing the `model` on that one call:
+  `claude-agent/opus#xhigh` for `planner` and `reviwer`,
+  `opencode-go/glm-5.4#max` for the main agent, `executor` and `dotfiles`.
+  `utility` and `bazzite` have no escalation.
+- **Work projects.** The chain is valid for work projects too (user's
+  decision, 2026-12-09). Work code must stay on a company-approved provider,
+  so both `claude-agent` and `opencode-go` must be approved for that code;
+  this document does not record any such approval.
 
 `dotfiles` is a subagent like the others (it was a primary agent in the
-`anthropic` chain until 2026-12-08). The
-`main` agent (the replacement for the built-in `build`, which is disabled) is
-not in any chain: the plugin neither rewrites nor guards it or its subagents.
+`anthropic` chain until 2026-12-08). The built-in `build` and its former custom
+replacement `main` are both disabled; `claude` remains selectable.
 
 ## Session switches (fix, 2026-12-08)
 
@@ -49,15 +79,22 @@ guard did not pass the request's agent, so a root session that switched from
 `claude` to `codex` stayed `anthropic` and every request failed with
 `provider_chain: codex in the anthropic chain resolved to openai/...`. Now a
 root session follows its current agent (`e.agent` in the rewrite, resolve and
-title hooks) and is never cached; a root session on a non-main agent (`main`,
-`plan`) has no chain. Only child sessions are cached, bound to the chain they
-were created in.
+title hooks) and is never cached; a root session on an agent outside the four
+chains (for example `plan`) has no chain. A child's first successful lookup
+is cached for the lifetime of the plugin instance. This cache is not
+persisted across reloads.
 
 Options (`opencode.json` object form) override `chainOfMain`, `providers`,
 `map`, and `rewrite: false` (disables the rewrite, leaves the guard).
 
-Without the plugin the `claude` chain still runs on Anthropic, because the
-agent files hold the Claude models; the `codex` chain would not.
+`OpenCode` uses the same switch behavior. OpenCode V2 stores agent and model
+separately: if a session keeps its old model after an agent switch, the guard
+refuses it rather than silently switching providers. Only switch chains with
+user approval; for work code, the destination provider must also be approved.
+
+Without the plugin the shared subagent files still use `claude-agent`.
+Do not use the `codex`, `OpenCode` or `hybrid` chain without the active
+plugin.
 
 ## Install
 
@@ -67,14 +104,31 @@ hot-reloads them. No `node_modules` are needed (no imports).
 
 ## Check
 
+The hook fixture does not call models or access credentials:
+
 ```bash
+node --test config/opencode/plugins/provider_chain/provider_chain.test.ts
+```
+
+For discovery without inference:
+
+```bash
+opencode debug agents
 opencode plugin list | grep provider_chain
+```
+
+The following check sends inference requests. Run only with approval, in a
+clean scratch project with no work code and with quota available:
+
+```bash
 opencode run --agent codex --auto "Call planner, reviwer, executor, utility, bazzite and dotfiles, one at a time, each with the task: reply with the word ok and change nothing. Do not pass a model."
 opencode session export <child> | jq -r '.messages[] | select(.type=="assistant") | "\(.model.providerID)/\(.model.id)#\(.model.variant)"'
 ```
 
-Repeat with `--agent claude`. Every child line must stay on the chain's
-provider with the mapped variant.
+Repeat with `--agent claude`, `--agent OpenCode` or `--agent hybrid` only if
+approved for every provider that chain uses. Every child line must stay on the
+chain's providers with the mapped variant; under `hybrid`, planner and reviwer
+must show `claude-agent` and the other four `opencode-go`.
 
 Note: `console.*` output from plugins does not reach the OpenCode log file, so
 the setup line (`provider_chain: loaded; ...`) cannot be grepped there.

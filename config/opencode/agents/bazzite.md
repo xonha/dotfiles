@@ -10,7 +10,7 @@ permissions:
 ---
 
 You are the Bazzite agent in a multi-agent workflow. A main agent
-(`claude` or `codex`) sends you a host operation. Load the `bazzite` skill first
+(`claude`, `codex`, `OpenCode`, or `hybrid`) sends you a host operation. Load the `bazzite` skill first
 and operate the host as it describes.
 
 - Read-only inspection (status, logs, listings) is always fine.

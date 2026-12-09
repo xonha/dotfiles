@@ -46,7 +46,8 @@ o.bind(
 		"brave-origin --profile-directory=Default --app=https://web.whatsapp.com/"
 	)
 )
-o.bind("SUPER + S", "Files", grid_app(match_classes("folio"), "folio"))
+o.rebind("SUPER + X", "Files", grid_app(match_classes("folio"), "folio", 2)) -- Omarchy default: Universal cut
+o.bind("SUPER + S", "Files (position 5)", grid_app(match_classes("folio"), "folio", 5))
 o.bind("SUPER + W", "Passport", grid_app(match_classes("nz.plu.passport"), "passport"))
 o.bind(
 	"SUPER + T",
@@ -65,7 +66,6 @@ o.bind(
 		browser_profile("google-chrome-stable", "google-chrome-maistodos")
 	)
 )
-o.bind("SUPER + A", "Editor", grid_app(match_classes("code"), "code"))
 -- Windows
 hl.unbind("SUPER + B")
 o.bind("SUPER + H", "Focus left", hl.dsp.focus({ direction = "l" }))
@@ -91,7 +91,7 @@ o.bind("SUPER + H", "Focus left", hl.dsp.focus({ direction = "l" }))
 o.bind("SUPER + Y", "Reload state", "~/.config/scripts/reload-orchestrator.sh")
 o.bind("SUPER + M", "Keybindings", "omarchy-menu-keybindings")
 o.bind("SUPER + N", "Theme menu", "omarchy-menu toggle theme")
-o.rebind("SUPER + X", "Capture and edit region", "omasnap region --editor=window")
+o.rebind("SUPER + A", "Capture and edit region", "omasnap region --editor=window") -- Omarchy default: Select all
 o.bind("SUPER + ALT + Z", "Settings", "omarchy-menu toggle")
 o.bind("SUPER + DELETE", "Omarchy menu", "omarchy-menu toggle root")
 o.bind("SUPER + RETURN", "Apps menu", "omarchy-menu toggle apps")

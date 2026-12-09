@@ -1,18 +1,30 @@
-// provider_chain: one provider per main agent.
+// provider_chain: one provider chain per main agent.
 //
 // `claude` runs its subagents on Anthropic (`claude-agent`), `codex` on
-// OpenAI. The subagent IDs are the same; the model follows the main agent
-// that launched them. See README.md and specs/006-provider-per-main-agent/.
+// OpenAI, and `OpenCode` on OpenCode Go. `hybrid` mixes the two: `planner`
+// and `reviwer` run on Anthropic, everything else on OpenCode Go. The
+// subagent IDs are the same; the model follows the main agent that launched
+// them. See README.md and specs/006-provider-per-main-agent/.
 //
 // Mechanism A: `tool.execute.before` rewrites the `model` input of the
 // `subagent` tool, so the child session is created on the chain's model and
 // its first request is already correct. A resolve guard refuses any request
-// that would leave the chain's provider.
+// that would leave the chain's providers.
 
-type Chain = "anthropic" | "openai"
+type Chain = "anthropic" | "openai" | "opencode-go" | "hybrid"
 
-const CHAIN_OF_MAIN: Record<string, Chain> = { claude: "anthropic", codex: "openai" }
-const PROVIDERS: Record<Chain, string[]> = { anthropic: ["claude-agent"], openai: ["openai"] }
+const CHAIN_OF_MAIN: Record<string, Chain> = {
+  claude: "anthropic",
+  codex: "openai",
+  OpenCode: "opencode-go",
+  hybrid: "hybrid",
+}
+const PROVIDERS: Record<Chain, string[]> = {
+  anthropic: ["claude-agent"],
+  openai: ["openai"],
+  "opencode-go": ["opencode-go"],
+  hybrid: ["claude-agent", "opencode-go"],
+}
 const MAP: Record<Chain, Record<string, string>> = {
   anthropic: {
     planner: "claude-agent/opus#high",
@@ -29,6 +41,25 @@ const MAP: Record<Chain, Record<string, string>> = {
     utility: "openai/gpt-6-luna#low",
     bazzite: "openai/gpt-6.1-terra#medium",
     dotfiles: "openai/gpt-6.2-sol#medium",
+  },
+  "opencode-go": {
+    planner: "opencode-go/glm-5.4#high",
+    reviwer: "opencode-go/glm-5.4#high",
+    executor: "opencode-go/minimax-m4#medium",
+    utility: "opencode-go/glm-5.3-flash#low",
+    bazzite: "opencode-go/minimax-m4#medium",
+    dotfiles: "opencode-go/glm-5.4#high",
+  },
+  // Anthropic for the roles that need the stronger coding models, OpenCode Go
+  // for the rest. Valid for work projects too; company approval of each
+  // provider is still the user's call.
+  hybrid: {
+    planner: "claude-agent/opus#high",
+    reviwer: "claude-agent/opus#high",
+    executor: "opencode-go/glm-5.4#high",
+    utility: "opencode-go/glm-5.3-flash#low",
+    bazzite: "opencode-go/minimax-m4#medium",
+    dotfiles: "opencode-go/glm-5.4#high",
   },
 }
 
@@ -47,6 +78,8 @@ export default {
     const map: Record<Chain, Record<string, string>> = {
       anthropic: { ...MAP.anthropic, ...(opts.map?.anthropic ?? {}) },
       openai: { ...MAP.openai, ...(opts.map?.openai ?? {}) },
+      "opencode-go": { ...MAP["opencode-go"], ...(opts.map?.["opencode-go"] ?? {}) },
+      hybrid: { ...MAP.hybrid, ...(opts.map?.hybrid ?? {}) },
     }
     const rewrite = opts.rewrite !== false
 
@@ -55,8 +88,8 @@ export default {
       (level === "error" ? console.error : console.info)(`provider_chain: ${message}`)
 
     // The chain a session runs in. A root session follows its own current
-    // agent (the user can switch claude <-> codex mid-session), so it is never
-    // cached; a child session stays bound to the chain it was created in.
+    // agent (the user can switch primary agents mid-session), so it is never
+    // cached; a child's first successful lookup is cached until plugin reload.
     const mainOf = async (sessionID: string, agent?: string): Promise<Main | null> => {
       if (agent && chainOfMain[agent]) return { agent, chain: chainOfMain[agent] }
       const hit = cache.get(sessionID)
@@ -127,7 +160,7 @@ export default {
       })
     }
 
-    // Guard: refuse a request outside the chain's provider.
+    // Guard: refuse a request outside the chain's providers.
     await ctx.session.hook("experimental.model.resolve", async (e: any) => {
       if (e.kind === "title") return
       const main = await mainOf(e.sessionID, typeof e.agent === "string" ? e.agent : undefined)

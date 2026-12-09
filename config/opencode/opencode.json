@@ -2,17 +2,10 @@
   "$schema": "https://opencode.ai/config.json",
   "theme": "system",
   "model": "claude-agent/sonnet",
-  "default_agent": "claude",
+  "default_agent": "hybrid",
   "agents": {
     "build": { "disabled": true },
-    "main": {
-      "mode": "primary",
-      "description": "The default agent. Executes tools based on configured permissions.",
-      "color": "#A6E3A1",
-      "permissions": [
-        { "action": "question", "resource": "*", "effect": "allow" }
-      ]
-    },
+    "main": { "disabled": true },
     "plan": { "color": "#F9E2AF", "hidden": true },
     "explore": {
       "permissions": [
