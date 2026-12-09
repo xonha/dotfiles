@@ -46,7 +46,8 @@ o.bind(
 		"brave-origin --profile-directory=Default --app=https://web.whatsapp.com/"
 	)
 )
-o.bind("SUPER + W", "Files", grid_app(match_classes("folio"), "folio"))
+o.bind("SUPER + S", "Files", grid_app(match_classes("folio"), "folio"))
+o.bind("SUPER + W", "Passport", grid_app(match_classes("nz.plu.passport"), "passport"))
 o.bind(
 	"SUPER + T",
 	"Todoist",
@@ -90,7 +91,7 @@ o.bind("SUPER + H", "Focus left", hl.dsp.focus({ direction = "l" }))
 o.bind("SUPER + Y", "Reload state", "~/.config/scripts/reload-orchestrator.sh")
 o.bind("SUPER + M", "Keybindings", "omarchy-menu-keybindings")
 o.bind("SUPER + N", "Theme menu", "omarchy-menu toggle theme")
-o.bind("SUPER + Z", "Capture and edit region", "omasnap region --editor=window")
+o.rebind("SUPER + X", "Capture and edit region", "omasnap region --editor=window")
 o.bind("SUPER + ALT + Z", "Settings", "omarchy-menu toggle")
 o.bind("SUPER + DELETE", "Omarchy menu", "omarchy-menu toggle root")
 o.bind("SUPER + RETURN", "Apps menu", "omarchy-menu toggle apps")
@@ -99,11 +100,9 @@ o.bind("code:194", "Previous track", "playerctl previous")
 o.bind("code:195", "Play/pause", "playerctl play-pause")
 o.bind("code:196", "Next track", "playerctl next")
 o.bind("SUPER + code:47", "Lock screen", "omarchy system lock")
-o.rebind("SUPER + X", "Nexus", "~/.local/bin/nexus-toggle")
+o.rebind("SUPER + Z", "Nexus", "~/.local/bin/nexus-toggle")
 -- The XING WEI receiver sends F19 when the airmouse's Power button is pressed.
 o.bind("F19", "Nexus (airmouse)", "~/.local/bin/nexus-toggle")
-hl.unbind("SUPER + S")
-o.bind("SUPER + S", "Passport", grid_app(match_classes("nz.plu.passport"), "passport"))
 o.bind(
 	"SUPER + D",
 	"Foot + tmux (position 5)",
@@ -280,7 +279,7 @@ hl.unbind("SUPER + ALT + code:21")
 hl.unbind("SUPER + SHIFT + ALT + code:20")
 hl.unbind("SUPER + SHIFT + ALT + code:21")
 o.bind("SUPER + SHIFT + ALT + F", "Tiled full screen", "omarchy-hyprland-window-tiled-fullscreen-toggle")
-o.bind("SUPER + SHIFT + ALT + N", "File manager (cwd)", { omarchy = "nautilus-cwd" })
+o.bind("SUPER + SHIFT + ALT + N", "File manager (cwd)", { omarchy = "files-cwd" })
 o.bind("SUPER + SHIFT + ALT + TAB", "Former workspace", hl.dsp.focus({ workspace = "previous" }))
 o.bind("SUPER + ALT + PAGE_DOWN", "Next window in group", hl.dsp.group.next())
 o.bind("SUPER + ALT + PAGE_UP", "Previous window in group", hl.dsp.group.prev())

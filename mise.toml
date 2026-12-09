@@ -32,7 +32,6 @@
 "~/.themes/Tinta-Light" = "config/tinta-light"
 "~/.local/share/applications" = { source = "config/shortcuts", mode = "symlink-each", exclude = ["mimeinfo.cache"] }
 "~/.local/share/icons/hicolor/scalable/apps" = { source = "config/icons", mode = "symlink-each" }
-"~/.local/share/nautilus-python/extensions" = { source = "config/nautilus-python", mode = "symlink-each" }
 
 # Omarchy overrides. Themes are linked one directory per theme by the
 # apply script, next to the themes Omarchy installs.

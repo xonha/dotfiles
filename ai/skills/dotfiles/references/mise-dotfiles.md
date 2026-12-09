@@ -2,7 +2,7 @@
 
 `mise.toml` at the repository root declares the dotfiles in mise's native
 `[dotfiles]` table. Shared directories whose children are files
-(`~/.local/share/applications`, icons, Nautilus extensions) use
+(`~/.local/share/applications`, icons) use
 `mode = "symlink-each"`: mise links each file, leaves files owned by other
 applications alone, removes links whose source was deleted, and honours
 `exclude` (for example `mimeinfo.cache`).
