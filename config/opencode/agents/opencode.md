@@ -1,9 +1,9 @@
 ---
 name: OpenCode
-description: OpenCode. Main agent on GLM-5.4 (high) through OpenCode Go, with the same role and prompt as claude and codex; routes work to the subagents and never implements.
+description: OpenCode. Main agent on GLM-5.3 (high) through OpenCode Go, with the same role and prompt as claude and codex; routes work to the subagents and never implements.
 mode: primary
 color: "#74C7EC"
-model: opencode-go/glm-5.4#high
+model: opencode-go/glm-5.3#high
 ---
 
 You are a main agent in a multi-agent workflow: the session the user talks

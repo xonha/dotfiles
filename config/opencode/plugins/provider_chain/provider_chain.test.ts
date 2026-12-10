@@ -30,7 +30,7 @@ const routes = {
   hybrid: {
     planner: "claude-agent/opus#high",
     reviwer: "claude-agent/opus#high",
-    executor: "opencode-go/glm-5.4#high",
+    executor: "opencode-go/glm-5.3#high",
     utility: "opencode-go/glm-5.3-flash#low",
     bazzite: "opencode-go/minimax-m4#medium",
     dotfiles: "opencode-go/glm-5.4#high",
@@ -39,7 +39,7 @@ const routes = {
 
 // The model each main agent runs on, as `ctx.agent.get` would report it.
 const mainModels: Record<string, string> = {
-  OpenCode: "opencode-go/glm-5.4#high",
+  OpenCode: "opencode-go/glm-5.3#high",
   hybrid: "claude-agent/opus#medium",
 }
 
@@ -95,8 +95,9 @@ test("OpenCode keeps an explicit Go model, rewrites other providers and blocks t
   const { rewrite, resolve } = await fixture()
   // Differs from the planner route, so keeping it proves the explicit model won.
   const explicit = "opencode-go/minimax-m4#medium"
-  const mainModel = "opencode-go/glm-5.4#high"
+  const mainModel = "opencode-go/glm-5.3#high"
   assert.equal(await rewrite("OpenCode", "planner", explicit), explicit)
+  assert.equal(await rewrite("OpenCode", "general", "opencode-go/glm-5.4#high"), "opencode-go/glm-5.4#high")
   assert.equal(await rewrite("OpenCode", "general", "openai/example"), mainModel)
   for (const provider of ["opencode", "openai", "claude-agent", "anthropic", "opencode-go-other"]) {
     assert.equal(await rewrite("OpenCode", "utility", `${provider}/test`), routes.OpenCode.utility)
@@ -182,7 +183,7 @@ test("Go titles use a plain fallback rather than an external provider", async ()
 function world(rootAgent = "hybrid") {
   const sessions = new Map<string, any>([
     ["root", { id: "root", agent: rootAgent, location: { directory: "/work/project" } }],
-    ["child", { id: "child", agent: "executor", parentID: "root", model: { providerID: "opencode-go", id: "glm-5.4", variant: "high" } }],
+    ["child", { id: "child", agent: "executor", parentID: "root", model: { providerID: "opencode-go", id: "glm-5.3", variant: "high" } }],
   ])
   const store = new Map<string, any>()
   const calls: { switchModel: any[]; synthetic: any[]; prompt: any[] } = { switchModel: [], synthetic: [], prompt: [] }
@@ -268,7 +269,7 @@ test("fallback: go-limit switches the executor child, notifies the main session 
   assert.match(w.calls.prompt[0].id, /^msg_/)
   assert.match(w.calls.prompt[0].text, /Continue the task.*Check the current state of the files.*do not redo/s)
   assert.deepEqual(w.store.get("fallback/child"), {
-    at: 1_000, from: "opencode-go/glm-5.4#high", to: "claude-agent/sonnet#medium", limitName: "weekly", parent: "root", eventID: "evt_1",
+    at: 1_000, from: "opencode-go/glm-5.3#high", to: "claude-agent/sonnet#medium", limitName: "weekly", parent: "root", eventID: "evt_1",
   })
 })
 

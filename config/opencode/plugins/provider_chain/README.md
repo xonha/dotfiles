@@ -39,7 +39,7 @@ model depends on the main agent that launched them. Design and decisions:
 |---|---|---|---|---|
 | `planner` | `claude-agent/opus#high` | `openai/gpt-6.2-sol#high` | `opencode-go/glm-5.4#high` | `claude-agent/opus#high` |
 | `reviwer` | `claude-agent/opus#high` | `openai/gpt-6.2-sol#high` | `opencode-go/glm-5.4#high` | `claude-agent/opus#high` |
-| `executor` | `claude-agent/sonnet#medium` | `openai/gpt-6.1-terra#medium` | `opencode-go/minimax-m4#medium` | `opencode-go/glm-5.4#high` |
+| `executor` | `claude-agent/sonnet#medium` | `openai/gpt-6.1-terra#medium` | `opencode-go/minimax-m4#medium` | `opencode-go/glm-5.3#high` |
 | `utility` | `claude-agent/haiku#low` | `openai/gpt-6-luna#low` | `opencode-go/glm-5.3-flash#low` | `opencode-go/glm-5.3-flash#low` |
 | `bazzite` | `claude-agent/sonnet#medium` | `openai/gpt-6.1-terra#medium` | `opencode-go/minimax-m4#medium` | `opencode-go/minimax-m4#medium` |
 | `dotfiles` | `claude-agent/opus#medium` | `openai/gpt-6.2-sol#medium` | `opencode-go/glm-5.4#high` | `opencode-go/glm-5.4#high` |
@@ -108,7 +108,7 @@ the repository.
 `hybrid` is the OpenCode default and the one chain with two providers. Its
 main agent runs on `claude-agent/opus#medium`. `planner` and `reviwer` run on
 Anthropic, because those roles call for the stronger coding models; `executor`
-and `dotfiles` run on GLM-5.4, `utility` on GLM-5.3 Flash
+runs on GLM-5.3 `high`, `dotfiles` on GLM-5.4, `utility` on GLM-5.3 Flash
 and `bazzite` on MiniMax M4, all through OpenCode Go. It is OpenCode only:
 Claude Code runs Anthropic models alone, where `hybrid` would equal `claude`,
 so it has no `hybrid` agent.
@@ -273,7 +273,7 @@ four of the six subagents; the entries marked **not run** are still open.
   `minimax-m4#medium`, dotfiles `glm-5.4#high`.
 - `hybrid` chain: **not run** end-to-end yet. Expected, mixing both
   providers: planner and reviwer `claude-agent/opus#high`; executor
-  `opencode-go/glm-5.4#high`, utility `opencode-go/glm-5.3-flash#low`,
+  `opencode-go/glm-5.3#high`, utility `opencode-go/glm-5.3-flash#low`,
   bazzite `opencode-go/minimax-m4#medium`, dotfiles `opencode-go/glm-5.4#high`.
   The fallback probe above covered only the `executor` quota fallback, against
   stub models in place of the real providers, so it does not count as an

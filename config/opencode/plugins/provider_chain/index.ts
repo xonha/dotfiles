@@ -61,7 +61,7 @@ const MAP: Record<Chain, Record<string, string>> = {
   hybrid: {
     planner: "claude-agent/opus#high",
     reviwer: "claude-agent/opus#high",
-    executor: "opencode-go/glm-5.4#high",
+    executor: "opencode-go/glm-5.3#high",
     utility: "opencode-go/glm-5.3-flash#low",
     bazzite: "opencode-go/minimax-m4#medium",
     dotfiles: "opencode-go/glm-5.4#high",
