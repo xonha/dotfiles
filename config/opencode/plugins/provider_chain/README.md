@@ -3,7 +3,7 @@
 OpenCode server plugin that gives each main agent its own provider chain:
 `claude` runs its subagents on Anthropic (`claude-agent`), `codex` on OpenAI
 (`openai`), `OpenCode` on OpenCode Go (`opencode-go`), and `hybrid` on a mix
-of Anthropic and OpenCode Go.
+of Anthropic and OpenAI.
 The subagent IDs stay `planner`, `reviwer`, `executor`, `utility`, `bazzite`, `dotfiles`; only the
 model depends on the main agent that launched them. Design and decisions:
 `specs/006-provider-per-main-agent/plan.md`; model table:
@@ -21,14 +21,14 @@ model depends on the main agent that launched them. Design and decisions:
    Subagents outside the mapping (`general`,
    `explore`) keep a configured in-chain model, otherwise run on the main
    agent's own model (`codex`: `openai/gpt-6.2-sol#medium`), except under
-   `hybrid`, where the fallback remains `opencode-go/glm-5.4#high`.
+   `hybrid`, where they run on `openai/gpt-6.1-terra#medium`.
 2. **Guard.** An `experimental.model.resolve` hook throws
    `provider_chain: <agent> in the <chain> chain resolved to <model>; refusing
    to send it` when a request would leave the chain's providers. Only
    `claude-agent` counts as Anthropic (`anthropic` and `opencode/claude-*` are
    blocked); only `openai` counts as OpenAI, and only `opencode-go` counts
    as OpenCode Go (`opencode` is Zen and is blocked). The `hybrid` chain
-   accepts `claude-agent` and `opencode-go` and blocks everything else.
+   accepts `claude-agent` and `openai` and blocks everything else.
    Sessions outside all four chains (for example the built-in `plan`) are not
    guarded.
 3. **Titles.** A `title` hook never lets a title request leave the chain: it
@@ -39,91 +39,39 @@ model depends on the main agent that launched them. Design and decisions:
 |---|---|---|---|---|
 | `planner` | `claude-agent/opus#high` | `openai/gpt-6.2-sol#high` | `opencode-go/glm-5.4#high` | `claude-agent/opus#high` |
 | `reviwer` | `claude-agent/opus#high` | `openai/gpt-6.2-sol#high` | `opencode-go/glm-5.4#high` | `claude-agent/opus#high` |
-| `executor` | `claude-agent/sonnet#medium` | `openai/gpt-6.1-terra#medium` | `opencode-go/minimax-m4#medium` | `opencode-go/glm-5.3#high` |
-| `utility` | `claude-agent/haiku#low` | `openai/gpt-6-luna#low` | `opencode-go/glm-5.3-flash#low` | `opencode-go/glm-5.3-flash#low` |
-| `bazzite` | `claude-agent/sonnet#medium` | `openai/gpt-6.1-terra#medium` | `opencode-go/minimax-m4#medium` | `opencode-go/minimax-m4#medium` |
-| `dotfiles` | `claude-agent/opus#medium` | `openai/gpt-6.2-sol#medium` | `opencode-go/glm-5.4#high` | `opencode-go/glm-5.4#high` |
+| `executor` | `claude-agent/sonnet#medium` | `openai/gpt-6.1-terra#medium` | `opencode-go/minimax-m4#medium` | `openai/gpt-6.1-terra#medium` |
+| `utility` | `claude-agent/haiku#low` | `openai/gpt-6-luna#low` | `opencode-go/glm-5.3-flash#low` | `openai/gpt-6-luna#low` |
+| `bazzite` | `claude-agent/sonnet#medium` | `openai/gpt-6.1-terra#medium` | `opencode-go/minimax-m4#medium` | `openai/gpt-6.1-terra#medium` |
+| `dotfiles` | `claude-agent/sonnet#medium` | `openai/gpt-6.1-terra#medium` | `opencode-go/glm-5.4#high` | `openai/gpt-6.1-terra#medium` |
 
-If a Go model is unavailable, stop and report; do not change privacy settings
-or switch chains automatically. The one automatic exception is the
-`hybrid` Executor's quota fallback below.
+If a model's provider or quota is unavailable, stop and report; do not change
+privacy settings or switch chains automatically. There is no automatic quota
+fallback (removed 2026-12-10, see below).
 
-## Quota fallback (2026-12-09)
-
-Under `hybrid`, when an `executor` child's OpenCode Go request fails with
-`provider.go-limit`, the plugin continues **that same child** once on
-`claude-agent/sonnet#medium`:
-
-1. records `fallback/<child>` in plugin storage (`{at, from, to, limitName,
-   parent, eventID}`) plus a dated key `fallback-day/<YYYY-MM-DD>/<child>`;
-2. switches the child's model (`session.switchModel`);
-3. posts a synthetic notice to the main session (deterministic ID,
-   `resume: false`): the Executor continues in the same child on Sonnet, its
-   earlier work is kept, wait for the next background-result, do not relaunch;
-4. prompts the child (deterministic ID) to continue where it stopped, check
-   the files before changing anything and not redo finished steps.
-
-It fires only when **all** hold: error type `provider.go-limit`; the session
-has a `parentID`; its agent is in the fallback map (only `executor`); its
-chain is `hybrid`; its current model's provider is `opencode-go`; the target's
-provider is in the `hybrid` chain; no `fallback/<child>` record exists; and
-fewer than 5 fallbacks ran today (local day). `provider.rate-limit`,
-`go-access`, `quota` and any text match do nothing. With the daily limit
-reached it does not switch; the notice tells the main agent to stop and
-report.
-
-- **Mechanism.** The `subagent` tool always runs in the background, so its
-  `tool.execute.after` and the `retry` hook never see the child's quota
-  failure. The plugin subscribes to `session.execution.failed` with an
-  `AbortController` and returns a cleanup that aborts it. Setup runs up to 3
-  times per instance, so all three may react: the record, keys and message
-  IDs are deterministic, and OpenCode returns the original item for a
-  repeated message ID.
-- **Resume.** A `subagent` call that resumes a child with a `fallback/<child>`
-  record keeps its fallback model instead of the Go route (an explicit
-  `claude-agent` model is still kept).
-- **Sticky.** After a go-limit, new `executor` launches under `hybrid` go
-  straight to Sonnet until the error's `retryAfterMs` (or a `resetsAt` in its
-  body) and never longer than 24 hours (`fallback-sticky/hybrid/executor`).
-  An explicit Go model is replaced too; an explicit `claude-agent` model is kept.
-- **Plan B (prompt).** If no notice arrives, the main agent resumes the same
-  Executor once with `model: "claude-agent/sonnet#medium"` and tells the
-  user (rule in the main-agent prompts and `ai/docs/agent_roles.md`).
-- **Directories.** It applies everywhere by default: `hybrid` already sends
-  work to Anthropic through the main agent, Planner and Reviewer.
-
-Options: `fallback` (map `role -> model`, replaces the default
-`{ executor: "claude-agent/sonnet#medium" }`; `false` turns the fallback off
-and leaves the guard), `fallbackDailyLimit` (default 5),
-`fallbackDisabledDirectories` (directories, matched with their
-subdirectories against the session's location; empty by default),
-`fallbackFrom` (source provider, default `opencode-go`) and `fallbackChain`
-(default `hybrid`). The last two exist for the stub probe.
-
-Inspect or clear the records through the plugin storage API; they are not in
-the repository.
-
-## Hybrid chain (2026-12-09)
+## Hybrid chain (2026-12-09, OpenAI since 2026-12-10)
 
 `hybrid` is the OpenCode default and the one chain with two providers. Its
 main agent runs on `claude-agent/opus#medium`. `planner` and `reviwer` run on
-Anthropic, because those roles call for the stronger coding models; `executor`
-runs on GLM-5.3 `high`, `dotfiles` on GLM-5.4, `utility` on GLM-5.3 Flash
-and `bazzite` on MiniMax M4, all through OpenCode Go. It is OpenCode only:
-Claude Code runs Anthropic models alone, where `hybrid` would equal `claude`,
-so it has no `hybrid` agent.
+Anthropic (Opus `high`); `executor`, `dotfiles` and `bazzite` run on
+`openai/gpt-6.1-terra#medium` and `utility` on `openai/gpt-6-luna#low`, the
+same models as the `codex` chain. Until 2026-12-10 those four roles ran on
+OpenCode Go (GLM and MiniMax), with a quota fallback for the Executor; the
+fallback went away with them, so a provider or quota failure now follows the
+general rule: stop and report. It is OpenCode only: Claude Code runs
+Anthropic models alone, where `hybrid` would equal `claude`, so it has no
+`hybrid` agent.
 
 - **Explicit models.** A `model` passed on a subagent call is kept when its
-  provider is `claude-agent` or `opencode-go`; any other provider is replaced
+  provider is `claude-agent` or `openai`; any other provider is replaced
   by the mapped model and refused by the guard if it still reaches a request.
 - **Escalation.** The main agent can select Opus `high`, then `xhigh`.
   For subagents, pass the `model` on that one call:
   `claude-agent/opus#xhigh` for `planner` and `reviwer`,
-  `opencode-go/glm-5.4#max` for `executor` and `dotfiles`.
-  `utility` and `bazzite` have no escalation.
+  `openai/gpt-6.1-terra#high` for `executor`, `dotfiles` and `bazzite`.
+  `utility` has no escalation.
 - **Work projects.** The chain is valid for work projects too (user's
   decision, 2026-12-09). Work code must stay on a company-approved provider,
-  so both `claude-agent` and `opencode-go` must be approved for that code;
+  so both `claude-agent` and `openai` must be approved for that code;
   this document does not record any such approval.
 
 `dotfiles` is a subagent like the others (it was a primary agent in the
@@ -144,7 +92,7 @@ persisted across reloads.
 
 Options (`opencode.json` object form) override `chainOfMain`, `providers`,
 `map`, and `rewrite: false` (disables the rewrite, leaves the guard); the
-quota fallback options are listed under "Quota fallback".
+old quota-fallback options (`fallback*`) no longer exist.
 
 `OpenCode` uses the same switch behavior. OpenCode V2 stores agent and model
 separately: if a session keeps its old model after an agent switch, the guard
@@ -187,7 +135,7 @@ opencode session export <child> | jq -r '.messages[] | select(.type=="assistant"
 Repeat with `--agent claude`, `--agent OpenCode` or `--agent hybrid` only if
 approved for every provider that chain uses. Every child line must stay on the
 chain's providers with the mapped variant; under `hybrid`, planner and reviwer
-must show `claude-agent` and the other four `opencode-go`.
+must show `claude-agent` and the other four `openai`.
 
 Note: `console.*` output from plugins does not reach the OpenCode log file, so
 the setup line (`provider_chain: loaded; ...`) cannot be grepped there.
@@ -229,30 +177,13 @@ the setup line (`provider_chain: loaded; ...`) cannot be grepped there.
   reports itself as Claude Haiku 5.5 (self-reported by the model; the model
   list shows only the alias and a dated 4.5 ID).
 
-## Fallback probe (2026-12-09, OpenCode 2.5.0)
+## Quota fallback (removed 2026-12-10)
 
-No real provider: an isolated `HOME`, `env -i`, a scratch project outside any
-repository and an OpenAI-compatible stub on `127.0.0.1` with three models (a
-main agent that launches `executor`, a "Go" model that answers HTTP 402 with a
-`GoUsageLimitError` body and `"limitName":"weekly"`, and a fallback that
-answers text). The plugin ran from this directory with `chainOfMain`,
-`providers`, `map`, `fallback` and `fallbackFrom` pointed at the stubs.
-
-- **Status.** 402 (`QuotaExceeded`) with `GoUsageLimitError` in the body
-  becomes `provider.go-limit` with `status: 402` and no `retryAfterMs`. It
-  was not retried (one request to the Go stub).
-- **Child events: seen.** The plugin received the child's
-  `session.execution.failed` (`provider.go-limit`), preceded by
-  `session.step.failed`. The child session carried `parentID`, `agent` and
-  `model`.
-- **Second background-result: yes.** After the switch and the continue
-  prompt, the child ran on the fallback model and the main session received
-  a second `<background-result ... state="completed">`.
-- **Order.** The main session's next turn held the error
-  `<background-result state="error">` first and the plugin's notice right
-  after it, in the same request. Then came the completed result.
-- **Sticky.** A second `executor` launch after the go-limit went straight to
-  the fallback model with no request to the Go stub.
+The 2026-12-09 `hybrid` Executor quota fallback (`provider.go-limit` on
+OpenCode Go, continuing the same child on `claude-agent/sonnet#medium`, with
+sticky window, daily limit and the `fallback*` options) existed only for
+hybrid's OpenCode Go roles. When those roles moved to OpenAI it was removed
+from the plugin, the tests and the main-agent prompts.
 
 ## End-to-end checks
 
@@ -264,20 +195,16 @@ four of the six subagents; the entries marked **not run** are still open.
 - `claude`, four subagents: planner and reviwer `claude-agent/opus#high`,
   executor `claude-agent/sonnet#medium`, utility `claude-agent/haiku#low`.
 - `bazzite` and `dotfiles`: **not run** end-to-end yet. Expected in `codex`:
-  bazzite `openai/gpt-6.1-terra#medium`, dotfiles `openai/gpt-6.2-sol#medium`;
+  bazzite `openai/gpt-6.1-terra#medium`, dotfiles `openai/gpt-6.1-terra#medium`;
   in `claude`: bazzite `claude-agent/sonnet#medium`, dotfiles
-  `claude-agent/opus#medium`.
+  `claude-agent/sonnet#medium`.
 - `OpenCode` chain: **not run** end-to-end yet. Expected, all on
   `opencode-go`: planner and reviwer `glm-5.4#high`, executor
   `minimax-m4#medium`, utility `glm-5.3-flash#low`, bazzite
   `minimax-m4#medium`, dotfiles `glm-5.4#high`.
 - `hybrid` chain: **not run** end-to-end yet. Expected, mixing both
-  providers: planner and reviwer `claude-agent/opus#high`; executor
-  `opencode-go/glm-5.3#high`, utility `opencode-go/glm-5.3-flash#low`,
-  bazzite `opencode-go/minimax-m4#medium`, dotfiles `opencode-go/glm-5.4#high`.
-  The fallback probe above covered only the `executor` quota fallback, against
-  stub models in place of the real providers, so it does not count as an
-  end-to-end check of this chain.
+  providers: planner and reviwer `claude-agent/opus#high`; executor, bazzite
+  and dotfiles `openai/gpt-6.1-terra#medium`, utility `openai/gpt-6-luna#low`.
 - `codex` asking for `claude-agent/haiku#low`: replaced, child on Luna `low`.
 - Rewrite disabled in `codex`: the guard error above.
 - Plugin link removed: the `claude` chain unchanged.

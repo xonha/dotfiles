@@ -2,7 +2,7 @@
 description: Dotfiles. Use to implement and validate changes to this dotfiles repository (config, setup scripts, desktop, OpenCode and agent config), following the dotfiles skill; never commits or pushes.
 mode: subagent
 color: "#89B4FA"
-model: claude-agent/opus#medium
+model: claude-agent/sonnet#medium
 permissions:
   - action: subagent
     resource: "*"

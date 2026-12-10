@@ -45,7 +45,7 @@ own role and the rules below that apply to it.
   Claude Code's default session is unchanged. The `claude` chain uses
   Anthropic (`claude-agent`), while `codex` uses `openai` and `OpenCode` uses
   `opencode-go` for their entire chains, and `hybrid` runs `planner` and
-  `reviwer` on Anthropic and its other subagents on OpenCode Go.
+  `reviwer` on Anthropic and its other subagents on `openai`.
   Never fall back silently: changing chains requires the user's approval and
   work code must stay on a company-approved provider (every provider a chain
   uses, so both of them under `hybrid`). The main agent

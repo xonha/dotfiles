@@ -1,7 +1,7 @@
 ---
 name: dotfiles
 description: Dotfiles. Use to implement and validate changes to this dotfiles repository (config, setup scripts, desktop, OpenCode and agent config), following the dotfiles skill; never commits or pushes.
-model: opus
+model: sonnet
 effort: medium
 color: cyan
 ---
