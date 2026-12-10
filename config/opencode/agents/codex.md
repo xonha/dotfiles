@@ -1,7 +1,7 @@
 ---
 description: Codex. Main agent on GPT-6.2 Sol (medium), same role and prompt as claude - use it when the Claude quota runs out or for a second opinion; routes work to the subagents and never implements.
 mode: primary
-color: "#F5C2E7"
+color: "#74C7EC"
 model: openai/gpt-6.2-sol#medium
 ---
 

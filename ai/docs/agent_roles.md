@@ -215,8 +215,8 @@ harness-neutral and each harness maps them:
 | Role | OpenCode (`config/opencode/agents/`) | Claude Code (`ai/agents/`) |
 |---|---|---|
 | Claude | `claude.md`, selectable `mode: primary`, `claude-agent/opus#medium`, may call subagents | `claude.md`, `model: opus`, `effort: medium`; start a session with `claude --agent claude` |
-| Codex | `codex.md`, `mode: primary`, `openai/gpt-6.2-sol#medium`, `color: "#F5C2E7"`, may call subagents; its subagents run on OpenAI | not configured: Claude Code runs only Anthropic models |
-| OpenCode | `opencode.md`, `name: OpenCode`, `mode: primary`, `opencode-go/glm-5.3#high`, `color: "#74C7EC"`, may call subagents; its subagents run on OpenCode Go | not configured |
+| Codex | `codex.md`, `mode: primary`, `openai/gpt-6.2-sol#medium`, `color: "#74C7EC"`, may call subagents; its subagents run on OpenAI | not configured: Claude Code runs only Anthropic models |
+| OpenCode | `opencode.md`, `name: OpenCode`, `mode: primary`, `opencode-go/glm-5.3#high`, `color: "#F5C2E7"`, may call subagents; its subagents run on OpenCode Go | not configured |
 | Hybrid | `hybrid.md`, `mode: primary`, `default_agent: hybrid` in `config/opencode/opencode.json`, `claude-agent/opus#medium`, `color: "#A6E3A1"`, may call subagents; its subagents run on Anthropic or OpenCode Go per role | not configured: Claude Code runs only Anthropic models, where `hybrid` would be the same as `claude` |
 | Dotfiles | `dotfiles.md`, `mode: subagent`, `claude-agent/opus#medium`, subagents denied; `openai/gpt-6.2-sol#medium` under `codex` | `dotfiles.md`, `model: opus`, `effort: medium` |
 | Bazzite | `bazzite.md`, `mode: subagent`, `claude-agent/sonnet#medium`, subagents denied; `openai/gpt-6.1-terra#medium` under `codex` | `bazzite.md`, `model: sonnet`, `effort: medium` |
