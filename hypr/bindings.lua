@@ -140,7 +140,7 @@ o.bind("SUPER + L", "Focus right", hl.dsp.focus({ direction = "r" }))
 -- Omarchy's older SUPER + SHIFT + C action was Calendar (https://app.hey.com/calendar/weeks/).
 
 -- Free SUPER + SHIFT + C (Omarchy's older SUPER + SHIFT + C was Calendar).
--- D toggles floating and C toggles simulated fullscreen; V is the lower-center zone.
+-- D toggles floating and E toggles simulated fullscreen; C moves the window to a new workspace; V is the lower-center zone.
 hl.unbind("SUPER + SHIFT + C")
 hl.unbind("SUPER + SHIFT + D")
 hl.unbind("SUPER + SHIFT + V")
@@ -169,41 +169,7 @@ local window_zone_shortcuts_4k = {
 
 hl.unbind("SUPER + SHIFT + E")
 hl.unbind("SUPER + SHIFT + R")
-o.bind("SUPER + SHIFT + E", "Move window to new workspace", hl.dsp.window.move({ workspace = "emptynm" }))
-o.bind("SUPER + SHIFT + D", "Docker", { tui = "omarchy-launch-docker-tui" }) -- Omarchy default
--- Omarchy's older SUPER + SHIFT + C action was Calendar (https://app.hey.com/calendar/weeks/).
-
--- Free SUPER + SHIFT + C (Omarchy's older SUPER + SHIFT + C was Calendar).
--- D toggles floating and C toggles simulated fullscreen; V is the lower-center zone.
-hl.unbind("SUPER + SHIFT + C")
-hl.unbind("SUPER + SHIFT + D")
-hl.unbind("SUPER + SHIFT + V")
--- Cleared Omarchy defaults: Q was Calculator, A was ChatGPT. Z stays unbound.
-hl.unbind("SUPER + SHIFT + Q")
-hl.unbind("SUPER + SHIFT + A")
-
--- Restore the SUPER + ALT actions replaced by the former zone shortcuts.
-hl.unbind("SUPER + ALT + E")
-hl.unbind("SUPER + ALT + R")
-hl.unbind("SUPER + ALT + F")
-hl.unbind("SUPER + ALT + D")
-hl.unbind("SUPER + ALT + C")
-o.bind("SUPER + ALT + E", "Emojis", "omarchy-shell shell toggle omarchy.emojis")
-o.bind("SUPER + ALT + R", "Show reminders", "omarchy-reminder show")
-o.bind("SUPER + ALT + D", "Display", "omarchy-shell shell toggle omarchy.monitor")
-o.bind("SUPER + ALT + C", "Control center", "omarchy-menu toggle system")
-local window_zone_shortcuts_4k = {
-	{ key = "W", zone = 4, name = "upper left" },
-	{ key = "F", zone = 5, name = "upper center" },
-	{ key = "T", zone = 6, name = "upper right" },
-	{ key = "S", zone = 1, name = "lower left" },
-	{ key = "V", zone = 2, name = "lower center" },
-	{ key = "G", zone = 3, name = "lower right" },
-}
-
-hl.unbind("SUPER + SHIFT + E")
-hl.unbind("SUPER + SHIFT + R")
-o.bind("SUPER + SHIFT + E", "Move window to new workspace", hl.dsp.window.move({ workspace = "emptynm" }))
+o.bind("SUPER + SHIFT + E", "Toggle simulated fullscreen", hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }))
 -- Floating-window helpers. Window and monitor coordinates are global logical
 -- pixels; monitor.size is in physical pixels, so it is divided by the scale,
 -- and monitor.reserved holds the bar/panel edges in logical pixels.
@@ -243,7 +209,7 @@ o.bind("SUPER + SHIFT + D", "Toggle floating window", function()
 		hl.dispatch(hl.dsp.window.center({ window = window }))
 	end
 end)
-o.bind("SUPER + SHIFT + C", "Toggle simulated fullscreen", hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }))
+o.bind("SUPER + SHIFT + C", "Move window to new workspace", hl.dsp.window.move({ workspace = "emptynm" }))
 o.bind("SUPER + SHIFT + R", "Toggle 4K center column", function()
 	four_zones.toggle_center_tall()
 end)
