@@ -57,7 +57,8 @@ exists in OpenCode only, since Claude Code runs only Anthropic models, where
 `hybrid` would be the same as `claude`. Later that day OpenCode switched the
 default to `hybrid` and disabled the old custom `main`; the built-in `build`
 stayed disabled and `claude` remained selectable. Claude Code's default was
-unchanged.
+unchanged. The `hybrid` main agent later moved to Opus 5.5 `medium` without
+changing the subagent routes.
 
 ## Roles
 
@@ -66,7 +67,7 @@ unchanged.
 | Claude | `claude` | The main agent (primary) | Talks to the user, answers straightforward questions, routes work, settles scope, shows previews of outward-facing actions, and holds the user's authorizations. Never implements. |
 | Codex | `codex` | The main agent (primary) | Same role and prompt as Claude on GPT-6.2 Sol, with its subagents on OpenAI; used when the Claude quota runs out or for a second opinion. |
 | OpenCode | `OpenCode` | The main agent (primary) | Same role and prompt as Claude and Codex, on GLM-5.4 with its subagents on OpenCode Go. |
-| Hybrid | `hybrid` | The main agent (primary, OpenCode default) | Same role and prompt as Claude, Codex and OpenCode, on GLM-5.4 with `planner` and `reviwer` on Anthropic and the other subagents on OpenCode Go. OpenCode only. |
+| Hybrid | `hybrid` | The main agent (primary, OpenCode default) | Same role and prompt as Claude, Codex and OpenCode, on Opus 5.5 `medium` with `planner` and `reviwer` on Anthropic and the other subagents on OpenCode Go. OpenCode only. |
 | Dotfiles | `dotfiles` | Subagent | Implements and validates changes to this dotfiles repository (config, setup scripts, desktop, OpenCode and agent config), following the `dotfiles` skill. Never commits, pushes or publishes; destructive actions need the authorization the caller passes along. Cannot call `bazzite`: it reports host operations back to the main agent. |
 | Bazzite | `bazzite` | Subagent | Operates and troubleshoots the Bazzite host per the `bazzite` skill. Read-only by default; mutating actions need the authorization the caller passes along. Called by the main agent. |
 | Planner | `planner` | Subagent | Requirements, architecture, difficult diagnosis, cross-artifact analysis, and Spec Kit planning phases: `constitution`, `specify`, `clarify`, `plan`, `analyze`. Writes only planning documents (`spec.md`, `plan.md`, `tasks.md`); never implements. May propose parallel fronts and their dependency order. |
@@ -173,8 +174,9 @@ has the context:
 
 In the `hybrid` chain the first step moves the reasoning to Opus, the
 stronger model of the chain, while implementation stays on GLM. For the
-second step, Planner and Reviewer escalate from Opus `high` to `xhigh`, and
-the main agent, Executor and Dotfiles from GLM `high` to `max`. Utility and
+second step, Planner and Reviewer escalate from Opus `high` to `xhigh`, the
+main agent from Opus `medium` to `high` then `xhigh`, and Executor and
+Dotfiles from GLM `high` to `max`. Utility and
 Bazzite have no escalation. A subagent is escalated by passing `model` on
 that one call, for example `claude-agent/opus#xhigh`; the plugin keeps it
 because its provider is in the chain.
@@ -186,7 +188,7 @@ Subagents run on the provider of the main agent that launched them; under
 
 | Role | `claude` chain (Anthropic) | `codex` chain (OpenAI) | `OpenCode` chain (OpenCode Go) | `hybrid` chain (Anthropic and OpenCode Go) | Escalation |
 |---|---|---|---|---|---|
-| Main agent | Opus 5.5, `medium` | GPT-6.2 Sol, `medium` | GLM-5.4, `high` | GLM-5.4, `high` | Opus: `high`, then `xhigh`; Sol: `high`; GLM: `max` |
+| Main agent | Opus 5.5, `medium` | GPT-6.2 Sol, `medium` | GLM-5.4, `high` | Opus 5.5, `medium` | Opus: `high`, then `xhigh`; Sol: `high`; GLM: `max` |
 | Dotfiles | Opus 5.5, `medium` | GPT-6.2 Sol, `medium` | GLM-5.4, `high` | GLM-5.4, `high` | Opus/Sol: `high`; GLM: `max` |
 | Planner | Opus 5.5, `high` | GPT-6.2 Sol, `high` | GLM-5.4, `high` | Opus 5.5, `high` | Opus/Sol: `xhigh`; GLM: `max` |
 | Reviewer | Opus 5.5, `high` | GPT-6.2 Sol, `high` | GLM-5.4, `high` | Opus 5.5, `high` | Opus/Sol: `xhigh`; GLM: `max` |
@@ -215,7 +217,7 @@ harness-neutral and each harness maps them:
 | Claude | `claude.md`, selectable `mode: primary`, `claude-agent/opus#medium`, may call subagents | `claude.md`, `model: opus`, `effort: medium`; start a session with `claude --agent claude` |
 | Codex | `codex.md`, `mode: primary`, `openai/gpt-6.2-sol#medium`, `color: "#F5C2E7"`, may call subagents; its subagents run on OpenAI | not configured: Claude Code runs only Anthropic models |
 | OpenCode | `opencode.md`, `name: OpenCode`, `mode: primary`, `opencode-go/glm-5.4#high`, `color: "#74C7EC"`, may call subagents; its subagents run on OpenCode Go | not configured |
-| Hybrid | `hybrid.md`, `mode: primary`, `default_agent: hybrid` in `config/opencode/opencode.json`, `opencode-go/glm-5.4#high`, `color: "#A6E3A1"`, may call subagents; its subagents run on Anthropic or OpenCode Go per role | not configured: Claude Code runs only Anthropic models, where `hybrid` would be the same as `claude` |
+| Hybrid | `hybrid.md`, `mode: primary`, `default_agent: hybrid` in `config/opencode/opencode.json`, `claude-agent/opus#medium`, `color: "#A6E3A1"`, may call subagents; its subagents run on Anthropic or OpenCode Go per role | not configured: Claude Code runs only Anthropic models, where `hybrid` would be the same as `claude` |
 | Dotfiles | `dotfiles.md`, `mode: subagent`, `claude-agent/opus#medium`, subagents denied; `openai/gpt-6.2-sol#medium` under `codex` | `dotfiles.md`, `model: opus`, `effort: medium` |
 | Bazzite | `bazzite.md`, `mode: subagent`, `claude-agent/sonnet#medium`, subagents denied; `openai/gpt-6.1-terra#medium` under `codex` | `bazzite.md`, `model: sonnet`, `effort: medium` |
 | Planner | `planner.md`, `mode: subagent`, `claude-agent/opus#high`, subagents denied | `planner.md`, `model: opus`, `effort: high` |
@@ -268,13 +270,23 @@ configured with these agents; it follows the same sequence within one session.
 
 Keep work code on approved providers.
 
-When a provider or quota is unavailable, stop and report. Only with the
-user's approval, start a new session on another main agent and its matching
-provider. Verify access and quota before relying on that chain. In an
-existing OpenCode session, agent and model are separate selections: changing
-the agent alone can leave a model that the guard will reject. There is no
-automatic fallback or replacement by `general`; PR review uses the reviewer
-of the selected chain or stops. In Codex CLI, these agent definitions remain
+When a provider or quota is unavailable, stop and report. One exception:
+under `hybrid`, when the Executor's OpenCode Go request fails with
+`provider.go-limit`, provider_chain continues that same child once on
+`claude-agent/sonnet#medium`, posts a notice to the main session and records
+it. Any other error, a second failure, or any other role still stops and
+reports. There is no automatic chain change. If that notice does not arrive,
+the main agent resumes the same Executor (its sessionID) once with
+`model: "claude-agent/sonnet#medium"` and tells the user; the plugin's
+behaviour, sticky window and daily limit are in
+`config/opencode/plugins/provider_chain/README.md`.
+
+Only with the user's approval, start a new session on another main agent and
+its matching provider. Verify access and quota before relying on that chain.
+In an existing OpenCode session, agent and model are separate selections:
+changing the agent alone can leave a model that the guard will reject. There
+is no replacement by `general`; PR review uses the reviewer of the selected
+chain or stops. In Codex CLI, these agent definitions remain
 unconfigured; follow the existing single-session Codex workflow instead.
 
 - Avoid Claude through OpenCode Zen (`opencode/claude-*`) and the `anthropic`
