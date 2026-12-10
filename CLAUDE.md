@@ -25,7 +25,6 @@ machine.
 | ----------------------------- | ----------------------------------------------------------- |
 | `hypr/`                       | Hyprland WM — Lua config, custom bindings, focus workflow, window rules and monitor profiles |
 | `omarchy/`                   | Omarchy shell overrides — `shell.json` (bar layout, idle/lock), hooks, themes. `branding/`, `defaults/`, `plugins/`, `themed/` stay unstowed (Omarchy-owned) |
-| `hypr/hyprmoncfg/`            | hyprmoncfg monitor profiles (used by the `crmne.hyprmoncfg` Omarchy bar plugin, installed via `omarchy/plugins.sh`) |
 | `config/kitty/`               | Kitty terminal                                              |
 | `nvim/`                       | Neovim — LazyVim (`lazy-lock.json` gitignored)              |
 | `config/scripts/`             | Custom shell scripts                                        |

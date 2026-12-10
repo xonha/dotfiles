@@ -73,7 +73,6 @@ run() {
   fi
 
   local plugins=(
-    "https://github.com/crmne/omarchy-hyprmoncfg.git"
     "https://github.com/promaaa/sync-calendar-omarchy.git"
     "https://github.com/birajdotdev/omacore.git"
   )
@@ -149,17 +148,6 @@ run() {
   install -m 0755 "$DOTFILES_ROOT/setup/fingerprint/fingerprint_device.py" "$fingerprint_helper"
   if omarchy-shell shell ping >/dev/null 2>&1; then
     omarchy-shell shell rescanPlugins
-  fi
-
-  # hyprmoncfgd watches for hotplug/lid/resume events; needed for
-  # crmne.hyprmoncfg's automatic profile switching. aur/hyprmoncfg-bin
-  # (installed by pkg_client.sh) ships the binary but does not enable the
-  # service on its own.
-  if command -v hyprmoncfgd >/dev/null 2>&1; then
-    systemctl --user enable hyprmoncfgd.service
-    systemctl --user restart hyprmoncfgd.service
-  else
-    warn "hyprmoncfgd not found; install aur/hyprmoncfg-bin first."
   fi
 
   success "Omarchy shell plugins installed and enabled."

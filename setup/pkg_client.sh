@@ -22,15 +22,10 @@ PKG_CLIENT_EXTRA=(
   xdg-desktop-portal-wlr
 )
 
-PKG_CLIENT_AUR=(
-  aur/hyprmoncfg-bin # Used by the crmne.hyprmoncfg shell plugin.
-)
-
 run() {
   header "Install client packages"
   info "Installing packages from extra and AUR..."
-  yay -Syu --needed --noconfirm --removemake \
-    "${PKG_CLIENT_EXTRA[@]}" "${PKG_CLIENT_AUR[@]}"
+  yay -Syu --needed --noconfirm --removemake "${PKG_CLIENT_EXTRA[@]}"
   success "Client packages installed."
 }
 

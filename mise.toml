@@ -20,7 +20,6 @@
 
 # Desktop
 "~/.config/hypr" = "hypr"
-"~/.config/hyprmoncfg" = "hypr/hyprmoncfg"
 "~/.config/nvim" = "nvim"
 "~/.config/scripts" = "config/scripts"
 "~/.local/bin/agent-tokens" = "config/scripts/agent_tokens.py"
