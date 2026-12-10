@@ -112,6 +112,10 @@
           }
         },
         {
+          "id": "io.github.hank-dev.ledvance",
+          "autoAccent": true
+        },
+        {
           "id": "xonha.fingerprint"
         },
         {
