@@ -8,6 +8,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: github-spec-kit
   source: tldr:commands/speckit.tldr.generate.md
+disable-model-invocation: true
 ---
 
 # Spec Kit TLDR — generate

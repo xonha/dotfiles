@@ -6,6 +6,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: github-spec-kit
   source: staff-review:commands/run.md
+disable-model-invocation: true
 ---
 
 ## User Input

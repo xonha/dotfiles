@@ -1,6 +1,7 @@
 ---
 name: slack-cli
 description: "Use when a developer works with the Slack CLI (slack command) to create, run, or manage a Slack app from the terminal: logging in or authenticating (slack login), adding a team or switching workspaces, running locally (slack run), including starting an existing app to try a code change, deploying, editing the app manifest, calling Web API methods (slack api), or searching Slack docs (slack docs search)."
+disable-model-invocation: true
 ---
 
 # Slack CLI

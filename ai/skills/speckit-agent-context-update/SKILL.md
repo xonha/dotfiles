@@ -5,6 +5,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: github-spec-kit
   source: agent-context:commands/speckit.agent-context.update.md
+disable-model-invocation: true
 ---
 
 # Update Coding Agent Context

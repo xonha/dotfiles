@@ -19,7 +19,7 @@ const routes = {
 
 // The model each main agent runs on, as `ctx.agent.get` would report it.
 const mainModels: Record<string, string> = {
-  claude: "claude-agent/opus#high",
+  claude: "claude-agent/opus#medium",
   codex: "openai/gpt-6.2-sol#medium",
 }
 

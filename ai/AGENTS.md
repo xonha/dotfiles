@@ -32,78 +32,22 @@ instructions do not already include RTK's notes, read `~/.codex/RTK.md` or
 
 ## Agent roles
 
-All software development, personal and work, runs through a main agent and
-four subagents. The rationale and
-model assignments are in
-`~/.agents/docs/agent_roles.md`. These rules are shared by every agent, so
-first work out which role you were launched as: a subagent follows only its
-own role and the rules below that apply to it.
+All software development, personal and work, runs through a main agent
+(`claude` or `codex`) and four subagents: `planner`, `reviwer` (spelled that
+way), `executor` and `utility`. The main agent's routing rules live in its
+own prompt (`ai/agents/claude.md`, `config/opencode/agents/{claude,codex}.md`),
+which Claude Code loads by default through `"agent": "claude"`; the rationale
+and model assignments are in `~/.agents/docs/agent_roles.md`.
 
-- **Main agent: Claude (`claude`) or Codex (`codex`)**: the session the
-  user talks to. Both share one prompt; `claude` is the default in OpenCode
-  and Claude Code. The `claude` chain uses Anthropic (`claude-agent`) and
-  `codex` uses `openai` for its entire chain.
-  Never fall back silently: changing chains requires the user's approval and
-  work code must stay on a company-approved provider. The main agent
-  converses, plans, reviews, routes work, settles scope, shows previews,
-  and holds the user's authorizations. It plans and reviews inline and calls
-  the other subagents directly. It does not implement, except for changes to
-  this dotfiles repository and operations on the Bazzite host, which it does
-  itself following the `dotfiles` and `bazzite` skills (there are no
-  `dotfiles` or `bazzite` subagents). In this dotfiles repository it commits
-  and pushes itself, straight to `main`, when the user asks, without going
-  through `utility`; mutating or destructive host actions need the user's
-  authorization.
-- **Planner (`planner`)**: subagent for requirements, architecture, difficult
-  diagnosis, cross-artifact analysis, and Spec Kit planning phases. The main
-  agent does these inline by default and calls `planner` only for parallel
-  planning fronts. It writes only planning documents (`spec.md`, `plan.md`,
-  `tasks.md`) and never implements.
-- **Reviewer (`reviwer`, spelled that way)**: subagent for read-only analysis
-  of pull requests: reading the diff, classifying findings, drafting the
-  review, and the verdict. The main agent reviews inline by default and calls
-  `reviwer` only for parallel reviews.
-- **Executor (`executor`)**: subagent for implementing an agreed plan, probes
-  and reproductions, with verification against acceptance criteria.
-- **Utility (`utility`)**: subagent for bounded tasks such as broad searches,
-  long logs, summaries, mechanical edits, and authorized shipping.
-
-As the main agent, answer straightforward questions yourself when a few small,
-read-only reads suffice, and delegate everything that changes a file or a
-system; other projects go to `executor`. Changes to this dotfiles repository
-and Bazzite host operations are the one exception: the main agent makes them
-itself. Send the user's request verbatim along with the goal, constraints,
-acceptance criteria, relevant paths, and limits on writes or external
-actions. Expect back the outcome, files changed, checks run with their
-results, and open decisions. Delegating never extends authorization. If the
-Executor fails the same task twice, or the fix would change the agreed
-design, the main agent replans from the failed checks (or calls `planner` when
-the replanning splits into parallel fronts) and hands the revised approach back
-to `executor`.
-
-The main agent reviews pull requests itself, including any PR-review skill,
-and calls `reviwer` only when reviews must run in parallel. Never use
-`utility` to read or judge a PR diff, classify findings, draft review text, or
-give a verdict; it may only list the queue and fetch metadata. If `reviwer` is
-unavailable when a parallel review needs it, the main agent runs those reviews
-inline, one after another; never fall back to `utility`. The main agent shows the
-user a preview of the review and posts only with explicit authorization.
-
-Send big or slow reads (searches across branches, Lab or device state, long
-diffs, other than PR diffs to review) to `utility`, even mid-investigation.
-Shipping always goes through `utility`, except the main agent's own commits
-to this dotfiles repository (see above): the Executor hands off its branch,
-worktree, and verified checks; `utility` lists duplicate candidates and
-drafts the commit and pull request text for the main agent to judge and
-approve, then runs the defined checks, commits, pushes, opens the pull
-request, and follows CI. It stops on a conflict or failing check, and fixes go
-back to the Executor.
-
-When launched as `planner`, `reviwer`, `executor` or `utility`, do only that
-role's work, do not delegate further, and return decisions outside your role
-to the agent that called you. Where a harness cannot run these agents,
-follow the same sequence in one session: plan open questions before
-implementing, then verify.
+- When launched as `planner`, `reviwer`, `executor` or `utility`, do only
+  that role's work, do not delegate further, and return decisions outside
+  your role to the agent that called you.
+- Spec Kit skills (`speckit-*`) are invoked by the user (`/speckit-*`), not
+  by the model. An agent asked to run a Spec Kit phase reads
+  `~/.agents/skills/speckit-<phase>/SKILL.md` and follows it.
+- Where a harness cannot run these agents, follow the same sequence in one
+  session: plan open questions before implementing, then verify, and ship
+  only with the user's authorization.
 
 ## Attribution
 

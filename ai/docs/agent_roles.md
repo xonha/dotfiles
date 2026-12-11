@@ -11,8 +11,9 @@ session the user talks to and calls each
 subagent directly. Subagents never call each other, so every handoff goes
 through the main agent. Changes to this dotfiles repository and operations on
 the Bazzite host are done by the main agent itself, following the `dotfiles`
-and `bazzite` skills. `ai/AGENTS.md` carries the binding rule for every
-coding agent; this document explains it and records the model assignments.
+and `bazzite` skills. The main agent's prompt (`ai/agents/claude.md` and its OpenCode copies)
+carries the routing rules; `ai/AGENTS.md` keeps only what every coding agent
+needs. This document explains them and records the model assignments.
 
 Decided on 2026-12-03: every role ran on the Claude Team seat, in personal and
 work projects alike. Utility ran on free OpenCode Zen models (DeepSeek V4.1
@@ -93,23 +94,48 @@ agent reviews itself; `utility` still never judges a diff.
 Later on 2026-12-11 the `OpenCode` and `hybrid` main agents were removed,
 together with their `opencode-go` and `hybrid` chains in the `provider_chain`
 plugin. OpenCode's default agent went back to `claude`.
+Later on 2026-12-11 the routing was changed to save tokens. Delegating had
+been treated as a saving, but every subagent starts cold and pays its system
+prompt, tool definitions, instruction files and skill list before doing any
+work, so a small delegated change cost more than doing it inline. The main
+agent now makes small changes itself (at most two files, no new design, only
+short checks) and ships itself: the Executor returns a draft commit and pull
+request text, and the main agent commits, pushes, opens the pull request and
+checks CI with the user's authorization. Utility no longer ships; it keeps
+long output (broad searches, failing CI logs) out of the main context. The
+main agent moved to Opus 5.5 `medium` under `claude`, raised per session for
+heavy planning or review.
+The same day the fixed context loaded into every session and every subagent
+was cut. The routing rules left `ai/AGENTS.md`, which every subagent loads,
+for the main agent's prompt, and Claude Code starts every session as the
+main agent through `"agent": "claude"` in `ai/settings.json`. The Slack app
+development skills (`block-kit`, `create-slack-app`, `deploy-slack-app`,
+`test-slack-app`, `slack-cli`, `slack-api`, `slack-docs`) and all `speckit-*`
+skills got `disable-model-invocation: true`: their descriptions no longer
+enter the context, and they run only when the user types `/name` (an agent
+asked to run a Spec Kit phase reads the `SKILL.md` directly). The links to
+Omarchy's `omarchy-make-*`, `omarchy-contribute` and
+`omarchy-diagnose-crash` skills were removed from `ai/skills`; the `omarchy`
+skill stays. Claude Code also turned off the claude.ai connectors
+(`disableClaudeAiConnectors`), the built-in `cc-plugin-easel` plugin, and
+Claude in Chrome by default.
 
 ## Roles
 
 | Display name | Agent ID | Kind | Owns |
 |---|---|---|---|
-| Claude | `claude` | The main agent (primary) | Talks to the user, answers straightforward questions, plans and reviews inline, routes work, settles scope, shows previews of outward-facing actions, and holds the user's authorizations. Does not implement, except dotfiles changes and Bazzite host operations, which it does itself per the `dotfiles` and `bazzite` skills. |
+| Claude | `claude` | The main agent (primary) | Talks to the user, answers straightforward questions, plans and reviews inline, routes work, settles scope, shows previews of outward-facing actions, and holds the user's authorizations. Makes small changes itself (at most two files, no new design, only short checks) and ships, previewing commits and pull requests. Dotfiles changes and Bazzite host operations are always its own, at any size, per the `dotfiles` and `bazzite` skills. |
 | Codex | `codex` | The main agent (primary) | Same role and prompt as Claude on GPT-6.2 Sol, with its subagents on OpenAI; used when the Claude quota runs out or for a second opinion. |
 | Planner | `planner` | Subagent | For parallel planning fronts only (the main agent plans inline otherwise). Requirements, architecture, difficult diagnosis, cross-artifact analysis, and Spec Kit planning phases: `constitution`, `specify`, `clarify`, `plan`, `analyze`. Writes only planning documents (`spec.md`, `plan.md`, `tasks.md`); never implements. May propose parallel fronts and their dependency order. |
 | Reviewer | `reviwer` | Subagent | For parallel reviews only (the main agent reviews inline otherwise). Read-only substantive review of pull requests: reads the diff, classifies findings, drafts the review text, gives the verdict, including PR-review skills and `staff-review-run`. Never posts, approves, merges, or edits; returns a preview to the main agent. |
-| Executor | `executor` | Subagent | Turns an agreed plan into tasks, implements changes, runs probes and reproductions, and verifies acceptance criteria: `tasks`, `implement`, `checklist`, `qa-run`. May recommend independent fronts and work its own once the main agent authorizes. Hands its state to Utility for shipping instead of committing or publishing. |
-| Utility | `utility` | Subagent | Bounded tasks with clear inputs and outputs: broad searches, summaries, mechanical edits, `tldr-generate`, `agent-context-update`, `taskstoissues`, `ship-run`. Also authorized shipping (commit, push, pull request, CI follow-up), defined checks without fixing them, installs of built artifacts, and cleanup. |
+| Executor | `executor` | Subagent | Turns an agreed plan into tasks, implements changes above the main agent's small-change threshold, runs probes and reproductions, and verifies acceptance criteria: `tasks`, `implement`, `checklist`, `qa-run`. May recommend independent fronts and work its own once the main agent authorizes. Returns its branch, checks and a draft commit message and pull request text for the main agent to ship; never commits or publishes. |
+| Utility | `utility` | Subagent | Bounded tasks whose output is too long for the main context: broad searches, long or failing CI logs, summaries, mechanical edits across many files, `tldr-generate`, `agent-context-update`, `taskstoissues`. Installs of built artifacts and cleanup when the main agent authorizes them. No longer ships. |
 
 The subagents return results to the main agent, which decides the next step. The user
 can also address a subagent directly. Delegation never expands authorization:
-a Utility task can prepare a commit, issue, or release, but any external action
-still needs the same authorization as a direct request. The main agent's no-implementation
-rule, and its dotfiles and Bazzite exception, live in its prompt, not in a permission, so its edit tools stay open.
+a subagent can prepare a commit, issue, or release text, but any external action
+still needs the same authorization as a direct request. The main agent's small-change
+threshold, and its dotfiles and Bazzite scope, live in its prompt, not in a permission, so its edit tools stay open.
 
 ## Routing
 
@@ -117,9 +143,10 @@ rule, and its dotfiles and Bazzite exception, live in its prompt, not in a permi
 |---|---|
 | Straightforward question or status check | Answer in the main agent when the answer is at hand or takes a few small, read-only reads. |
 | Change to this dotfiles repository, or Bazzite host operation | The main agent itself, per the `dotfiles` and `bazzite` skills; commits and pushes this repository itself, straight to `main`, when the user asks. Mutating or destructive host actions need the user's authorization. |
-| Broad or slow lookup (several branches, Lab or device state), long log, big diff other than a PR diff, summary, or mechanical edit, including during an investigation | `utility`. The main agent keeps only small, targeted reads. |
-| Shipping: commit, push, pull request, CI follow-up, cleanup, installing a built artifact | `utility`, always; see Shipping. |
-| Implementation with agreed requirements | `executor` directly; skip planning unless a material gap appears. |
+| Lookup whose output would be long (several branches or repositories, Lab or device state, long log, big diff other than a PR diff), summary, or mechanical edit across many files, including during an investigation | `utility`. The main agent keeps only small, targeted reads. |
+| Shipping: commit, push, pull request, CI check | The main agent, with the user's authorization; see Shipping. A long failing CI log goes to `utility`. |
+| Small change with its context already in the main session (at most two files, no new design, only short checks) | The main agent itself. |
+| Larger implementation with agreed requirements | `executor` directly; skip planning unless a material gap appears. |
 | New feature with open requirements, architectural change, or difficult bug | The main agent plans inline, brings unresolved decisions to the user, then passes the agreed plan to `executor`. `planner` only for independent planning fronts that run in parallel. Probes and reproductions go to `executor`. |
 | Pull request review (reading or judging the diff, findings, review text, verdict) | The main agent reviews inline. `reviwer` only when several reviews run in parallel (or the user asks). Never `utility`, which may only list the queue and fetch PR metadata. The main agent previews the review and posts only with the user's authorization. |
 
@@ -130,11 +157,24 @@ need a consistency check. Once they agree, the Executor runs `implement` and
 
 ### Why delegate
 
-Keeping every change in the Executor and Utility separates deciding from
-doing: the main agent's conversation holds the analysis and decisions, and
-each specialist works in a fresh context and returns only the result.
-Delegation has a fixed cost (a new system prompt and task context), so the
-main agent still does small read-only lookups itself.
+Delegation does not reduce the token count; it moves tokens. Every subagent
+starts cold: its system prompt, tool definitions, instruction files
+(`AGENTS.md`, the project's `CLAUDE.md`) and skill list cost tens of
+thousands of input tokens before it does any work, and it rereads files the
+main agent already read. Meanwhile the main agent's own context is mostly
+served from the prompt cache on each turn. Delegation pays off in two cases:
+
+- **Bulk work on a cheaper model.** A change that reads many files, runs
+  builds and test suites, or iterates on failures costs less on Sonnet
+  (Executor) or Haiku (Utility) than on Opus, even after the cold start.
+- **Long output kept out of the main context.** A 50k-token log digested by
+  Utility is not reread by the main agent on every later turn.
+
+Below that, the main agent works inline: small read-only lookups, small
+changes whose context it already holds (at most two files, no new design,
+only short checks), and the shipping commands. Resuming an existing subagent
+session (Claude Code `SendMessage`, the OpenCode task id) avoids a second
+cold start when its work continues.
 
 ### Handoffs
 
@@ -173,23 +213,22 @@ before splitting.
 
 ### Shipping
 
-Shipping always goes through the Utility agent, even when the Executor still
-has the context:
+The main agent ships, since the commands are few and it holds the context:
 
-1. The Executor finishes and hands off its state: branch, worktree, diff
-   summary, checks run with results, and what it verified. It does not
-   commit, push, or open pull requests.
-2. The Utility agent searches for duplicate issues and pull requests and
-   lists candidates with links and a one-line summary each. The main agent
-   decides whether any is a duplicate.
-3. The Utility agent drafts the commit message and pull request title and
-   body under the project's rules (for example `unslop`, the `AI usage:`
-   line, `fixes:`/`related to:`). The main agent approves or edits the text.
-4. With the approved text and the user's authorization, the Utility agent
-   runs the defined checks, commits, pushes, opens the pull request, and
-   follows CI, reporting results and summarising any failing log.
-5. The Utility agent stops and returns on a rebase conflict, a failing check,
-   or anything off the script. Fixes go to the Executor.
+1. The Executor (or the main agent, for a small change) finishes with the
+   branch, worktree, diff summary, checks run with results, and a draft
+   commit message and pull request title and body under the project's rules
+   (for example `unslop`, the `AI usage:` line, `fixes:`/`related to:`). The
+   Executor never commits, pushes, or opens pull requests.
+2. The main agent checks for duplicate pull requests and issues with a
+   targeted `gh` search; a broad sweep across repositories goes to `utility`.
+3. The main agent finalizes the text and shows the user a preview.
+4. With the user's authorization it runs the defined checks, commits, pushes,
+   opens the pull request, and checks CI.
+5. A long failing CI log goes to `utility` to digest; the fix goes back to
+   the Executor (resuming its session when possible), or the main agent makes
+   it when it is small. On a rebase conflict or anything off the script, the
+   main agent stops and asks.
 
 ### Escalation
 
@@ -213,7 +252,7 @@ Subagents run on the provider of the main agent that launched them.
 
 | Role | `claude` chain (Anthropic) | `codex` chain (OpenAI) | Escalation |
 |---|---|---|---|
-| Main agent | Opus 5.5, `high` | GPT-6.2 Sol, `medium` | Opus: `xhigh`; Sol: `high` |
+| Main agent | Opus 5.5, `medium` | GPT-6.2 Sol, `medium` | `high`, then `xhigh` |
 | Planner | Opus 5.5, `high` | GPT-6.2 Sol, `high` | `xhigh` |
 | Reviewer | Opus 5.5, `high` | GPT-6.2 Sol, `high` | `xhigh` |
 | Executor | Sonnet 5.5, `medium` | GPT-6.1 Terra, `medium` | Planner diagnoses; Executor retries |
@@ -223,7 +262,7 @@ These tiers match roles, not guaranteed model quality across providers.
 
 On 2026-12-04 Main moved from `high` to `medium` because it only routed and
 judged reports. On 2026-12-11 it moved back to `high` under `claude` because it now also plans, reviews and handles dotfiles and Bazzite
-work itself. The main agent is the
+work itself, and later that day to `medium` again: `high` spends thinking (output) tokens on every turn, simple ones included, so it is raised per session (`/effort high` in Claude Code, the `#high` variant in OpenCode) for heavy planning or review. The main agent is the
 longest session, so its input is resent most often on the most expensive
 model. If the Team weekly limit stays a bottleneck, weaken the main agent or the
 Planner before the Executor, because a weaker Executor causes more rework.
@@ -235,7 +274,7 @@ harness-neutral and each harness maps them:
 
 | Role | OpenCode (`config/opencode/agents/`) | Claude Code (`ai/agents/`) |
 |---|---|---|
-| Claude | `claude.md`, `mode: primary`, `default_agent: claude` in `config/opencode/opencode.json`, `claude-agent/opus#high`, may call subagents | `claude.md`, `model: opus`, `effort: high`; start a session with `claude --agent claude` |
+| Claude | `claude.md`, `mode: primary`, `default_agent: claude` in `config/opencode/opencode.json`, `claude-agent/opus#medium`, may call subagents | `claude.md`, `model: opus`, `effort: medium`; start a session with `claude --agent claude` |
 | Codex | `codex.md`, `mode: primary`, `openai/gpt-6.2-sol#medium`, `color: "#74C7EC"`, may call subagents; its subagents run on OpenAI | not configured: Claude Code runs only Anthropic models |
 | Planner | `planner.md`, `mode: subagent`, `claude-agent/opus#high`, subagents denied | `planner.md`, `model: opus`, `effort: high` |
 | Reviewer | `reviwer.md`, `mode: subagent`, `claude-agent/opus#high`; default deny, so MCP and Code Mode tools are blocked; edits and subagents denied; shell limited to read-only `git`/`gh pr` commands (others ask) | `reviwer.md`, `model: opus`, `effort: high`, tools `Read, Grep, Glob, Bash` (Bash read-only by prompt only) |
@@ -258,8 +297,8 @@ In OpenCode, `claude-agent` is the provider backed by the Claude Team seat.
 The V2 agent selector displays IDs, not a separate label. The four subagents are
 `mode: subagent`, so they run only when the main agent launches them through
 the `subagent` tool, and each denies launching further subagents: routing
-stays with the main agent. The main agents' no-implementation rule, and its
-dotfiles and Bazzite exception, are in their prompt; their edit permission
+stays with the main agent. The main agents' small-change threshold, and their
+dotfiles and Bazzite scope, are in their prompt; their edit permission
 stays open, so the rule is behavioural. The
 built-in `explore` subagent has its shell denied in `opencode.json` except
 read-only `git status/log/show/diff` and `ls`, so it cannot reach a mutating
@@ -271,10 +310,10 @@ the default for sessions that have not selected an agent; changing the default
 does not replace the agent stored on an existing session. The built-in `plan`
 agent is hidden (`hidden: true`), not disabled.
 
-In Claude Code, a plain session keeps the default model from
-`~/.claude/settings.json` and follows the main-agent rules behaviourally through
-`ai/AGENTS.md`; `claude --agent claude` runs the session on the main agent's
-prompt and model. Use `@planner`, `@reviwer`, `@executor` and `@utility` for delegated
+In Claude Code, `"agent": "claude"` in `ai/settings.json` (linked as
+`~/.claude/settings.json`) starts every session on the main agent's prompt,
+model and effort, like `claude --agent claude`; `--agent <name>` overrides it
+for one session. Use `@planner`, `@reviwer`, `@executor` and `@utility` for delegated
 work. Claude Code subagents cannot launch subagents, which matches the rule
 that only the main agent delegates. The OpenCode and Claude Code prompts are duplicated
 because the two frontmatter formats are incompatible; change both together.
@@ -304,7 +343,7 @@ unconfigured; follow the existing single-session Codex workflow instead.
 
 1. With approval for live inference, run each chain on three representative requests: a simple question, a
    bounded utility task, and a feature that needs planning and execution.
-   Check that it never edits code itself, picks the right agent, passes the
+   Check that it edits only within the small-change threshold, picks the right agent, passes the
    verbatim request, avoids needless delegation, reports only checks that
    ran, and that its subagents run on its provider.
 2. Track Team quota for a week with Opus as the default session. If it runs
