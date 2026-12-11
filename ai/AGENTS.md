@@ -39,16 +39,12 @@ model assignments are in
 first work out which role you were launched as: a subagent follows only its
 own role and the rules below that apply to it.
 
-- **Main agent: Claude (`claude`), Codex (`codex`), OpenCode (`OpenCode`), or
-  Hybrid (`hybrid`)**: the session the user talks to. All four share one
-  prompt. OpenCode defaults to `hybrid`; `claude` remains selectable, and
-  Claude Code's default session is unchanged. The `claude` chain uses
-  Anthropic (`claude-agent`), while `codex` uses `openai` and `OpenCode` uses
-  `opencode-go` for their entire chains, and `hybrid` runs `planner` and
-  `reviwer` on Anthropic and its other subagents on `openai`.
+- **Main agent: Claude (`claude`) or Codex (`codex`)**: the session the
+  user talks to. Both share one prompt; `claude` is the default in OpenCode
+  and Claude Code. The `claude` chain uses Anthropic (`claude-agent`) and
+  `codex` uses `openai` for its entire chain.
   Never fall back silently: changing chains requires the user's approval and
-  work code must stay on a company-approved provider (every provider a chain
-  uses, so both of them under `hybrid`). The main agent
+  work code must stay on a company-approved provider. The main agent
   converses, plans, reviews, routes work, settles scope, shows previews,
   and holds the user's authorizations. It plans and reviews inline and calls
   the other subagents directly. It does not implement, except for changes to

@@ -1,9 +1,7 @@
 // provider_chain: one provider chain per main agent.
 //
-// `claude` runs its subagents on Anthropic (`claude-agent`), `codex` on
-// OpenAI, and `OpenCode` on OpenCode Go. `hybrid` mixes Anthropic and OpenAI:
-// `planner` and `reviwer` run on Anthropic, everything else on OpenAI. The
-// subagent IDs are the same; the model follows the main agent that launched
+// `claude` runs its subagents on Anthropic (`claude-agent`) and `codex` on
+// OpenAI. The subagent IDs are the same; the model follows the main agent that launched
 // them. See README.md and specs/006-provider-per-main-agent/.
 //
 // Mechanism A: `tool.execute.before` rewrites the `model` input of the
@@ -14,19 +12,15 @@
 // A provider or quota failure is not handled here: the main agent stops and
 // reports it.
 
-type Chain = "anthropic" | "openai" | "opencode-go" | "hybrid"
+type Chain = "anthropic" | "openai"
 
 const CHAIN_OF_MAIN: Record<string, Chain> = {
   claude: "anthropic",
   codex: "openai",
-  OpenCode: "opencode-go",
-  hybrid: "hybrid",
 }
 const PROVIDERS: Record<Chain, string[]> = {
   anthropic: ["claude-agent"],
   openai: ["openai"],
-  "opencode-go": ["opencode-go"],
-  hybrid: ["claude-agent", "openai"],
 }
 const MAP: Record<Chain, Record<string, string>> = {
   anthropic: {
@@ -38,21 +32,6 @@ const MAP: Record<Chain, Record<string, string>> = {
   openai: {
     planner: "openai/gpt-6.2-sol#high",
     reviwer: "openai/gpt-6.2-sol#high",
-    executor: "openai/gpt-6.1-terra#medium",
-    utility: "openai/gpt-6-luna#low",
-  },
-  "opencode-go": {
-    planner: "opencode-go/glm-5.4#high",
-    reviwer: "opencode-go/glm-5.4#high",
-    executor: "opencode-go/minimax-m4#medium",
-    utility: "opencode-go/glm-5.3-flash#low",
-  },
-  // Anthropic for the roles that need the stronger models, OpenAI (the same
-  // models as `openai`) for the rest. Valid for work projects too; company
-  // approval of each provider is still the user's call.
-  hybrid: {
-    planner: "claude-agent/opus#high",
-    reviwer: "claude-agent/opus#high",
     executor: "openai/gpt-6.1-terra#medium",
     utility: "openai/gpt-6-luna#low",
   },
@@ -77,8 +56,6 @@ export default {
     const map: Record<Chain, Record<string, string>> = {
       anthropic: { ...MAP.anthropic, ...(opts.map?.anthropic ?? {}) },
       openai: { ...MAP.openai, ...(opts.map?.openai ?? {}) },
-      "opencode-go": { ...MAP["opencode-go"], ...(opts.map?.["opencode-go"] ?? {}) },
-      hybrid: { ...MAP.hybrid, ...(opts.map?.hybrid ?? {}) },
     }
     const rewrite = opts.rewrite !== false
     const cache = new Map<string, Main | null>()
@@ -147,14 +124,9 @@ export default {
         } else if (requested && inChain(requested)) {
           target = undefined
         } else {
-          // Keep configured in-chain models. Hybrid's unmapped subagents
-          // run on OpenAI regardless of its primary model.
+          // Keep configured in-chain models; otherwise follow the main agent.
           const configured = await modelOfAgent(String(input.agent))
-          if (!configured || !inChain(configured)) {
-            target = main.agent === "hybrid" && main.chain === "hybrid"
-              ? "openai/gpt-6.1-terra#medium"
-              : await modelOfAgent(main.agent)
-          }
+          if (!configured || !inChain(configured)) target = await modelOfAgent(main.agent)
         }
         if (!target) return
         if (requested) log("info", `replaced ${requested} with ${target} for ${input.agent} (${main.chain})`)
