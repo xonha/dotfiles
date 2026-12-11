@@ -40,5 +40,6 @@ ssh/*
 
 # ai
 ai/skills/synced
+ai/skills/.trash
 # Private companion checkout (work skills); see setup/apply_mise_dotfiles.sh
 /private/
