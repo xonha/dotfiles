@@ -83,7 +83,10 @@ were removed from Claude Code, OpenCode and the `provider_chain` plugin; only
 their skills remain. The main agent now makes dotfiles changes and Bazzite host
 operations itself, an explicit exception to its no-implementation rule limited
 to those two scopes (everything else still goes to `executor`). Mutating host
-actions still need the user's authorization, and it never commits or pushes.
+actions still need the user's authorization. Later the same day the main
+agent was allowed to commit and push this dotfiles repository itself, straight
+to `main`, when the user asks: handing a one-commit change to `utility` costs a
+cold subagent start (tens of thousands of tokens) for two `git` commands.
 Replanning after two Executor failures is now done by the main agent, and pull
 request review no longer stops when `reviwer` is unavailable, since the main
 agent reviews itself; `utility` still never judges a diff.
@@ -112,7 +115,7 @@ rule, and its dotfiles and Bazzite exception, live in its prompt, not in a permi
 | Request | Route |
 |---|---|
 | Straightforward question or status check | Answer in the main agent when the answer is at hand or takes a few small, read-only reads. |
-| Change to this dotfiles repository, or Bazzite host operation | The main agent itself, per the `dotfiles` and `bazzite` skills; never commits or pushes, and mutating or destructive host actions need the user's authorization. Shipping goes through `utility`. |
+| Change to this dotfiles repository, or Bazzite host operation | The main agent itself, per the `dotfiles` and `bazzite` skills; commits and pushes this repository itself, straight to `main`, when the user asks. Mutating or destructive host actions need the user's authorization. |
 | Broad or slow lookup (several branches, Lab or device state), long log, big diff other than a PR diff, summary, or mechanical edit, including during an investigation | `utility`. The main agent keeps only small, targeted reads. |
 | Shipping: commit, push, pull request, CI follow-up, cleanup, installing a built artifact | `utility`, always; see Shipping. |
 | Implementation with agreed requirements | `executor` directly; skip planning unless a material gap appears. |

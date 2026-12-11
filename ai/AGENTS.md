@@ -54,8 +54,10 @@ own role and the rules below that apply to it.
   the other subagents directly. It does not implement, except for changes to
   this dotfiles repository and operations on the Bazzite host, which it does
   itself following the `dotfiles` and `bazzite` skills (there are no
-  `dotfiles` or `bazzite` subagents). It never commits or pushes; mutating or
-  destructive host actions need the user's authorization.
+  `dotfiles` or `bazzite` subagents). In this dotfiles repository it commits
+  and pushes itself, straight to `main`, when the user asks, without going
+  through `utility`; mutating or destructive host actions need the user's
+  authorization.
 - **Planner (`planner`)**: subagent for requirements, architecture, difficult
   diagnosis, cross-artifact analysis, and Spec Kit planning phases. The main
   agent does these inline by default and calls `planner` only for parallel
@@ -93,7 +95,8 @@ user a preview of the review and posts only with explicit authorization.
 
 Send big or slow reads (searches across branches, Lab or device state, long
 diffs, other than PR diffs to review) to `utility`, even mid-investigation.
-Shipping always goes through `utility`: the Executor hands off its branch,
+Shipping always goes through `utility`, except the main agent's own commits
+to this dotfiles repository (see above): the Executor hands off its branch,
 worktree, and verified checks; `utility` lists duplicate candidates and
 drafts the commit and pull request text for the main agent to judge and
 approve, then runs the defined checks, commits, pushes, opens the pull
