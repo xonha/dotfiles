@@ -1,6 +1,6 @@
 ---
 name: metrolist
-description: Work on Henrique's Metrolist fork (xonha/metrolist), a personal build of the MetrolistGroup/Metrolist YouTube Music client for Android and Arch Linux. Use for any Metrolist change, feature branch, upstream pull request, fork sync, release tag, APK or Arch package, and to decide which branch a change belongs on. Pair with the lab skill for builds.
+description: "Henrique's Metrolist fork (xonha/metrolist, YouTube Music client): changes, branches, upstream PRs, fork sync, releases, APK and Arch package."
 metadata:
   short-description: Metrolist fork branches, sync and releases
 ---
