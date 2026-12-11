@@ -13,7 +13,7 @@ to the user's unit directory by the remote setup, without requiring mise on the 
 | File | Responsibility |
 |---|---|
 | `yay.sh` | Installs yay idempotently for standalone use or as a prerequisite of the stages that use the AUR. |
-| `rtk.sh` | Installs the global RTK integrations for Claude Code, Codex and OpenCode. |
+| `rtk.sh` | Installs the global RTK integrations for Claude Code and OpenCode. |
 | `pkg_server.sh` | CLI catalog common to Omarchy, Lab and other Arch machines; installs packages from `extra` and `AUR` and the system Node (mise) outside Omarchy. |
 | `mise_tools.sh` | Runs `mise install` with the versioned global config (`config/mise/config.toml`): go, ruby, rust, node, bun, rtk, lazypodman and the other Omarchy tools. |
 | `dotfiles.sh` | Applies the dotfiles from `mise.toml` via `apply_mise_dotfiles.sh` and configures the Git remote. |

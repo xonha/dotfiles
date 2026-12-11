@@ -1,15 +1,14 @@
 # Global agent instructions
 
-Shared by every coding agent: Claude Code imports it as `@AGENTS.md` from
-`~/.claude/CLAUDE.md`, Codex reads it as `~/.codex/AGENTS.override.md`, and
-OpenCode as `~/.config/opencode/AGENTS.md`. Skills live in `~/.agents/skills`
-(and `~/.claude/skills`) for all of them.
+Claude Code imports this file as `@AGENTS.md` from `~/.claude/CLAUDE.md`;
+OpenCode reads it as `~/.config/opencode/AGENTS.md`. Skills live in
+`~/.claude/skills` (also `~/.agents/skills`).
 
 ## Command output
 
 Shell commands pass through RTK, which condenses their output. When your
-instructions do not already include RTK's notes, read `~/.codex/RTK.md` or
-`~/.claude/RTK.md` (whichever exists) once for how to treat that output.
+instructions do not already include RTK's notes, read `~/.claude/RTK.md`
+once for how to treat that output.
 
 ## Where development runs
 
@@ -32,12 +31,12 @@ instructions do not already include RTK's notes, read `~/.codex/RTK.md` or
 
 ## Agent roles
 
-All software development, personal and work, runs through a main agent
-(`claude` or `codex`) and four subagents: `planner`, `reviwer` (spelled that
-way), `executor` and `utility`. The main agent's routing rules live in its
-own prompt (`ai/agents/claude.md`, `config/opencode/agents/{claude,codex}.md`),
-which Claude Code loads by default through `"agent": "claude"`; the rationale
-and model assignments are in `~/.agents/docs/agent_roles.md`.
+All software development, personal and work, runs through the main agent
+`claude` and four subagents: `planner`, `reviwer` (spelled that way),
+`executor` and `utility`. The main agent's routing rules live in its own
+prompt (`ai/agents/claude.md`), which Claude Code loads by default through
+`"agent": "claude"`; the rationale and model assignments are in
+`~/.agents/docs/agent_roles.md`.
 
 - When launched as `planner`, `reviwer`, `executor` or `utility`, do only
   that role's work, do not delegate further, and return decisions outside

@@ -72,7 +72,7 @@ can be deleted manually.
 to mise's shim, so that the `rtk hook claude` hook works even in
 non-interactive shells. Since `~/.claude` lives in the `lab-home` volume, `/start.sh`
 runs `setup/rtk.sh` on every start to (re)install the global hook for
-Claude Code, Codex and OpenCode; the command is idempotent and a failure does not
+Claude Code and OpenCode; the command is idempotent and a failure does not
 stop SSH from coming up.
 
 Validation:

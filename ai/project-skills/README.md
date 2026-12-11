@@ -5,7 +5,7 @@ in `ai/skills/` (linked globally as `~/.claude/skills` and `~/.agents/skills`),
 so they stay out of the skill list of every other session.
 
 Each one is symlinked into its project, as `.claude/skills/<name>` (Claude Code)
-and `.agents/skills/<name>` (Codex, OpenCode), and hidden from that project's
+and `.agents/skills/<name>` (OpenCode), and hidden from that project's
 git through `.git/info/exclude`:
 
 | Skill | Project |

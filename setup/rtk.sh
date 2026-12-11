@@ -13,13 +13,10 @@ run() {
   info "Installing the global Claude Code hook and RTK instructions..."
   rtk init -g --auto-patch
 
-  info "Installing the global Codex hook and RTK instructions..."
-  rtk init -g --codex
-
   info "Installing the global OpenCode plugin..."
   rtk init -g --opencode
 
-  success "RTK configured for Claude Code, Codex, and OpenCode."
+  success "RTK configured for Claude Code and OpenCode."
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
