@@ -87,8 +87,8 @@ The main agent reviews pull requests itself, including any PR-review skill,
 and calls `reviwer` only when reviews must run in parallel. Never use
 `utility` to read or judge a PR diff, classify findings, draft review text, or
 give a verdict; it may only list the queue and fetch metadata. If `reviwer` is
-unavailable when a parallel review needs it, the main agent reviews inline or
-stops and reports; do not fall back to `utility`. The main agent shows the
+unavailable when a parallel review needs it, the main agent runs those reviews
+inline, one after another; never fall back to `utility`. The main agent shows the
 user a preview of the review and posts only with explicit authorization.
 
 Send big or slow reads (searches across branches, Lab or device state, long
