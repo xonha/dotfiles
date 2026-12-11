@@ -30,6 +30,7 @@ config/shortcuts/claude-code-url-handler.desktop
 /ai/*
 !/ai/agents/
 !/ai/skills/
+!/ai/project-skills/
 !/ai/AGENTS.md
 !/ai/docs/
 

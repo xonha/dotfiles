@@ -1,13 +1,13 @@
 ---
 name: plunz
-description: Work on PLUNZ products, shared brand decisions, and plu.nz integrations from any working directory. Use for PLUNZ repositories or when a Bazzite service change affects PLUNZ domains, public copy, or shared product decisions; pair with the bazzite skill for host operations.
+description: Work on PLUNZ products, shared brand decisions, and plu.nz integrations. Use in the ~/Plunz workspace and its repositories, or when a Bazzite service change affects PLUNZ domains, public copy, or shared product decisions; pair with the bazzite skill for host operations.
 metadata:
   short-description: PLUNZ product and repository context
 ---
 
 # PLUNZ
 
-The shared PLUNZ source of truth is `/home/henrique/Projects/plunz` (the `plu-nz/.github` repository). This skill provides an entry point from any working directory; use absolute paths or set a command's working directory as needed. Do not assume the current directory is a PLUNZ checkout. If that path is unavailable, locate the `plu-nz/.github` checkout and read its current files before relying on remembered details.
+The shared PLUNZ source of truth is `/home/henrique/Plunz` (the `plu-nz/.github` repository). This skill provides an entry point from any working directory; use absolute paths or set a command's working directory as needed. Do not assume the current directory is a PLUNZ checkout. If that path is unavailable, locate the `plu-nz/.github` checkout and read its current files before relying on remembered details.
 
 ## Start with the owning source
 
