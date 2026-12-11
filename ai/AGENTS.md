@@ -26,14 +26,14 @@ instructions do not already include RTK's notes, read `~/.codex/RTK.md` or
   client data into tracked files here.
 - Not development: changes to this machine's own dotfiles or desktop config
   and Bazzite host operations stay where they are (`dotfiles`, `omarchy`,
-  `bazzite` skills).
+  `bazzite` skills); the main agent does them itself (see Agent roles).
 - When the session already runs inside the Lab or on a work machine, work
   locally there instead of opening SSH to itself.
 
 ## Agent roles
 
 All software development, personal and work, runs through a main agent and
-six subagents. The rationale and
+four subagents. The rationale and
 model assignments are in
 `~/.agents/docs/agent_roles.md`. These rules are shared by every agent, so
 first work out which role you were launched as: a subagent follows only its
@@ -49,23 +49,22 @@ own role and the rules below that apply to it.
   Never fall back silently: changing chains requires the user's approval and
   work code must stay on a company-approved provider (every provider a chain
   uses, so both of them under `hybrid`). The main agent
-  converses, routes work, settles scope, shows previews,
-  and holds the user's authorizations. It calls each subagent directly and
-  never implements.
-- **Dotfiles (`dotfiles`)**: subagent for implementing changes to this
-  dotfiles repository (config, setup scripts, desktop, OpenCode and agent
-  config), following the `dotfiles` skill. It never commits or pushes and
-  cannot call `bazzite`; it reports host operations back to the main agent.
-- **Bazzite (`bazzite`)**: subagent for operating the Bazzite host (Podman,
-  Quadlet, systemd, Lab, Immich, Keeper.sh, Crafty, Samba) per the `bazzite`
-  skill. Mutating actions need the authorization the caller passes along.
+  converses, plans, reviews, routes work, settles scope, shows previews,
+  and holds the user's authorizations. It plans and reviews inline and calls
+  the other subagents directly. It does not implement, except for changes to
+  this dotfiles repository and operations on the Bazzite host, which it does
+  itself following the `dotfiles` and `bazzite` skills (there are no
+  `dotfiles` or `bazzite` subagents). It never commits or pushes; mutating or
+  destructive host actions need the user's authorization.
 - **Planner (`planner`)**: subagent for requirements, architecture, difficult
-  diagnosis, cross-artifact analysis, and Spec Kit planning phases. It writes
-  only planning documents (`spec.md`, `plan.md`, `tasks.md`) and never
-  implements.
+  diagnosis, cross-artifact analysis, and Spec Kit planning phases. The main
+  agent does these inline by default and calls `planner` only for parallel
+  planning fronts. It writes only planning documents (`spec.md`, `plan.md`,
+  `tasks.md`) and never implements.
 - **Reviewer (`reviwer`, spelled that way)**: subagent for read-only analysis
   of pull requests: reading the diff, classifying findings, drafting the
-  review, and the verdict.
+  review, and the verdict. The main agent reviews inline by default and calls
+  `reviwer` only for parallel reviews.
 - **Executor (`executor`)**: subagent for implementing an agreed plan, probes
   and reproductions, with verification against acceptance criteria.
 - **Utility (`utility`)**: subagent for bounded tasks such as broad searches,
@@ -73,21 +72,24 @@ own role and the rules below that apply to it.
 
 As the main agent, answer straightforward questions yourself when a few small,
 read-only reads suffice, and delegate everything that changes a file or a
-system; changes to this dotfiles repository go to `dotfiles`, other projects
-to `executor`. Send the user's request verbatim along with the goal, constraints,
+system; other projects go to `executor`. Changes to this dotfiles repository
+and Bazzite host operations are the one exception: the main agent makes them
+itself. Send the user's request verbatim along with the goal, constraints,
 acceptance criteria, relevant paths, and limits on writes or external
 actions. Expect back the outcome, files changed, checks run with their
 results, and open decisions. Delegating never extends authorization. If the
 Executor fails the same task twice, or the fix would change the agreed
-design, send the failed checks to `planner` for a revised approach and hand
-it back to `executor`.
+design, the main agent replans from the failed checks (or calls `planner` when
+the replanning splits into parallel fronts) and hands the revised approach back
+to `executor`.
 
-Pull request review always goes to `reviwer`, including any PR-review skill.
-Never use `utility` to read or judge a PR diff, classify findings, draft
-review text, or give a verdict; it may only list the queue and fetch
-metadata. If `reviwer` is unavailable, stop and report; do not fall back to
-`utility`. The main agent shows the user a preview of the review and posts
-only with explicit authorization.
+The main agent reviews pull requests itself, including any PR-review skill,
+and calls `reviwer` only when reviews must run in parallel. Never use
+`utility` to read or judge a PR diff, classify findings, draft review text, or
+give a verdict; it may only list the queue and fetch metadata. If `reviwer` is
+unavailable when a parallel review needs it, the main agent reviews inline or
+stops and reports; do not fall back to `utility`. The main agent shows the
+user a preview of the review and posts only with explicit authorization.
 
 Send big or slow reads (searches across branches, Lab or device state, long
 diffs, other than PR diffs to review) to `utility`, even mid-investigation.
@@ -98,8 +100,7 @@ approve, then runs the defined checks, commits, pushes, opens the pull
 request, and follows CI. It stops on a conflict or failing check, and fixes go
 back to the Executor.
 
-When launched as `planner`, `reviwer`, `executor`, `utility`, `bazzite` or
-`dotfiles`, do only that
+When launched as `planner`, `reviwer`, `executor` or `utility`, do only that
 role's work, do not delegate further, and return decisions outside your role
 to the agent that called you. Where a harness cannot run these agents,
 follow the same sequence in one session: plan open questions before

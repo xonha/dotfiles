@@ -112,7 +112,7 @@ login shell, and then applies Omarchy-specific plugins and services.
 
 For runtime operations, read and use the `bazzite` skill. For repository edits,
 read the matching service runbook and setup script here, then validate the
-versioned artifact and hand off host execution to the `bazzite` workflow.
+versioned artifact and run the host side by following the `bazzite` skill.
 
 ### Dotfiles and linking
 

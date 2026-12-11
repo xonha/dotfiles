@@ -34,24 +34,18 @@ const MAP: Record<Chain, Record<string, string>> = {
     reviwer: "claude-agent/opus#high",
     executor: "claude-agent/sonnet#medium",
     utility: "claude-agent/haiku#low",
-    bazzite: "claude-agent/sonnet#medium",
-    dotfiles: "claude-agent/sonnet#medium",
   },
   openai: {
     planner: "openai/gpt-6.2-sol#high",
     reviwer: "openai/gpt-6.2-sol#high",
     executor: "openai/gpt-6.1-terra#medium",
     utility: "openai/gpt-6-luna#low",
-    bazzite: "openai/gpt-6.1-terra#medium",
-    dotfiles: "openai/gpt-6.1-terra#medium",
   },
   "opencode-go": {
     planner: "opencode-go/glm-5.4#high",
     reviwer: "opencode-go/glm-5.4#high",
     executor: "opencode-go/minimax-m4#medium",
     utility: "opencode-go/glm-5.3-flash#low",
-    bazzite: "opencode-go/minimax-m4#medium",
-    dotfiles: "opencode-go/glm-5.4#high",
   },
   // Anthropic for the roles that need the stronger models, OpenAI (the same
   // models as `openai`) for the rest. Valid for work projects too; company
@@ -61,8 +55,6 @@ const MAP: Record<Chain, Record<string, string>> = {
     reviwer: "claude-agent/opus#high",
     executor: "openai/gpt-6.1-terra#medium",
     utility: "openai/gpt-6-luna#low",
-    bazzite: "openai/gpt-6.1-terra#medium",
-    dotfiles: "openai/gpt-6.1-terra#medium",
   },
 }
 

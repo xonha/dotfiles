@@ -8,39 +8,31 @@ const routes = {
     reviwer: "claude-agent/opus#high",
     executor: "claude-agent/sonnet#medium",
     utility: "claude-agent/haiku#low",
-    bazzite: "claude-agent/sonnet#medium",
-    dotfiles: "claude-agent/sonnet#medium",
   },
   codex: {
     planner: "openai/gpt-6.2-sol#high",
     reviwer: "openai/gpt-6.2-sol#high",
     executor: "openai/gpt-6.1-terra#medium",
     utility: "openai/gpt-6-luna#low",
-    bazzite: "openai/gpt-6.1-terra#medium",
-    dotfiles: "openai/gpt-6.1-terra#medium",
   },
   OpenCode: {
     planner: "opencode-go/glm-5.4#high",
     reviwer: "opencode-go/glm-5.4#high",
     executor: "opencode-go/minimax-m4#medium",
     utility: "opencode-go/glm-5.3-flash#low",
-    bazzite: "opencode-go/minimax-m4#medium",
-    dotfiles: "opencode-go/glm-5.4#high",
   },
   hybrid: {
     planner: "claude-agent/opus#high",
     reviwer: "claude-agent/opus#high",
     executor: "openai/gpt-6.1-terra#medium",
     utility: "openai/gpt-6-luna#low",
-    bazzite: "openai/gpt-6.1-terra#medium",
-    dotfiles: "openai/gpt-6.1-terra#medium",
   },
 }
 
 // The model each main agent runs on, as `ctx.agent.get` would report it.
 const mainModels: Record<string, string> = {
   OpenCode: "opencode-go/glm-5.3#high",
-  hybrid: "claude-agent/opus#medium",
+  hybrid: "claude-agent/opus#high",
 }
 
 async function fixture(options = {}) {
@@ -81,7 +73,7 @@ async function fixture(options = {}) {
   }
 }
 
-test("all six routes per chain keep their models and variants", async () => {
+test("all four routes per chain keep their models and variants", async () => {
   const { rewrite, resolve } = await fixture()
   for (const [agent, mapping] of Object.entries(routes)) {
     for (const [role, model] of Object.entries(mapping)) {
@@ -114,7 +106,6 @@ test("hybrid keeps a model from either of its providers and blocks every other o
   // OpenCode Go is in no hybrid chain and neither are the look-alike providers.
   for (const provider of ["opencode-go", "opencode", "anthropic", "openai-other"]) {
     assert.equal(await rewrite("hybrid", "planner", `${provider}/test`), routes.hybrid.planner)
-    assert.equal(await rewrite("hybrid", "dotfiles", `${provider}/test`), routes.hybrid.dotfiles)
     assert.equal(await rewrite("hybrid", "general", `${provider}/test`), "openai/gpt-6.1-terra#medium")
     await assert.rejects(resolve("hybrid", provider), /hybrid chain resolved to .*refusing to send it/)
   }
@@ -128,8 +119,8 @@ test("unmapped hybrid subagents run on OpenAI even with an Opus primary", async 
   }
 })
 
-test("hybrid runs the other four roles on the same OpenAI models as codex", async () => {
-  for (const role of ["executor", "utility", "bazzite", "dotfiles"]) {
+test("hybrid runs executor and utility on the same OpenAI models as codex", async () => {
+  for (const role of ["executor", "utility"]) {
     assert.equal(routes.hybrid[role as keyof typeof routes.hybrid], routes.codex[role as keyof typeof routes.codex])
   }
 })
@@ -140,7 +131,7 @@ test("hybrid keeps main, planner and reviwer on Anthropic and guards its childre
   assert.equal((await rewrite("hybrid", "planner"))?.split("/")[0], "claude-agent")
   assert.equal((await rewrite("hybrid", "reviwer"))?.split("/")[0], "claude-agent")
   assert.equal(mainModels.hybrid.split("/")[0], "claude-agent")
-  for (const role of ["executor", "utility", "bazzite", "dotfiles"]) {
+  for (const role of ["executor", "utility"]) {
     assert.equal((await rewrite("hybrid", role))?.split("/")[0], "openai")
   }
   // A child launched under hybrid is guarded by the hybrid chain, found by
