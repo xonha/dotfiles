@@ -20,6 +20,7 @@ PKG_CLIENT_EXTRA=(
   bitwarden
   kodi
   xdg-desktop-portal-wlr
+  code
 )
 
 run() {
