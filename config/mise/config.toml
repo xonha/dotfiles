@@ -14,6 +14,7 @@ node = { version = "26", minimum_release_age = "0s", lazy = true }
 ruby = "4.0"
 rust = "stable"
 vite-plus = "latest"
+supabase = "latest"
 
 [settings]
 disable_tools = ["antigravity-cli", "oh-my-pi", "pi"]
