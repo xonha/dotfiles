@@ -368,3 +368,9 @@ o.bind("SUPER + ALT + L", "Lock system", "omarchy-system-lock")
 if o.dictation_installed and o.dictation_installed() then
   o.bind_hold("F9", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
 end
+
+-- Swallow Super+J/K so they do nothing. Unbinding alone passes them to the
+-- focused app: Foot encodes Super as xterm's Meta bit, which tmux reads as
+-- Alt, so M-j/M-k (previous/next window) would fire.
+hl.bind("SUPER + J", function() end)
+hl.bind("SUPER + K", function() end)
