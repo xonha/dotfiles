@@ -63,6 +63,11 @@ RUN if [[ ! -r /usr/share/blesh/ble.sh ]]; then \
       && make -C /tmp/ble.sh install PREFIX=/usr/local \
       && rm -rf /tmp/ble.sh; \
     fi
+# Shared libraries for headless Chromium (Playwright screenshots and browser
+# tests). Lab has no desktop, so nothing else pulls them in.
+RUN pacman -S --noconfirm --needed \
+      nss nspr at-spi2-core libxcomposite libxdamage libxfixes libxrandr \
+      alsa-lib libxkbcommon
 RUN pacman -Scc --noconfirm
 
 # Install the SSH healthcheck used by the Quadlet container health policy.

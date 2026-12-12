@@ -13,6 +13,10 @@ folder on Bazzite and the persistent home lives in the `lab-home` volume. On the
 start, the container clones `https://github.com/xonha/dotfiles.git` into
 `~/dotfiles` and runs `bash setup/apply_mise_dotfiles.sh --backup-conflicts --yes` from that clone.
 
+The image also installs the shared libraries that headless Chromium needs
+(Playwright screenshots and browser tests), since Lab has no desktop to pull
+them in. Browsers themselves stay per project in `~/.cache/ms-playwright`.
+
 ## Installation and update
 
 To orchestrate the installation from a client with SSH, use
