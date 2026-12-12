@@ -14,6 +14,12 @@ for entry in 'immich|http://127.0.0.1:2283/api/server/ping' 'keeper|http://127.0
  IFS='|' read -r name url <<< "$entry"
  check "$name:http" curl -kfLsS --max-time 10 "$url"
 done
+# Public routes through the Cloudflare Tunnel. One stuck tunnel connection
+# hangs only the requests routed to it, so each URL is fetched several times.
+for entry in 'keeper|https://keeper.plu.nz/integrations/icon-google.svg' 'immich|https://immich.plu.nz/api/server/ping' 'jellyfin|https://jellyfin.plu.nz/health' 'mediarium|https://mediarium.plu.nz/'; do
+ IFS='|' read -r name url <<< "$entry"
+ check "$name:public" bash -c 'for _ in 1 2 3 4; do curl -fsS -o /dev/null --max-time 10 "$1" || exit 1; done' _ "$url"
+done
 check caddy:https curl -kfLsS --max-time 10 --resolve keeper.plu.nz:8453:127.0.0.1 https://keeper.plu.nz:8453/
 check lab:ssh bash -c 'exec 3<>/dev/tcp/127.0.0.1/2224; read -r -t 5 banner <&3; [[ $banner == SSH-* ]]'
 check samba:tcp timeout 5 bash -c 'exec 3<>/dev/tcp/100.120.120.71/445'

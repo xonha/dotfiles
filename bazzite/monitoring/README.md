@@ -35,6 +35,13 @@ ML restored both probes. Lab's first health command referenced a script absent
 from the installed image and caused repeated restarts. The versioned Quadlet
 now runs an inline SSH banner check with `HealthOnFailure=kill`; confirm the
 generated unit and actual container health after deployment.
-Container-running checks for cloudflared do not prove external tunnel reachability;
+Container-running checks for cloudflared do not prove external tunnel reachability.
+On 2026-12-11 one of cloudflared's four tunnel connections hung for days while
+the container stayed up: requests routed to it never answered, so Keeper's page
+loaded only partly and spun forever, while loopback and tailnet were fine.
+Restarting `cloudflared.service` re-registered the connections and fixed it.
+The `<service>:public` checks now fetch one URL per public site four times
+through its public domain to catch this; a FAIL there with the matching `:http`
+check OK points to the tunnel, not the application.
 SMB TCP checks do not validate authenticated file access or write permissions.
 No reboot or destructive recovery was performed during this audit.
