@@ -91,7 +91,7 @@ o.bind("SUPER + H", "Focus left", hl.dsp.focus({ direction = "l" }))
 o.bind("SUPER + Y", "Reload state", "~/.config/scripts/reload-orchestrator.sh")
 o.bind("SUPER + M", "Keybindings", "omarchy-menu-keybindings")
 o.bind("SUPER + N", "Theme menu", "omarchy-menu toggle theme")
-o.rebind("SUPER + A", "Capture and edit region", "omasnap region --editor=window") -- Omarchy default: Select all
+o.bind("SUPER + G", "Capture and edit region", "omasnap region --editor=window") -- Omarchy default (toggle grouping) is unbound above
 o.bind("SUPER + ALT + Z", "Settings", "omarchy-menu toggle")
 o.bind("SUPER + DELETE", "Omarchy menu", "omarchy-menu toggle root")
 o.bind("SUPER + RETURN", "Apps menu", "omarchy-menu toggle apps")
@@ -100,7 +100,7 @@ o.bind("code:194", "Previous track", "playerctl previous")
 o.bind("code:195", "Play/pause", "playerctl play-pause")
 o.bind("code:196", "Next track", "playerctl next")
 o.bind("SUPER + code:47", "Lock screen", "omarchy system lock")
-o.rebind("SUPER + Z", "Nexus", "~/.local/bin/nexus-toggle")
+o.rebind("SUPER + A", "Nexus", "~/.local/bin/nexus-toggle") -- Omarchy default: Select all
 -- The XING WEI receiver sends F19 when the airmouse's Power button is pressed.
 o.bind("F19", "Nexus (airmouse)", "~/.local/bin/nexus-toggle")
 o.bind(
