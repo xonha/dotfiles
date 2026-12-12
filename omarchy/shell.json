@@ -92,9 +92,9 @@
           "id": "io.github.emdmed.omantra"
         },
         {
-          "iconAlwaysUnlit": true,
           "id": "robzolkos.github",
-          "includeContributions": false,
+          "iconAlwaysUnlit": true,
+          "includeContributions": true,
           "linkBehavior": "Browser tab",
           "refreshIntervalSec": 1800,
           "repositoryScope": "Owned and organizations"
@@ -108,12 +108,15 @@
           "providers": {
             "agy": {
               "enabled": false
+            },
+            "grok": {
+              "enabled": false
             }
           }
         },
         {
           "id": "io.github.hank-dev.ledvance",
-          "autoAccent": true
+          "autoAccent": false
         },
         {
           "id": "xonha.fingerprint"
@@ -151,7 +154,11 @@
           "id": "omarchy.mv7plus"
         }
       ],
-      "tray": []
+      "tray": [
+        {
+          "id": "superwhisper.panel"
+        }
+      ]
     },
     "position": "top",
     "transparencyToggle": false
