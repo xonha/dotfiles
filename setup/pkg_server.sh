@@ -28,6 +28,7 @@ PKG_SERVER_EXTRA=(
 
 PKG_SERVER_AUR=(
   aur/specify-cli-bin
+  aur/ryzenadj
 )
 
 # Node comes from mise for every user, in place of nvm. The system config and
