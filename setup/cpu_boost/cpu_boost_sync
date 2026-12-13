@@ -21,7 +21,9 @@ on_battery() {
 
 active_profile() {
   local reply
-  reply=$(busctl get-property net.hadess.PowerProfiles /net/hadess/PowerProfiles \
+  # No auto-start: the daemon comes up with graphical.target, after this
+  # service; its NameOwnerChanged triggers a re-check when it appears.
+  reply=$(busctl --auto-start=no get-property net.hadess.PowerProfiles /net/hadess/PowerProfiles \
     net.hadess.PowerProfiles ActiveProfile 2>/dev/null) || return 1
   reply=${reply#s \"}
   printf '%s\n' "${reply%\"}"
@@ -61,9 +63,10 @@ sync_boost
 while :; do
   while IFS= read -r line; do
     case $line in
-      signal*member=PropertiesChanged* | signal*member=PrepareForSleep*) sync_boost ;;
+      signal*member=PropertiesChanged* | signal*member=PrepareForSleep* | signal*member=NameOwnerChanged*) sync_boost ;;
     esac
   done < <(exec dbus-monitor --system \
+    "type='signal',sender='org.freedesktop.DBus',member='NameOwnerChanged',arg0='net.hadess.PowerProfiles'" \
     "type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',path='/net/hadess/PowerProfiles'" \
     "type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',path='/org/freedesktop/UPower'" \
     "type='signal',interface='org.freedesktop.login1.Manager',member='PrepareForSleep'")

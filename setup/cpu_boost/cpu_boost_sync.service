@@ -1,6 +1,8 @@
 [Unit]
 Description=Turn CPU boost off in power-saver or on battery
-After=dbus.service power-profiles-daemon.service upower.service
+# No ordering on power-profiles-daemon: it starts after multi-user.target, so
+# After= on it would form a cycle. The script re-checks when it appears.
+After=dbus.service
 ConditionPathExists=/sys/devices/system/cpu/cpufreq/boost
 
 [Service]
