@@ -1,0 +1,4 @@
+# PCI runtime power management only on battery: runs at boot (add) and when
+# the charger is plugged in or pulled (change). See README.md.
+SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ATTR{online}=="0", RUN+="/usr/local/bin/pci_runtime_pm battery"
+SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ATTR{online}=="1", RUN+="/usr/local/bin/pci_runtime_pm ac"

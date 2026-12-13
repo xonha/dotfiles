@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# On battery, let idle PCI devices runtime-suspend (power/control=auto); on AC,
+# put back what each device had. Run as root by 90_pci_runtime_pm.rules when a
+# mains supply goes offline (battery) or online (ac).
+set -uo pipefail
+
+state=/run/pci_runtime_pm
+# Drivers left alone, as TLP does by default: they manage their own runtime PM
+# or misbehave when forced (USB controllers would stall attached devices).
+skip_drivers=" amdgpu radeon nouveau mei_me xhci_hcd "
+
+driver_of() {
+  local link=$1/driver
+  [[ -L $link ]] && basename "$(readlink -f "$link")"
+}
+
+to_battery() {
+  local dev bdf current
+  mkdir -p "$state"
+  for dev in /sys/bus/pci/devices/*; do
+    bdf=${dev##*/}
+    [[ $skip_drivers == *" $(driver_of "$dev") "* ]] && continue
+    current=$(<"$dev/power/control")
+    [[ $current == auto ]] && continue
+    # Keep the first saved value if both events arrive without an AC event.
+    [[ -e $state/$bdf ]] || echo "$current" >"$state/$bdf"
+    echo auto >"$dev/power/control" 2>/dev/null
+  done
+}
+
+to_ac() {
+  local saved bdf
+  [[ -d $state ]] || return 0
+  for saved in "$state"/*; do
+    [[ -e $saved ]] || continue
+    bdf=${saved##*/}
+    [[ -w /sys/bus/pci/devices/$bdf/power/control ]] &&
+      cat "$saved" >"/sys/bus/pci/devices/$bdf/power/control"
+    rm -f "$saved"
+  done
+}
+
+case ${1:-} in
+  battery) to_battery ;;
+  ac) to_ac ;;
+  *)
+    echo "Usage: pci_runtime_pm battery|ac" >&2
+    exit 2
+    ;;
+esac

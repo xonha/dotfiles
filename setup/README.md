@@ -22,6 +22,7 @@ to the user's unit directory by the remote setup, without requiring mise on the 
 | `services.sh` | Enables the available system services. |
 | `udev/usbc_wakeup.sh` | Installs the udev rule for wake from the external keyboard on this ThinkPad. |
 | `cpu_boost/install.sh` | Installs `cpu_boost_sync.service`, which turns CPU boost off in `power-saver` or on battery ([runbook](cpu_boost/README.md)). |
+| `battery_power/install.sh` | On battery only: PCI runtime power management and adaptive panel backlight ([runbook](battery_power/README.md)). |
 | `_shared.sh` | Helper functions used by the stages. |
 
 `pkg_server.sh` and `pkg_client.sh` declare the shared package
