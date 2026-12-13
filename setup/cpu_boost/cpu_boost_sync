@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Turn CPU boost off while the power profile is power-saver or the machine runs
+# on battery, and back on otherwise. Runs as root from cpu_boost_sync.service,
+# re-checking on power-profiles-daemon and UPower property changes and around
+# suspend. `cpu_boost_sync restore` turns boost back on (service stop).
+set -uo pipefail
+
+boost=${CPU_BOOST_FILE:-/sys/devices/system/cpu/cpufreq/boost}
+
+# Battery only when the machine has a mains supply and none is online, so a
+# desktop without one never counts as running on battery.
+on_battery() {
+  local ps seen=0
+  for ps in /sys/class/power_supply/*; do
+    [[ -r $ps/type && $(<"$ps/type") == Mains ]] || continue
+    seen=1
+    [[ $(<"$ps/online") == 1 ]] && return 1
+  done
+  ((seen))
+}
+
+active_profile() {
+  local reply
+  reply=$(busctl get-property net.hadess.PowerProfiles /net/hadess/PowerProfiles \
+    net.hadess.PowerProfiles ActiveProfile 2>/dev/null) || return 1
+  reply=${reply#s \"}
+  printf '%s\n' "${reply%\"}"
+}
+
+sync_boost() {
+  local profile want=1 reason
+  profile=$(active_profile) || profile=unknown
+  reason="AC, profile $profile"
+  if on_battery; then
+    want=0 reason=battery
+  elif [[ $profile == power-saver ]]; then
+    want=0 reason="power-saver profile"
+  fi
+  [[ $(<"$boost") == "$want" ]] && return 0
+  echo "$want" >"$boost" && echo "boost=$want ($reason)"
+}
+
+if [[ ! -w $boost ]]; then
+  echo "$boost is missing or not writable; nothing to do." >&2
+  exit 0
+fi
+
+case ${1:-} in
+  restore)
+    echo 1 >"$boost"
+    exit
+    ;;
+  "") ;;
+  *)
+    echo "Usage: cpu_boost_sync [restore]" >&2
+    exit 2
+    ;;
+esac
+
+sync_boost
+while :; do
+  while IFS= read -r line; do
+    case $line in
+      signal*member=PropertiesChanged* | signal*member=PrepareForSleep*) sync_boost ;;
+    esac
+  done < <(exec dbus-monitor --system \
+    "type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',path='/net/hadess/PowerProfiles'" \
+    "type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',path='/org/freedesktop/UPower'" \
+    "type='signal',interface='org.freedesktop.login1.Manager',member='PrepareForSleep'")
+  # The bus went away (restart): reconnect and re-check what may have changed.
+  sleep 1
+  sync_boost
+done
