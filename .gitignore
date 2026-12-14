@@ -5,6 +5,7 @@ mimeinfo.cache
 config/containers/systemd/samba.env
 config/containers/systemd/keeper.env
 /secrets.env
+/secrets.*.env
 omarchy/calendars.json
 
 # --- secrets / credentials (public repo: never commit) ---
