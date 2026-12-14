@@ -156,7 +156,7 @@ hl.unbind("SUPER + ALT + C")
 o.bind("SUPER + ALT + E", "Emojis", "omarchy-shell shell toggle omarchy.emojis")
 o.bind("SUPER + ALT + R", "Show reminders", "omarchy-reminder show")
 o.bind("SUPER + ALT + D", "Display", "omarchy-shell shell toggle omarchy.monitor")
-o.bind("SUPER + CTRL + G", "Modo jogo (1080p@85 / 4K60)", "~/.config/scripts/display_mode.sh toggle")
+o.bind("SUPER + SEMICOLON", "Modo jogo (1080p@85 / 4K60)", "~/.config/scripts/display_mode.sh toggle")
 o.bind("SUPER + ALT + C", "Control center", "omarchy-menu toggle system")
 local window_zone_shortcuts_4k = {
 	{ key = "W", zone = 4, name = "upper left" },

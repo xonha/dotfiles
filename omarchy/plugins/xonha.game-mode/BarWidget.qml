@@ -9,7 +9,7 @@ import qs.Ui
 // Game mode: one click runs ~/.config/scripts/display_mode.sh toggle, which
 // switches the Samsung between 4K60 and 1080p85. hypr/four_zones.lua turns the
 // six zones off whenever the Samsung runs below 4K, so the zones follow the mode
-// whether it was changed here, by SUPER + CTRL + G, or by a Steam launch option.
+// whether it was changed here, by SUPER + ;, or by a Steam launch option.
 BarWidget {
   id: root
   moduleName: "xonha.game-mode"
