@@ -1,0 +1,5 @@
+{
+  "tooltip.off": "Game mode off (4K 60 Hz, zones on). Click for 1080p 85 Hz.",
+  "tooltip.on": "Game mode on (1080p 85 Hz, zones off). Click for 4K 60 Hz.",
+  "tooltip.switching": "Switching display mode…"
+}

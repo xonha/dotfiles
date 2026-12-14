@@ -104,6 +104,9 @@
           "scriptPath": "/home/henrique/.config/scripts/cycle-browser-profile.sh"
         },
         {
+          "id": "xonha.game-mode"
+        },
+        {
           "id": "omarchy.agents",
           "providers": {
             "agy": {

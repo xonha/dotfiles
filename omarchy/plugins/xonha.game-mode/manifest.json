@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "xonha.game-mode",
+  "name": "Game mode",
+  "version": "1.0.0",
+  "author": "xonha",
+  "license": "MIT",
+  "description": "Switches the Samsung U32J59x between 4K60 with the six window zones and 1080p85 for games.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Game mode",
+    "description": "Click to switch between 4K60 with zones and 1080p85 for games.",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

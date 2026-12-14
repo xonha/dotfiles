@@ -145,7 +145,7 @@ hl.layout.register("four_zones", {
 })
 
 -- The connector can change between docks; identify the Samsung by its EDID.
-local function samsung_monitor()
+local function samsung_connected()
   for _, monitor in ipairs(hl.get_monitors()) do
     if (monitor.description or ""):find("Samsung Electric Company U32J59x", 1, true) then
       return monitor
@@ -153,12 +153,36 @@ local function samsung_monitor()
   end
 end
 
+-- The zones need the 4K desktop. Below it (game mode, display_mode.sh game)
+-- the Samsung counts as absent: its windows tile normally, stashed windows come
+-- back, and app shortcuts just focus or launch.
+local function zones_enabled(monitor)
+  return monitor.width >= 3840
+end
+
+local function samsung_monitor()
+  local monitor = samsung_connected()
+  if monitor and zones_enabled(monitor) then return monitor end
+end
+
+local function samsung_layout(monitor)
+  if zones_enabled(monitor) then return "lua:four_zones" end
+  local configured = hl.get_config("general.layout")
+  if type(configured) == "string" and configured ~= "" and not configured:match("^lua:") then
+    return configured
+  end
+  return "dwindle"
+end
+
 local function apply_samsung_layout()
-  local monitor = samsung_monitor()
-  if monitor then
-    hl.workspace_rule({ workspace = "m[" .. monitor.name .. "]", layout = "lua:four_zones" })
-    if monitor.active_workspace then
-      hl.workspace_rule({ workspace = tostring(monitor.active_workspace.id), layout = "lua:four_zones" })
+  local monitor = samsung_connected()
+  if not monitor then return end
+  local layout = samsung_layout(monitor)
+  hl.workspace_rule({ workspace = "m[" .. monitor.name .. "]", layout = layout })
+  -- Workspaces created earlier carry their own rule, so switch each of them too.
+  for _, workspace in ipairs(hl.get_workspaces()) do
+    if not workspace.special and workspace.monitor and workspace.monitor.name == monitor.name then
+      hl.workspace_rule({ workspace = tostring(workspace.id), layout = layout })
     end
   end
 end
@@ -171,9 +195,9 @@ hl.on("config.reloaded", function()
   hl.timer(apply_samsung_layout, { timeout = 10, type = "oneshot" })
 end)
 hl.on("workspace.created", function(workspace)
-  local monitor = samsung_monitor()
+  local monitor = samsung_connected()
   if monitor and workspace.monitor and workspace.monitor.name == monitor.name then
-    hl.workspace_rule({ workspace = tostring(workspace.id), layout = "lua:four_zones" })
+    hl.workspace_rule({ workspace = tostring(workspace.id), layout = samsung_layout(monitor) })
   end
 end)
 

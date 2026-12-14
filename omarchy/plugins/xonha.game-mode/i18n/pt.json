@@ -1,0 +1,5 @@
+{
+  "tooltip.off": "Modo jogo desligado (4K 60 Hz, zonas ativas). Clique para 1080p 85 Hz.",
+  "tooltip.on": "Modo jogo ligado (1080p 85 Hz, zonas desativadas). Clique para 4K 60 Hz.",
+  "tooltip.switching": "Trocando o modo da tela…"
+}
