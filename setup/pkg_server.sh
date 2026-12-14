@@ -24,6 +24,7 @@ PKG_SERVER_EXTRA=(
   jq
   aria2
   pass
+  ffmpeg
 )
 
 PKG_SERVER_AUR=(
