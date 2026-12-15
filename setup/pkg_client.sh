@@ -22,6 +22,7 @@ PKG_CLIENT_EXTRA=(
   xdg-desktop-portal-wlr
   code
   papirus-icon-theme
+  claude-desktop
 )
 
 PKG_CLIENT_AUR=(
