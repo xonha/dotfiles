@@ -23,10 +23,15 @@ PKG_CLIENT_EXTRA=(
   code
 )
 
+PKG_CLIENT_AUR=(
+  aur/onlyoffice-bin
+)
+
 run() {
   header "Install client packages"
   info "Installing packages from extra and AUR..."
-  yay -Syu --needed --noconfirm --removemake "${PKG_CLIENT_EXTRA[@]}"
+  yay -Syu --needed --noconfirm --removemake \
+    "${PKG_CLIENT_EXTRA[@]}" "${PKG_CLIENT_AUR[@]}"
   success "Client packages installed."
 }
 
