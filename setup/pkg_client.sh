@@ -21,6 +21,7 @@ PKG_CLIENT_EXTRA=(
   kodi
   xdg-desktop-portal-wlr
   code
+  papirus-icon-theme
 )
 
 PKG_CLIENT_AUR=(

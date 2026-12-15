@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# Use Papirus instead of the Adwaita icons Omarchy's GNOME and Qt integration
+# (omarchy-theme-set-gnome, omarchy-theme-set-qt) set on every theme switch.
+# Hooks run after both, so this wins. Dark themes get Papirus-Dark, light
+# themes Papirus-Light.
+[[ -d /usr/share/icons/Papirus ]] || exit 0
+
+colors="$HOME/.local/state/omarchy/current/theme/colors.toml"
+if [[ $(omarchy-theme-color --file "$colors" mode 2>/dev/null) == "light" ]]; then
+  icon_theme="Papirus-Light"
+else
+  icon_theme="Papirus-Dark"
+fi
+
+if [[ -n ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
+  gsettings set org.gnome.desktop.interface icon-theme "$icon_theme"
+fi
+
+# qtengine reads the icon theme from its config; only that key is written, and
+# through any symlink, the same way omarchy-theme-set-qt does it.
+qt_config=$(realpath -e "${XDG_CONFIG_HOME:-$HOME/.config}/qtengine/config.json" 2>/dev/null) || exit 0
+[[ $(jq -r '.theme.iconTheme // empty' "$qt_config") == "$icon_theme" ]] && exit 0
+
+if jq --arg icon_theme "$icon_theme" '.theme.iconTheme = $icon_theme' "$qt_config" >"$qt_config.papirus-tmp"; then
+  mv "$qt_config.papirus-tmp" "$qt_config"
+else
+  rm -f "$qt_config.papirus-tmp"
+  exit 1
+fi

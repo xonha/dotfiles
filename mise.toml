@@ -39,6 +39,7 @@
 "~/.config/omarchy/hooks/theme-set.d/apply-darkppuccin-plymouth" = "omarchy/hooks/theme-set.d/apply-darkppuccin-plymouth"
 "~/.config/omarchy/hooks/theme-set.d/apply-tinta-gtk" = "omarchy/hooks/theme-set.d/apply-tinta-gtk"
 "~/.config/omarchy/hooks/theme-set.d/apply-tinta-dark-plymouth" = "omarchy/hooks/theme-set.d/apply-tinta-dark-plymouth"
+"~/.config/omarchy/hooks/theme-set.d/apply-papirus-icons" = "omarchy/hooks/theme-set.d/apply-papirus-icons"
 
 # Coding agents: one shared instruction file (Claude Code imports it as
 # ~/.claude/AGENTS.md, linked by the apply script).
