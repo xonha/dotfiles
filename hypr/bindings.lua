@@ -57,7 +57,14 @@ o.bind(
 		brave_app("dlgohinmglaoopaiplliaecdpmnepmga")
 	)
 )
-o.rebind("SUPER + E", "Metrolist", grid_app(match_classes("Metrolist"), "metrolist"))
+o.rebind(
+	"SUPER + E",
+	"YouTube Music",
+	grid_app(
+		match_classes("brave-cinhimbnkkaeohfgghhklpknlkffjgod-Default"),
+		brave_app("cinhimbnkkaeohfgghhklpknlkffjgod")
+	)
+)
 o.bind(
 	"SUPER + V",
 	"Mais Todos",
