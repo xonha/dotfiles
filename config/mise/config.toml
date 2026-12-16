@@ -10,7 +10,9 @@ gemini-cli = "latest"
 go = "1.27"
 "go:github.com/wailsapp/wails/v3/cmd/wails3" = "3.1.0"
 node = { version = "26", minimum_release_age = "0s", lazy = true }
-"npm:wrangler" = "4"
+# Cloudflare's cf CLI (npm:cf). The short name "cf" is the Cloud Foundry CLI.
+# Projects keep Wrangler as a devDependency, so no global wrangler.
+cloudflare-cf = "1"
 ruby = "4.0"
 rust = "stable"
 vite-plus = "latest"
