@@ -12,12 +12,14 @@ local center_span_window_id
 local fixed_size_on_focus_classes = {
   ["brave-web.whatsapp.com__-Default"] = true,
   ["brave-cinhimbnkkaeohfgghhklpknlkffjgod-Default"] = true,
+  ["Metrolist"] = true,
   ["brave-dlgohinmglaoopaiplliaecdpmnepmga-Default"] = true,
   ["folio"] = true,
 }
 local preferred_zone_by_class = {
   ["brave-web.whatsapp.com__-Default"] = 6,
   ["brave-cinhimbnkkaeohfgghhklpknlkffjgod-Default"] = 4,
+  ["Metrolist"] = 4,
   ["brave-dlgohinmglaoopaiplliaecdpmnepmga-Default"] = 3,
   ["folio"] = 2,
   ["nz.plu.passport"] = 1,

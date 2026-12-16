@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Metrolist
+Comment=Metrolist music client
+Exec=/home/henrique/.local/bin/metrolist %u
+Icon=metrolist
+StartupWMClass=Metrolist
+Categories=AudioVideo;Player;
+Terminal=false
+MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;
