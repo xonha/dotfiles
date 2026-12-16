@@ -139,7 +139,7 @@ o.bind("SUPER + L", "Focus right", hl.dsp.focus({ direction = "r" }))
 -- Omarchy's older SUPER + SHIFT + C action was Calendar (https://app.hey.com/calendar/weeks/).
 
 -- Free SUPER + SHIFT + C (Omarchy's older SUPER + SHIFT + C was Calendar).
--- D toggles floating and E toggles simulated fullscreen; C moves the window to a new workspace; V is the lower-center zone.
+-- E toggles floating and D toggles simulated fullscreen; C moves the window to a new workspace; V is the lower-center zone.
 hl.unbind("SUPER + SHIFT + C")
 hl.unbind("SUPER + SHIFT + D")
 hl.unbind("SUPER + SHIFT + V")
@@ -169,7 +169,7 @@ local window_zone_shortcuts_4k = {
 
 hl.unbind("SUPER + SHIFT + E")
 hl.unbind("SUPER + SHIFT + R")
-o.bind("SUPER + SHIFT + E", "Toggle simulated fullscreen", hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }))
+o.bind("SUPER + SHIFT + D", "Toggle simulated fullscreen", hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }))
 -- Floating-window helpers. Window and monitor coordinates are global logical
 -- pixels; monitor.size is in physical pixels, so it is divided by the scale,
 -- and monitor.reserved holds the bar/panel edges in logical pixels.
@@ -197,7 +197,7 @@ local function active_floating_window()
 	end
 end
 
-o.bind("SUPER + SHIFT + D", "Toggle floating window", function()
+o.bind("SUPER + SHIFT + E", "Toggle floating window", function()
 	local window = hl.get_active_window()
 	if not window then
 		return
