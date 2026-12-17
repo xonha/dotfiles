@@ -24,6 +24,7 @@
 "~/.config/scripts" = "config/scripts"
 "~/.local/bin/agent-tokens" = "config/scripts/agent_tokens.py"
 "~/.local/bin/metrolist" = "config/scripts/metrolist.sh"
+"~/.config/claude-desktop-flags.conf" = "config/claude-desktop-flags.conf"
 "~/.config/voxtype/config.toml" = "config/voxtype.toml"
 "~/.config/pipewire/bt-rnnoise.conf" = "config/pipewire/bt-rnnoise.conf"
 "~/.config/wireplumber/wireplumber.conf.d/bluetooth-bt50-pro.conf" = "config/wireplumber/bluetooth-bt50-pro.conf"
