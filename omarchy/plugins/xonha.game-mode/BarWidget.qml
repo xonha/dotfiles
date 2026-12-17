@@ -50,7 +50,7 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "\u{F0B82}"
+    text: "\uEC17"
     active: root.gameMode
     tooltipText: toggle.running ? strings.t("tooltip.switching")
       : root.gameMode ? strings.t("tooltip.on") : strings.t("tooltip.off")
