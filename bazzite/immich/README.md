@@ -17,7 +17,7 @@ access.
 | PostgreSQL | `immich_postgres` |
 | Redis/Valkey | `immich_redis` |
 | Machine learning | `immich_machine_learning`, CPU |
-| Version | `v3` (the image version is determined by the current release) |
+| Version | `v4.0.0`, pinned by `IMMICH_VERSION` in the host `.env`; Postgres stays on 14 |
 | Local port | `2283` |
 
 The versioned file at `bazzite/immich/docker-compose.yml` is based on the
@@ -41,6 +41,7 @@ clone of the dotfiles on Bazzite.
 | PostgreSQL | `/var/home/henrique/immich/postgres` | Local NVMe |
 | Photos and videos | `/run/media/system/hd/immich/library` | `/dev/sdb1`, ext4, HDD |
 | Model cache | Podman volume `model-cache` | Podman local storage |
+| Server cache (`/cache`) | `/var/home/henrique/immich/cache` | Local NVMe, ephemeral |
 
 PostgreSQL must not be placed in a future mergerfs/SnapRAID pool or
 on a network share. The media library is kept separate to
