@@ -11,7 +11,7 @@ development packages defined in the repository.
 The image is built from `bazzite/lab/Dockerfile`. The workspace is a normal
 folder on Bazzite and the persistent home lives in the `lab-home` volume. On the first
 start, the container clones `https://github.com/xonha/dotfiles.git` into
-`~/dotfiles` and runs `bash setup/apply_mise_dotfiles.sh --backup-conflicts --yes` from that clone.
+`~/Dotfiles` and runs `bash setup/apply_mise_dotfiles.sh --backup-conflicts --yes` from that clone.
 
 The image also installs the shared libraries that headless Chromium needs
 (Playwright screenshots and browser tests), since Lab has no desktop to pull
@@ -41,8 +41,8 @@ Quadlet unit and enables linger so the service starts at boot.
 A recreation of `lab` is only complete when:
 
 - `lab.service` is active and `ssh lab` works;
-- `~/dotfiles` exists inside `lab` and is a clean clone of the repository;
-- `bash setup/apply_mise_dotfiles.sh --backup-conflicts --yes` was run from `~/dotfiles`;
+- `~/Dotfiles` exists inside `lab` and is a clean clone of the repository;
+- `bash setup/apply_mise_dotfiles.sh --backup-conflicts --yes` was run from `~/Dotfiles`;
 - the login uses Bash;
 - `config/bash.conf`, `bash_profile`, `config/tmux.conf` and `config/starship.toml` are
   present in the user's home;

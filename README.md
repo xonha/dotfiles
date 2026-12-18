@@ -8,8 +8,8 @@ versioned in this repository and applied after the Omarchy defaults.
 ## Installation
 
 ```bash
-git clone https://github.com/henriqueluhm/dotfiles.git "$HOME/dotfiles"
-cd "$HOME/dotfiles"
+git clone https://github.com/henriqueluhm/dotfiles.git "$HOME/Dotfiles"
+cd "$HOME/Dotfiles"
 ./omarchy/setup.sh
 ```
 
