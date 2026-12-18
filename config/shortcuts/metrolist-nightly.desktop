@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Metrolist (nightly)
+Exec=/home/henrique/.local/bin/metrolist %u
+NoDisplay=true
