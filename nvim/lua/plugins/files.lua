@@ -6,20 +6,41 @@ return {
       -- dotfiles visiveis (em cinza) por padrao; H alterna
       filtered_items = { visible = true },
     },
-    -- Ordem: pastas antes de arquivos; em cada secao, ocultos (".x") primeiro,
-    -- so em ordem alfabetica. Demais arquivos: por extensao, sem extensao no
-    -- fim, README.md primeiro entre os .md. Nomes sem diferenciar maiusculas e
-    -- com numeros em ordem natural (file2 antes de file10).
+    -- Ordem: pastas ocultas, README.md, demais pastas, arquivos. Na raiz da
+    -- arvore o README.md fica entre os arquivos, primeiro dos .md. Em cada secao,
+    -- ocultos (".x") primeiro, so em ordem alfabetica, depois os ignorados
+    -- pelo git, depois o resto. Arquivos nao ocultos: por extensao, sem
+    -- extensao no fim. Nomes sem diferenciar maiusculas e com numeros em
+    -- ordem natural (file2 antes de file10).
     sort_function = function(a, b)
-      if a.type ~= b.type then
-        return a.type < b.type
-      end
       local name_a = (a.path:match("[^/]+$") or a.path):lower()
       local name_b = (b.path:match("[^/]+$") or b.path):lower()
       local hidden_a = name_a:sub(1, 1) == "."
       local hidden_b = name_b:sub(1, 1) == "."
-      if hidden_a ~= hidden_b then
-        return hidden_a
+      local ok, state = pcall(require("neo-tree.sources.manager").get_state, "filesystem")
+      local root = ok and state and state.path
+      local function block(item, name, hidden)
+        if item.type == "directory" then
+          return hidden and 1 or 3
+        elseif item.type == "file" then
+          -- README de subpasta funciona como indice: sobe para o topo
+          return (name == "readme.md" and item.parent_path ~= root) and 2 or 4
+        end
+        return 5
+      end
+      local block_a, block_b = block(a, name_a, hidden_a), block(b, name_b, hidden_b)
+      if block_a ~= block_b then
+        return block_a < block_b
+      end
+      local function rank(item, hidden)
+        if hidden then
+          return 1
+        end
+        return item.filtered_by and item.filtered_by.gitignored and 2 or 3
+      end
+      local rank_a, rank_b = rank(a, hidden_a), rank(b, hidden_b)
+      if rank_a ~= rank_b then
+        return rank_a < rank_b
       end
       if a.type == "file" and not hidden_a then
         local ext_a = name_a:match("%.([^%.]+)$") or ""
