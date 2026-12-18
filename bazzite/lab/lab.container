@@ -13,8 +13,11 @@ UserNS=keep-id:uid=1000,gid=1000
 # Startup creates SSH host keys; remote sessions log in as henrique.
 User=root
 
-Volume=lab-home.volume:/home/henrique:Z
-Volume=%h/lab/workspace:/workspace:Z
+# No :Z on the large volumes: SecurityLabelDisable=true already runs the Lab
+# unconfined, and :Z made Podman walk every file (about 6 million) to relabel
+# them on each start, delaying the Lab about 3 minutes after a reboot.
+Volume=lab-home.volume:/home/henrique
+Volume=%h/lab/workspace:/workspace
 Volume=%h/.ssh/authorized_keys:/run/host_ssh_key:ro,Z
 
 PublishPort=2224:22
