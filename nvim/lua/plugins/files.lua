@@ -15,7 +15,17 @@ return {
       local ext_a = name_a:match("%.([^%.]+)$") or ""
       local ext_b = name_b:match("%.([^%.]+)$") or ""
       if ext_a ~= ext_b then
+        -- arquivos sem extensao vao para o fim
+        if ext_a == "" or ext_b == "" then
+          return ext_b == ""
+        end
         return ext_a < ext_b
+      end
+      -- README.md sempre primeiro entre os .md
+      local readme_a = name_a:lower() == "readme.md"
+      local readme_b = name_b:lower() == "readme.md"
+      if readme_a ~= readme_b then
+        return readme_a
       end
       return name_a < name_b
     end,
