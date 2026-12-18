@@ -42,6 +42,7 @@ run_module rtk.sh
 run_module bash.sh
 
 run_module pkg_client.sh
+run_module claude_chrome_brave.sh
 source "$OMARCHY_ROOT/plugins.sh"
 run
 
