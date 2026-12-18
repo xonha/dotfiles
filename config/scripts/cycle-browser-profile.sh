@@ -23,7 +23,14 @@ field() {
 
 current_index() {
   local current index
-  current=$(xdg-mime query default x-scheme-handler/https 2>/dev/null || true)
+  # On Omarchy, hyprland-mimeapps.list routes http(s) through
+  # omarchy-browser.desktop, so xdg-mime reports that wrapper. The real
+  # default stays in mimeapps.list, which omarchy-cmd-default-browser reads.
+  if command -v omarchy-cmd-default-browser >/dev/null; then
+    current=$(omarchy-cmd-default-browser 2>/dev/null || true)
+  else
+    current=$(xdg-mime query default x-scheme-handler/https 2>/dev/null || true)
+  fi
   for index in "${!PROFILES[@]}"; do
     [[ "$(field "$index" 2)" == "$current" ]] && {
       printf '%s\n' "$index"
