@@ -13,7 +13,6 @@ node = { version = "26", minimum_release_age = "0s", lazy = true }
 # Cloudflare's cf CLI (npm:cf). The short name "cf" is the Cloud Foundry CLI.
 # Projects keep Wrangler as a devDependency, so no global wrangler.
 cloudflare-cf = "1"
-ruby = "4.0"
 rust = "stable"
 vite-plus = "latest"
 supabase = "latest"
