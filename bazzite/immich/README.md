@@ -17,7 +17,8 @@ access.
 | PostgreSQL | `immich_postgres` |
 | Redis/Valkey | `immich_redis` |
 | Machine learning | `immich_machine_learning`, CPU |
-| Version | `v4.0.0`, pinned by `IMMICH_VERSION` in the host `.env`; Postgres stays on 14 |
+| Version | `v4.0.0`, pinned by `IMMICH_VERSION` in the host `.env` |
+| PostgreSQL | 19 with VectorChord 1.5.0, upgraded from 14 on 2026-12-18 |
 | Local port | `2283` |
 
 The versioned file at `bazzite/immich/docker-compose.yml` is based on the
@@ -38,7 +39,7 @@ clone of the dotfiles on Bazzite.
 | Data | Path | Disk |
 |-------|---------|-------|
 | Compose and configuration | `/var/home/henrique/immich/` | Bazzite NVMe |
-| PostgreSQL | `/var/home/henrique/immich/postgres` | Local NVMe |
+| PostgreSQL | `/var/home/henrique/immich/postgres/19` (old 14 cluster in `postgres/14.bak` until removed) | Local NVMe |
 | Photos and videos | `/run/media/system/hd/immich/library` | `/dev/sdb1`, ext4, HDD |
 | Model cache | Podman volume `model-cache` | Podman local storage |
 | Server cache (`/cache`) | `/var/home/henrique/immich/cache` | Local NVMe, ephemeral |
