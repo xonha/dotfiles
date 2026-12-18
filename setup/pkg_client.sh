@@ -25,10 +25,6 @@ PKG_CLIENT_EXTRA=(
   claude-desktop
 )
 
-# Metrolist uses aur/metrolist-desktop-nightly-bin, installed by hand: its
-# PKGBUILD depends on zlib-ng-compat, which conflicts with core/zlib. Build it
-# with makepkg after changing that dependency to zlib. ~/.local/bin/metrolist
-# starts it.
 PKG_CLIENT_AUR=(
   aur/onlyoffice-bin
   aur/metrolist-desktop-bin
