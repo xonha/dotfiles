@@ -31,6 +31,7 @@ PKG_CLIENT_EXTRA=(
 # starts it.
 PKG_CLIENT_AUR=(
   aur/onlyoffice-bin
+  aur/metrolist-desktop-bin
 )
 
 run() {
