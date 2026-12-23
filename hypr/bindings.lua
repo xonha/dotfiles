@@ -127,7 +127,7 @@ o.bind(
 )
 o.bind("SUPER + SHIFT + B", "Toggle fullscreen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 o.bind("SUPER + SHIFT + RETURN", "Toggle fullscreen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
-o.rebind("SUPER + SHIFT + X", "Kill window (pick with cursor)", "hyprctl kill") -- Omarchy default: X
+o.rebind("SUPER + SHIFT + X", "Split 4K row in two", four_zones.toggle_split_row) -- Omarchy default: X
 o.bind("SUPER + L", "Focus right", hl.dsp.focus({ direction = "r" }))
 
 -- Previous SUPER + SHIFT actions replaced by the 4K zones.
@@ -143,9 +143,9 @@ o.bind("SUPER + L", "Focus right", hl.dsp.focus({ direction = "r" }))
 hl.unbind("SUPER + SHIFT + C")
 hl.unbind("SUPER + SHIFT + D")
 hl.unbind("SUPER + SHIFT + V")
--- Cleared Omarchy defaults: Q was Calculator, A was ChatGPT. Z stays unbound.
+-- Replaced Omarchy defaults: Q was Calculator (now unbound), A was ChatGPT. Z stays unbound.
 hl.unbind("SUPER + SHIFT + Q")
-hl.unbind("SUPER + SHIFT + A")
+o.rebind("SUPER + SHIFT + A", "Kill window (pick with cursor)", "hyprctl kill")
 
 -- Restore the SUPER + ALT actions replaced by the former zone shortcuts.
 hl.unbind("SUPER + ALT + E")

@@ -11,6 +11,9 @@ local zone_by_window = {}
 local span_mode_by_window = {}
 local covered_center_windows = {}
 local center_span_window_id
+-- Rows shown as two halves, keyed by row_key(). Each entry holds the hidden
+-- zone and the stable_id of the window to bring back when the split ends.
+local row_splits = {}
 local fixed_size_on_focus_classes = {
   ["brave-web.whatsapp.com__-Default"] = true,
   ["brave-cinhimbnkkaeohfgghhklpknlkffjgod-Default"] = true,
@@ -76,6 +79,29 @@ local function zone_boxes(area)
   }
 end
 
+-- Rows are named by their leftmost zone: 4 (upper) or 1 (lower).
+local function row_of(zone)
+  return zone >= 4 and 4 or 1
+end
+
+local function row_key(workspace, row)
+  return tostring(workspace.id) .. ":" .. row
+end
+
+local function split_row_boxes(boxes, row, hidden)
+  local left, right = boxes[row], boxes[row + 2]
+  local x, total = left.x, right.x + right.w - left.x
+  local half = math.floor(total / 2)
+  local first = true
+  for zone = row, row + 2 do
+    if zone ~= hidden then
+      boxes[zone].x = first and x or x + half
+      boxes[zone].w = first and half or total - half
+      first = false
+    end
+  end
+end
+
 local function place_stacked(targets, box)
   for index, target in ipairs(targets) do
     local top = math.floor(box.h * (index - 1) / #targets)
@@ -91,10 +117,12 @@ end
 hl.layout.register("four_zones", {
   recalculate = function(ctx)
     local buckets = { {}, {}, {}, {}, {}, {} }
+    local workspace
     local active = hl.get_active_window()
     local focused_target, focused_zone
     for _, target in ipairs(ctx.targets) do
       local id = target_id(target)
+      workspace = workspace or target.window and target.window.workspace
       local zone = target.window and assigned_zone(target.window) or zone_by_window[id]
       if not zone then
         zone = least_populated_zone(function(index) return #buckets[index] end)
@@ -137,6 +165,11 @@ hl.layout.register("four_zones", {
         side_box.w = width
         center_box.w = side_box.x - center_box.x
       end
+    end
+    for _, row in ipairs({ 1, 4 }) do
+      local split = workspace and row_splits[row_key(workspace, row)]
+      -- A window that reached the hidden zone some other way brings back three columns.
+      if split and #buckets[split.hidden] == 0 then split_row_boxes(boxes, row, split.hidden) end
     end
     for zone, box in ipairs(boxes) do place_full(buckets[zone], box) end
   end,
@@ -234,6 +267,60 @@ local function restore_covered_center_windows(workspace)
   covered_center_windows = {}
 end
 
+-- Tiled windows visible in a zone, leaving out the one about to be moved.
+local function windows_in_zone(workspace, zone, except)
+  local found = {}
+  for _, window in ipairs(hl.get_windows()) do
+    if window.workspace and window.workspace.id == workspace.id and not window.floating and
+        assigned_zone(window) == zone and not (except and window.stable_id == except.stable_id) then
+      table.insert(found, window)
+    end
+  end
+  return found
+end
+
+-- Pick the zone to hide: empty ones first, then the least recently used side.
+-- The wanted zone stays, and so does the center when it has a window.
+local function zone_to_hide(workspace, row, wanted, moving)
+  local hidden, lowest, lowest_recency
+  for zone = row, row + 2 do
+    local windows = windows_in_zone(workspace, zone, moving)
+    local recency = math.huge
+    for _, window in ipairs(windows) do recency = math.min(recency, window.focus_history_id) end
+    local score = ((#windows > 0 or moving and zone == wanted) and 4 or 0)
+        + (zone == wanted and 2 or 0) + (zone == row + 1 and 1 or 0)
+    if not lowest or score < lowest or score == lowest and recency > lowest_recency then
+      hidden, lowest, lowest_recency = zone, score, recency
+    end
+  end
+  return hidden
+end
+
+local function split_row(workspace, row, wanted, moving)
+  local hidden = zone_to_hide(workspace, row, wanted, moving)
+  local split = { hidden = hidden }
+  row_splits[row_key(workspace, row)] = split
+  for _, window in ipairs(windows_in_zone(workspace, hidden, moving)) do
+    split.covered = tostring(window.stable_id)
+    hl.dispatch(hl.dsp.window.move({ window = window,
+      workspace = stash_prefix .. hidden, follow = false }))
+  end
+end
+
+local function unsplit_row(workspace, row)
+  local key = row_key(workspace, row)
+  local split = row_splits[key]
+  row_splits[key] = nil
+  if not split or not split.covered or #windows_in_zone(workspace, split.hidden) > 0 then return end
+  for _, window in ipairs(hl.get_windows()) do
+    if tostring(window.stable_id) == split.covered and stashed_zone(window) == split.hidden then
+      hl.dispatch(hl.dsp.window.move({ window = window,
+        workspace = workspace.name, follow = false }))
+      return
+    end
+  end
+end
+
 local function show_window(window, zone)
   local workspace = samsung_workspace()
   if not window or not workspace then return end
@@ -244,6 +331,12 @@ local function show_window(window, zone)
   local previous_zone = window.workspace and window.workspace.id == workspace.id
       and assigned_zone(window) or nil
   zone = zone or assigned_zone(window) or first_available_zone(workspace)
+
+  -- Showing a window in the hidden zone of a split row swaps it with another zone.
+  local target_split = row_splits[row_key(workspace, row_of(zone))]
+  if target_split and target_split.hidden == zone then
+    split_row(workspace, row_of(zone), zone, window)
+  end
 
   -- Keep only the selected window on this zone's visible workspace. A named
   -- special workspace holds each replaced window until its app shortcut is used.
@@ -278,7 +371,10 @@ local function show_window(window, zone)
         end
       end
     end
-    if not occupied and waiting then
+    local previous_split = row_splits[row_key(workspace, row_of(previous_zone))]
+    if previous_split and previous_split.hidden == previous_zone then
+      if not occupied and waiting then previous_split.covered = tostring(waiting.stable_id) end
+    elseif not occupied and waiting then
       hl.dispatch(hl.dsp.window.move({ window = waiting,
         workspace = workspace.name, follow = false }))
     end
@@ -371,6 +467,8 @@ local function toggle_span(mode)
   if previous_mode ~= mode then
     span_mode_by_window[id] = mode
     if mode == "center" then
+      unsplit_row(workspace, 4)
+      unsplit_row(workspace, 1)
       center_span_window_id = id
       for _, candidate in ipairs(hl.get_windows()) do
         if candidate.stable_id ~= window.stable_id and candidate.workspace and
@@ -392,7 +490,37 @@ local function toggle_span(mode)
   hl.dispatch(hl.dsp.focus({ window = window }))
 end
 
+-- Show the row under the cursor as two halves, or bring back its three zones.
+local function toggle_split_row()
+  local workspace = samsung_workspace()
+  local cursor = hl.get_cursor_pos()
+  if not workspace or not cursor then return end
+  local monitor = samsung_monitor()
+  local scale = monitor.scale > 0 and monitor.scale or 1
+  local reserved = monitor.reserved or {}
+  local left, top = reserved.left or 0, reserved.top or 0
+  local width, height = monitor.width / scale, monitor.height / scale
+  if cursor.x < monitor.x or cursor.x >= monitor.x + width or
+      cursor.y < monitor.y or cursor.y >= monitor.y + height then return end
+
+  restore_covered_center_windows(workspace)
+  local boxes = zone_boxes({ x = monitor.x + left, y = monitor.y + top,
+    w = width - left - (reserved.right or 0), h = height - top - (reserved.bottom or 0) })
+  local row = cursor.y < boxes[1].y and 4 or 1
+  local split = row_splits[row_key(workspace, row)]
+  if split and #windows_in_zone(workspace, split.hidden) == 0 then
+    unsplit_row(workspace, row)
+  else
+    local wanted = cursor.x < boxes[row + 1].x and row
+        or cursor.x < boxes[row + 2].x and row + 1 or row + 2
+    split_row(workspace, row, wanted)
+  end
+  hl.dispatch(hl.dsp.layout("refresh"))
+end
+
 return {
+  toggle_split_row = toggle_split_row,
+
   focus_window = function(address)
     local window = hl.get_window("address:" .. address)
     if not window then return end
