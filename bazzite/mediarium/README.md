@@ -6,11 +6,10 @@ folder. Downloads and libraries live in `/run/media/system/hd/mediarium`,
 on the `/dev/sdb1` drive. The service only starts when the expected disk is mounted;
 if it is not yet available at boot, systemd retries.
 
-The container publishes the interface only on `127.0.0.1:8264`. The Cloudflare
-Tunnel makes the interface publicly available at `https://mediarium.plu.nz`;
-the DNS record is a proxied CNAME to the Bazzite tunnel, whose route points
-to `http://127.0.0.1:8264`. Tailscale Serve also provides HTTPS
-for the tailnet only at `https://bazzite.tail9319fe.ts.net:8449`. Complete
+The container publishes the interface only on `127.0.0.1:8264`. Open
+`https://mediarium.plu.nz` from a device on Tailscale: the name points to bazzite's
+Tailscale address and [Caddy](../caddy/README.md) forwards it.
+`https://bazzite.tail9319fe.ts.net:8449` also works. Complete
 the initial wizard and configure your sources and libraries in the interface.
 Downloads and libraries share `/data`, which allows hardlinks on the same
 filesystem. Incoming torrent ports are not published.

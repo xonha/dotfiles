@@ -1,14 +1,13 @@
 # Caddy (private HTTPS on plu.nz)
 
 Caddy provides HTTPS with its own domain name to bazzite's private services on the
-tailnet. Keeper currently uses the public Cloudflare Tunnel; the route below
-describes the old private path, kept as a fallback:
+tailnet:
 
 ```
-keeper.plu.nz ──DNS only (configuração anterior)──▶ 100.120.120.71
-                                          │ tailscale serve --tcp=443
-                                          ▼
-                              Caddy em 127.0.0.1:8453 ──▶ 127.0.0.1:8088 (keeper)
+keeper.plu.nz ──DNS only──▶ 100.120.120.71
+                            │ tailscale serve --tcp=443
+                            ▼
+                Caddy em 127.0.0.1:8453 ──▶ 127.0.0.1:8088 (keeper)
 ```
 
 - **DNS:** each service has an `A <nome>.plu.nz → 100.120.120.71` record with
@@ -24,13 +23,14 @@ keeper.plu.nz ──DNS only (configuração anterior)──▶ 100.120.120.71
 | Name | Destination | Note |
 |---|---|---|
 | `keeper.plu.nz` | `http://127.0.0.1:8088` | Keeper.sh |
+| `jellyfin.plu.nz` | `http://127.0.0.1:8096` | Jellyfin |
+| `mediarium.plu.nz` | `http://127.0.0.1:8264` | Mediarium |
 | `crafty.plu.nz` | `https://127.0.0.1:8443` | Crafty; self-signed certificate on the backend |
 | `sunshine.plu.nz` | `https://127.0.0.1:47990` | Sunshine (Flatpak, outside the repository); self-signed certificate on the backend |
 
-Keeper was migrated to the Cloudflare Tunnel; the local route in Caddy remains
-as fallback configuration. The public proxied records
-(`keeper.plu.nz`, `jellyfin.plu.nz`, `mediarium.plu.nz`) use the
-Cloudflare Tunnel and do not go through here.
+Keeper, Jellyfin and Mediarium were public through the Cloudflare Tunnel until
+2026-12-23. Only `immich.plu.nz` and `monitor.plu.nz` still use it. The previous DNS
+records are saved on bazzite in `~/.config/caddy/dns-backup-20261223.json`.
 
 In production since 2026-11-03: `*.plu.nz` certificate issued by Let's
 Encrypt and renewed by Caddy itself. The `keeper.plu.nz` record was created

@@ -15,7 +15,7 @@ ContainerName=keeper
 Volume=%h/.local/share/keeper/data:/var/lib/postgresql/data:Z
 EnvironmentFile=%h/.config/containers/systemd/keeper.env
 
-# Loopback only; Cloudflare Tunnel and Tailscale Serve provide the HTTPS endpoints.
+# Loopback only; Caddy and Tailscale Serve provide HTTPS on the tailnet.
 PublishPort=127.0.0.1:8088:80
 
 [Service]

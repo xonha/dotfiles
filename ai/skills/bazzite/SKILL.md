@@ -67,9 +67,10 @@ ownership, versioned configuration, and setup code.
   means the monitor ran recently, not that every service passed.
 - UptimeRobot was requested for that public endpoint using Henrique's
   personal email account. Its API accepted the request, but the user
-  must confirm the activation email. Other requested public monitors cover
-  Immich, Jellyfin, Mediarium, and Keeper; do not assume they are activated
-  without checking the UptimeRobot account. Private services are not directly
+  must confirm the activation email. Another requested public monitor covers
+  Immich; do not assume it is activated without checking the UptimeRobot
+  account. Those for Jellyfin, Mediarium, and Keeper are obsolete: they are
+  private since 2026-12-23. Private services are not directly
   reachable by UptimeRobot.
 - Healthchecks.io has an Immich heartbeat in
   `~/.config/immich/healthcheck.env` on the host. The generic monitor accepts
@@ -78,11 +79,11 @@ ownership, versioned configuration, and setup code.
   A single shared URL cannot give independent alerts per service. Successful
   pings are silent; `/fail` actively reports a failure. Email delivery also
   depends on a verified, enabled integration in the Healthchecks account.
-- Public traffic for `immich.plu.nz`, `jellyfin.plu.nz`, `mediarium.plu.nz`,
-  `keeper.plu.nz`, and `monitor.plu.nz` uses the `bazzite-immich` Cloudflare
-  Tunnel. Tailscale Serve/Funnel has separate routes; several other services
-  remain private to the tailnet. Check the current Cloudflare ingress and DNS
-  before changing exposure.
+- Only `immich.plu.nz` and `monitor.plu.nz` are public, through the
+  `bazzite-immich` Cloudflare Tunnel; Immich also has a Tailscale Funnel.
+  `keeper.plu.nz`, `jellyfin.plu.nz` and `mediarium.plu.nz` point to the
+  Tailscale address and go through Caddy, like `crafty.plu.nz`. Check the
+  current Cloudflare ingress and DNS before changing exposure.
 
 ## Failure patterns already observed
 

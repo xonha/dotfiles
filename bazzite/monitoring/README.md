@@ -40,8 +40,10 @@ On 2026-12-11 one of cloudflared's four tunnel connections hung for days while
 the container stayed up: requests routed to it never answered, so Keeper's page
 loaded only partly and spun forever, while loopback and tailnet were fine.
 Restarting `cloudflared.service` re-registered the connections and fixed it.
-The `<service>:public` checks now fetch one URL per public site four times
+The `immich:public` check fetches one URL four times
 through its public domain to catch this; a FAIL there with the matching `:http`
 check OK points to the tunnel, not the application.
 SMB TCP checks do not validate authenticated file access or write permissions.
+The `<service>:tailnet` checks cover Keeper, Jellyfin and Mediarium through
+Tailscale Serve and Caddy, the only way to reach them since 2026-12-23.
 No reboot or destructive recovery was performed during this audit.

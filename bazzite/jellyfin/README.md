@@ -1,13 +1,11 @@
 # Jellyfin on Bazzite
 
 Jellyfin runs in a rootless Podman Quadlet with the official image. Open
-`https://jellyfin.plu.nz` over the internet and complete the initial wizard,
-creating the administrator account. The domain uses a Cloudflare-proxied CNAME
-record pointing to the Bazzite Cloudflare Tunnel. The tunnel route forwards
-`jellyfin.plu.nz` to `http://127.0.0.1:8096`, without exposing the Jellyfin port
-directly on the network. Private access at
-`https://bazzite.tail9319fe.ts.net:8450` also remains available over the
-tailnet. Automatic discovery and DLNA are not configured.
+`https://jellyfin.plu.nz` from a device on Tailscale and complete the initial
+wizard, creating the administrator account. The name points to bazzite's Tailscale
+address and [Caddy](../caddy/README.md) forwards it to `http://127.0.0.1:8096`.
+TVs and phones need Tailscale connected. `https://bazzite.tail9319fe.ts.net:8450`
+also works. Automatic discovery and DLNA are not configured.
 
 In the wizard, add libraries for `/media/movies` (movies), `/media/tv`
 (series) and `/media/music` (music). They match the Mediarium folders on the

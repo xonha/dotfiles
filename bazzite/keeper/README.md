@@ -30,16 +30,11 @@ systemctl --user daemon-reload
 systemctl --user start keeper.service
 ```
 
-Open `https://keeper.plu.nz` over the internet. The DNS is a proxied CNAME
-to the `bazzite-immich` Cloudflare Tunnel, whose route forwards to
-`http://127.0.0.1:8088`. The public endpoint redirects visitors without a session
-to `/login`. The backend keeps listening on loopback only.
-Access over the tailnet at `https://bazzite.tail9319fe.ts.net:8444` remains.
-
-A free external UptimeRobot monitor was requested for
-`https://keeper.plu.nz/`, with Henrique's personal email as the recipient.
-Activation depends on the link and confirmation sent by email. It checks
-the HTTP availability of the login page, without validating calendar sync.
+Open `https://keeper.plu.nz` from a device on Tailscale. The name points to
+bazzite's Tailscale address and [Caddy](../caddy/README.md) serves it; the backend
+listens on loopback only. `https://bazzite.tail9319fe.ts.net:8444` also works.
+Google login and calendar connection work too, because the redirect happens in
+the browser, which must be on the tailnet.
 
 OAuth redirects use
 `BETTER_AUTH_URL`. In the Google OAuth client used by `GOOGLE_CLIENT_ID`, register
@@ -59,15 +54,14 @@ URL reachable by the providers.
 
 ## Closed registration
 
-`keeper.plu.nz` is on the internet, so new accounts must be refused:
+Keeper is reachable only over Tailscale. If it ever becomes public again, block new
+accounts first:
 
 - **Google and email:** `REGISTRATION_EMAIL_DOMAINS=plu.nz` in `keeper.env`.
   Existing accounts keep working whatever their domain.
 - **Username and password:** that setting does **not** apply. In 2.34.16
   `/api/auth/username-only/sign-up` still creates accounts (tested on a copy of the
-  database). It has to be blocked in Cloudflare, with a WAF custom rule on
-  the `plu.nz` zone: hostname `keeper.plu.nz` and URI path containing
-  `/username-only/sign-up`, action Block. The rule is not versioned here.
+  database), so that path has to be blocked in front of Keeper.
 
 ## Upgrading
 

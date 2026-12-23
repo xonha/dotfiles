@@ -26,6 +26,16 @@
 		reverse_proxy 127.0.0.1:8088
 	}
 
+	@jellyfin host jellyfin.plu.nz
+	handle @jellyfin {
+		reverse_proxy 127.0.0.1:8096
+	}
+
+	@mediarium host mediarium.plu.nz
+	handle @mediarium {
+		reverse_proxy 127.0.0.1:8264
+	}
+
 	# Crafty e Sunshine só servem HTTPS com certificado autoassinado.
 	@crafty host crafty.plu.nz
 	handle @crafty {
