@@ -82,8 +82,8 @@ the Windows system tray (not just in the WSL2 environment).
 The media HD used by Immich, Jellyfin, Mediarium and Samba is mounted from
 `/etc/fstab` at `/run/media/system/hd` (see [storage/README.md](storage/README.md)).
 
-SSH, Lab, Crafty, Minecraft and Sunshine are reachable only over Tailscale, and
-SSH accepts keys only (see [access/README.md](access/README.md)).
+SSH, Lab, Crafty, Minecraft, Sunshine and Steam Remote Play are reachable only
+over Tailscale, and SSH accepts keys only (see [access/README.md](access/README.md)).
 
 ## Setup from a client
 

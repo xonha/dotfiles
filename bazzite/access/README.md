@@ -7,11 +7,13 @@ the LAN and on the global IPv6 address. `setup.sh` changes that:
 - `tailscale0` moves to its own firewalld zone, `tailnet`, which allows what
   the default zone allowed before.
 - The default zone rejects SSH (22), Lab (2224), Crafty (8443), Minecraft
-  (25565) and Sunshine (47984, 47989, 47990, 48010/tcp; 47998-48000, 48002,
-  48010/udp). Other high ports, such as Steam Remote Play, stay open on the LAN.
+  (25565), Sunshine (47984, 47989, 47990, 48010/tcp; 47998-48000, 48002,
+  48010/udp), LLMNR (5355) and Steam Remote Play (27036). Any other port from
+  1025 up stays open on the LAN, so a new service must listen on loopback or be
+  added to the list.
 
-Without Tailscale, the only way in is the keyboard. A Moonlight client must
-also be on the tailnet.
+Without Tailscale, the only way in is the keyboard. Moonlight and
+Steam Remote Play clients must also be on the tailnet.
 
 ## Install
 
