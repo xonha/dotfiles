@@ -76,6 +76,7 @@ the Windows system tray (not just in the WSL2 environment).
 | `caddy` | Quadlet rootless | local `8453`, Tailscale Serve TCP `443` | HTTPS for private `*.plu.nz` names (see [caddy/README.md](caddy/README.md)) |
 | `jellyfin` | Quadlet rootless | local `8096`, `https://jellyfin.plu.nz` (tailnet only), Tailscale Serve `8450` | Media server (see [jellyfin/README.md](jellyfin/README.md)) |
 | `mediarium` | Quadlet rootless | local `8264`, `https://mediarium.plu.nz` (tailnet only), Tailscale Serve `8449` | Media manager (see [mediarium/README.md](mediarium/README.md)) |
+| `bazzite-expose` | systemd user service | local `8298`, Tailscale Serve `8451` | Public/private switch for services (see [expose/README.md](expose/README.md)) |
 | `samba` | Quadlet rootless | Tailscale `445` | Storage shared over the tailnet (see [samba/README.md](samba/README.md)) |
 | `immich` | Podman Compose | `2283` | Photo and video library (see [immich/README.md](immich/README.md)) |
 

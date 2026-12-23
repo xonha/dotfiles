@@ -15,6 +15,7 @@ machine.
 - [Immich](bazzite/immich/README.md) — photo/video library on bazzite with Podman Compose, public through Cloudflare Tunnel
 - [Keeper.sh](bazzite/keeper/README.md) — calendar sync and MCP server on bazzite, at `keeper.plu.nz` (tailnet only)
 - [Caddy](bazzite/caddy/README.md) — HTTPS for private `*.plu.nz` names on bazzite, reachable only over Tailscale
+- [Expose](bazzite/expose/README.md) — switch Jellyfin and Mediarium between public and private, from the phone or the terminal
 - [Setup notes](setup/README.md) — wake-from-suspend, udev rules, hardware quirks
 - [Dotfile layout](#dotfile-layout) — directory map for this repo
 - [`.config/` vs `.setup/`](#config-vs-setup) — which of the two a new file belongs in

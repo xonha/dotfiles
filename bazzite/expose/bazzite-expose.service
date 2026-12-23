@@ -1,0 +1,14 @@
+[Unit]
+Description=Public/private switch for bazzite services (tailnet only)
+StartLimitIntervalSec=0
+
+[Service]
+# EXPOSE_ORIGIN and EXPOSE_LOGIN, written by bazzite/expose/setup.sh.
+EnvironmentFile=%h/.config/bazzite-expose/expose.env
+ExecStart=/usr/bin/python3 %h/.local/bin/expose serve
+NoNewPrivileges=true
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target
