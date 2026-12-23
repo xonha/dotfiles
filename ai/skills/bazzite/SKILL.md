@@ -23,7 +23,7 @@ ownership, versioned configuration, and setup code.
 - Manage user systemd services, Quadlet units, linger, and restart behavior.
 - Deploy or troubleshoot services under `bazzite/` such as Lab, Immich,
   Keeper.sh, Crafty, and Samba.
-- Check Tailscale Serve/Funnel and local service reachability.
+- Check Tailscale Serve and local service reachability.
 
 ## Source of truth and safety
 
@@ -80,7 +80,7 @@ ownership, versioned configuration, and setup code.
   pings are silent; `/fail` actively reports a failure. Email delivery also
   depends on a verified, enabled integration in the Healthchecks account.
 - Only `immich.plu.nz` and `monitor.plu.nz` are public, through the
-  `bazzite-immich` Cloudflare Tunnel; Immich also has a Tailscale Funnel.
+  `bazzite-immich` Cloudflare Tunnel. No Tailscale Funnel is in use.
   `keeper.plu.nz`, `jellyfin.plu.nz` and `mediarium.plu.nz` point to the
   Tailscale address and go through Caddy, like `crafty.plu.nz`. Check the
   current Cloudflare ingress and DNS before changing exposure.
@@ -118,7 +118,7 @@ called from a Bazzite orchestrator.
 ## References
 
 - `bazzite/README.md` — host-level setup and entrypoints
-- `bazzite/immich/README.md` — Immich storage, Compose, and Funnel operations
+- `bazzite/immich/README.md` — Immich storage, Compose, and network access
 - `bazzite/keeper/README.md` — Keeper.sh deployment
 - `bazzite/crafty/README.md` — Crafty deployment
 - `bazzite/lab/README.md` — Lab image and container environment

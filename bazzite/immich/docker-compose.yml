@@ -5,7 +5,7 @@
 #
 # Local adjustments for rootless Podman on Bazzite:
 # - :Z on bind mounts for SELinux.
-# - localhost bind for Tailscale Funnel access, independent of interface startup.
+# - localhost bind for Cloudflare Tunnel and Tailscale Serve, independent of interface startup.
 # - CPU machine learning backend remains enabled; no hardware acceleration.
 # - Postgres 19; the data stays mounted at the pre-18 path /var/lib/postgresql/data.
 

@@ -56,58 +56,39 @@ this path is really `/dev/sdb1`; otherwise, do not start the Compose.
 
 ## Network and access
 
-The server is published only on these local addresses:
+The server is published only on a local address:
 
 ```text
-127.0.0.1:2283          destino do Tailscale Funnel
+127.0.0.1:2283
 ```
 
-LAN and tailnet access are provided through Tailscale Funnel/Serve. Binding
-only to localhost avoids startup failures when the network or Tailscale
-interfaces are not ready yet.
+Binding only to localhost avoids startup failures when the network or Tailscale
+interfaces are not ready yet. There is no port forwarding on the router. Two
+addresses forward to it:
 
-There is no port forwarding on the router and no direct publishing of port 2283
-to the Internet.
+| Address | Reachable from | Through |
+|---|---|---|
+| `https://immich.plu.nz` | the internet | Cloudflare Tunnel (`cloudflared.container`) |
+| `https://bazzite.tail9319fe.ts.net:10000` | the tailnet only | Tailscale Serve |
 
-### Tailscale Funnel
+Cloudflare's free plan limits each upload to 100 MB, so larger videos need the
+tailnet address. It also works when the tunnel is down.
 
-Funnel is active so that people without Tailscale can access Immich
-in the browser:
+To share photos, prefer Immich public links with a password and an expiry date,
+disabling download and upload when they are not needed. Do not share the
+administrative account.
 
-```text
-https://bazzite.tail9319fe.ts.net:10000
-```
+### Tailscale Serve
 
-The current Funnel configuration is kept by the Tailscale daemon's state,
-not by a Quadlet or a file in this repository. The local service it forwards to is
-`http://127.0.0.1:2283`.
-
-Check:
+The configuration is kept by the Tailscale daemon's state, not by a file in this
+repository. Port 10000 was a public Funnel until 2026-12-23. To check or recreate it:
 
 ```bash
-tailscale funnel status
-tailscale serve status
+tailscale serve status            # port 10000 must say "tailnet only"
+tailscale serve --bg --https=10000 http://127.0.0.1:2283
 ```
 
-Recreate or update Funnel:
-
-```bash
-tailscale funnel --bg --https=10000 http://127.0.0.1:2283
-```
-
-Disable the entire Funnel configuration:
-
-```bash
-tailscale funnel reset
-```
-
-Funnel makes the endpoint public. To share photos, prefer Immich public
-links with a password and an expiry date, disabling download and
-upload when they are not needed. Do not share the administrative account.
-
-The existing Tailscale Serve service for `localhost:3000` must be preserved;
-that is why Immich uses public port `10000`, instead of replacing the Serve on
-port 443.
+Do not use `tailscale funnel` here: it would put this address back on the internet.
 
 ## Operation
 
@@ -185,14 +166,12 @@ Do not point staging at this deployment's `UPLOAD_LOCATION` or
 - CUDA, ROCm, OpenVINO and other ML accelerations are not configured.
 - Google Takeout, NAS, parity, off-site backups and additional services are not
   yet part of this deployment.
-- Funnel must be treated as public exposure and turned off when it is not
-  needed.
 
 ## References
 
 - [Immich — Docker Compose](https://docs.immich.app/install/docker-compose/)
 - [Immich — Sharing](https://docs.immich.app/features/sharing/)
-- [Tailscale — Funnel](https://tailscale.com/docs/features/tailscale-funnel)
+- [Tailscale — Serve](https://tailscale.com/docs/features/tailscale-serve)
 
 ### Automatic recovery
 

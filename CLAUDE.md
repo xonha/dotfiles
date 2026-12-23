@@ -12,7 +12,7 @@ machine.
 - [Lab](bazzite/lab/README.md) — Arch Linux development environment on Bazzite
 - [Crafty / Minecraft](bazzite/crafty/README.md) — Crafty Controller on bazzite; Tailscale-only access for friends
 - [Samba / Storage](bazzite/samba/README.md) — 1 TB HDD on bazzite shared over Tailscale via Samba (rootless Podman + Quadlet)
-- [Immich](bazzite/immich/README.md) — photo/video library on bazzite with Podman Compose and Tailscale Funnel
+- [Immich](bazzite/immich/README.md) — photo/video library on bazzite with Podman Compose, public through Cloudflare Tunnel
 - [Keeper.sh](bazzite/keeper/README.md) — calendar sync and MCP server on bazzite, at `keeper.plu.nz` (tailnet only)
 - [Caddy](bazzite/caddy/README.md) — HTTPS for private `*.plu.nz` names on bazzite, reachable only over Tailscale
 - [Setup notes](setup/README.md) — wake-from-suspend, udev rules, hardware quirks

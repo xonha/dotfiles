@@ -43,5 +43,5 @@ Keeper.sh runs on Bazzite as a rootless Quadlet service, on local port
 ## Immich
 
 Immich runs on Bazzite with Podman Compose, a library on the separate HDD and
-LAN/Tailscale/Funnel access. The operational guide is in
+Cloudflare Tunnel and Tailscale access. The operational guide is in
 [`bazzite/immich/README.md`](bazzite/immich/README.md).
