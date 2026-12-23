@@ -1,6 +1,8 @@
 -- Tiled 4K workspace: zones 4 5 6 above zones 1 2 3.
 -- The navbar is on the top edge, so the rows use the normal Hyprland gap.
 local middle_bar_height = 0
+-- Center zones show 1920 px wide windows; the extra 4 px are the 2 px borders.
+local center_width = 1920 + 4
 -- Set to true to widen a focused peripheral zone into the center zone.
 local expand_peripheral_on_focus = false
 local stash_prefix = "special:four-zones-"
@@ -58,7 +60,7 @@ local function assigned_zone(window)
 end
 
 local function zone_boxes(area)
-  local center = math.floor(area.w * 0.56)
+  local center = center_width
   local center_x = area.x + math.floor((area.w - center) / 2)
   local side = center_x - area.x
   local right_x = center_x + center
