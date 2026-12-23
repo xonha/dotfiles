@@ -24,7 +24,7 @@ BarWidget {
   }
   readonly property color profileColor: {
     var value = profile.toLowerCase()
-    if (value === "maistodos") return "#cba6f7"
+    if (value === "maistodos") return "#f38ba8"
     if (value === "devbot") return "#89b4fa"
     return root.bar ? root.bar.barForeground : Color.foreground
   }
@@ -60,6 +60,28 @@ BarWidget {
     onExited: function(exitCode) {
       root.loading = false
       if (exitCode === 0) root.readProfile()
+    }
+  }
+
+  // The default browser also changes outside this widget (SUPER + I runs the
+  // same script), so follow the file that stores it. One cycle writes the file
+  // once per MIME type; wait for the last write before reading.
+  FileView {
+    path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") || "") + "/.config") + "/mimeapps.list"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: {
+      reload()
+      refreshTimer.restart()
+    }
+  }
+
+  Timer {
+    id: refreshTimer
+    interval: 200
+    onTriggered: {
+      if (statusProc.running) restart()
+      else root.readProfile()
     }
   }
 

@@ -136,7 +136,7 @@ run() {
   # Keep the local plugin forks in sync with the versioned copies. Plugin code
   # must be copied: Omarchy does not load plugin directories through symlinks.
   local fork source target
-  for fork in xonha.omavoice xonha.microphone-rnnoise xonha.next-event xonha.fingerprint xonha.lg-pl5 xonha.game-mode; do
+  for fork in xonha.omavoice xonha.microphone-rnnoise xonha.next-event xonha.fingerprint xonha.lg-pl5 xonha.game-mode xonha.cycle_browser; do
     source="$OMARCHY_ROOT/plugins/$fork"
     target="$HOME/.config/omarchy/plugins/$fork"
     if [[ -L $target ]]; then

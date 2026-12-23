@@ -115,7 +115,7 @@ hl.unbind("SUPER + SHIFT + B")
 hl.unbind("SUPER + SHIFT + W") -- Omarchy default: Omawrite
 hl.unbind("SUPER + SHIFT + RETURN")
 hl.unbind("SUPER + L")
-o.bind("SUPER + I", "Switch input language", "omarchy-input-method cycle")
+o.rebind("SUPER + I", "Alternar navegador padrão", "~/.config/scripts/cycle-browser-profile.sh --cycle") -- Omarchy default: Switch input language
 hl.unbind("SUPER + K")
 o.bind("SUPER + BACKSPACE", "Menu de sessão", "omarchy-menu toggle system")
 o.bind("SUPER + P", "Selecionar cor da tela", "hyprpicker --autocopy --notify")

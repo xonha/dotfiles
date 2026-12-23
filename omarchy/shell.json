@@ -124,10 +124,6 @@
           "repositoryScope": "Owned and organizations"
         },
         {
-          "id": "xonha.cycle_browser",
-          "scriptPath": "/home/henrique/.config/scripts/cycle-browser-profile.sh"
-        },
-        {
           "id": "omarchy.agents",
           "providers": {
             "agy": {
@@ -137,6 +133,10 @@
               "enabled": false
             }
           }
+        },
+        {
+          "id": "xonha.cycle_browser",
+          "scriptPath": "/home/henrique/.config/scripts/cycle-browser-profile.sh"
         },
         {
           "id": "xonha.fingerprint"

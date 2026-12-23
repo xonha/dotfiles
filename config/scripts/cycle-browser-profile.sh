@@ -3,10 +3,10 @@
 
 set -Eeuo pipefail
 
-# id|desktop file|label
+# id|desktop file|label|browser|OSD glyph
 PROFILES=(
-  "pessoal|brave-origin.desktop|Pessoal"
-  "maistodos|google-chrome-maistodos.desktop|MaisTodos"
+  "pessoal|brave-origin.desktop|Pessoal|Brave|󰖟"
+  "maistodos|google-chrome-maistodos.desktop|MaisTodos|Chrome|󰊯"
 )
 
 MIMES=(
@@ -49,13 +49,18 @@ apply_profile() {
   done
 }
 
+show_osd() {
+  command -v omarchy-osd >/dev/null || return 0
+  omarchy-osd -i "$(field "$1" 5)" -m "$(field "$1" 4) · $(field "$1" 3)" || true
+}
+
 cycle_profile() {
-  local index
-  index=$(current_index) || {
-    apply_profile 0
-    return
-  }
-  apply_profile "$(((index + 1) % ${#PROFILES[@]}))"
+  local index next=0
+  if index=$(current_index); then
+    next=$(((index + 1) % ${#PROFILES[@]}))
+  fi
+  apply_profile "$next"
+  show_osd "$next"
 }
 
 set_profile() {
