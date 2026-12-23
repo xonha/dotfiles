@@ -3,16 +3,14 @@
 Keeper.sh runs as a rootless Quadlet using the standalone image. That
 image includes web, API, cron, worker, PostgreSQL, Redis and MCP.
 
-The image in use is built locally, not the published `ghcr.io/ridafkih/keeper-standalone:2`.
-See [Local image](#local-image).
+It uses the official image, pinned to a version in `keeper.container`.
+See [Upgrading](#upgrading).
 
 ## Installation
 
 From a client with this repository and SSH, run `./bazzite/setup.sh keeper`.
-The script requires `keeper.env` with the secrets configured and the local image
-`localhost/keeper-standalone:meet`; if it does not exist, it builds the image
-from `~/.local/src/keeper.sh` on the host. It installs the Quadlet without requiring
-mise or a clone of the dotfiles on Bazzite.
+The script requires `keeper.env` with the secrets configured. It installs the
+Quadlet without requiring mise or a clone of the dotfiles on Bazzite.
 
 As a manual alternative, after installing the Quadlet from this
 repository:
@@ -59,50 +57,37 @@ Configure separate OAuth credentials for each provider.
 `WEBHOOK_PUBLIC_URL` should only be set when there is a public HTTPS
 URL reachable by the providers.
 
-## Local image
+## Closed registration
 
-Upstream does not copy Google Meet between calendars: `conferenceData` and
-`hangoutLink` are read from the source event but dropped on write, so the
-mirror loses the link. The fork at `~/.local/src/keeper.sh` on bazzite carries that
-data through the Google → Google flow and writes with `conferenceDataVersion=1`.
+`keeper.plu.nz` is on the internet, so new accounts must be refused:
 
-The change is not upstream. Until it is, a `podman pull` of the published
-tag **reverts the behavior** — `keeper.container` points to the local tag
-precisely so that a routine pull does not swap the image by accident.
+- **Google and email:** `REGISTRATION_EMAIL_DOMAINS=plu.nz` in `keeper.env`.
+  Existing accounts keep working whatever their domain.
+- **Username and password:** that setting does **not** apply. In 2.34.16
+  `/api/auth/username-only/sign-up` still creates accounts (tested on a copy of the
+  database). It has to be blocked in Cloudflare, with a WAF custom rule on
+  the `plu.nz` zone: hostname `keeper.plu.nz` and URI path containing
+  `/username-only/sign-up`, action Block. The rule is not versioned here.
 
-### Rebuild
+## Upgrading
 
-The source lives on bazzite, synced from the working clone:
+Migrations run on their own at boot and cannot be undone: going back to an older
+image requires restoring the backup made before the upgrade.
 
-```bash
-# do clone do keeper.sh, na máquina de desenvolvimento
-rsync -az --delete \
-  --exclude node_modules --exclude .git --exclude dist --exclude .next --exclude .turbo \
-  ./ bazzite:~/.local/src/keeper.sh/
-```
+1. Back up the database (see [Operation](#operation)).
+2. Change the tag in `keeper.container` here and in
+   `~/.config/containers/systemd/keeper.container` on bazzite. `setup.sh` refuses to
+   replace a unit that differs.
+3. Run `podman pull` for the new tag, then `systemctl --user daemon-reload` and
+   `systemctl --user restart keeper.service`.
 
-```bash
-# no bazzite
-cd ~/.local/src/keeper.sh
-podman build -f docker/standalone/Dockerfile -t localhost/keeper-standalone:meet .
-systemctl --user restart keeper.service
-```
+### Google Meet links
 
-The build takes a few minutes and compiles the whole monorepo. Migrations run
-on their own at boot (`init-db` calls `packages/database/scripts/migrate.ts`), so
-there is no manual database step.
-
-### Going back to upstream
-
-```bash
-sed -i 's|^Image=localhost/keeper-standalone:meet|Image=ghcr.io/ridafkih/keeper-standalone:2|' \
-  ~/.config/containers/systemd/keeper.container
-systemctl --user daemon-reload
-systemctl --user restart keeper.service
-```
-
-The `event_states.conference` column that the migration adds is additive and stays
-inert in the published image — there is no need to roll back the database.
+Until December 2026 this ran a fork that copied Google Meet between calendars.
+The change was merged upstream (ridafkih/keeper.sh#1005) and released in 2.34.14.
+Upstream copies the Meet link only when **Sync Meeting Links** is on for the source
+calendar, and its migration turns that off for every existing calendar. It was
+turned back on for the calendar that already had Meet events.
 
 ## Operation
 
@@ -112,7 +97,7 @@ podman logs -f keeper
 systemctl --user restart keeper.service
 ```
 
-Logical database backup before swapping the image:
+Logical database backup, also needed before every upgrade:
 
 ```bash
 mkdir -p ~/backups/keeper

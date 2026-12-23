@@ -72,7 +72,7 @@ the Windows system tray (not just in the WSL2 environment).
 |---------|------------|--------|---------|
 | `lab` | Quadlet rootless | SSH `2224` | Arch development environment (see [lab/README.md](lab/README.md)) |
 | `crafty` | Quadlet rootless | `8443`, `https://crafty.plu.nz` (tailnet only), `25565` | Minecraft server manager (see [crafty/README.md](crafty/README.md)) |
-| `keeper` | Quadlet rootless | local `8088`, `https://keeper.plu.nz` (tailnet only), Tailscale Serve `8444` | Calendar sync and MCP server (see [keeper/README.md](keeper/README.md)) |
+| `keeper` | Quadlet rootless | local `8088`, Tailscale Serve `8444`, public Cloudflare Tunnel | Calendar sync and MCP server (see [keeper/README.md](keeper/README.md)) |
 | `caddy` | Quadlet rootless | local `8453`, Tailscale Serve TCP `443` | HTTPS for private `*.plu.nz` names (see [caddy/README.md](caddy/README.md)) |
 | `jellyfin` | Quadlet rootless | local `8096`, Tailscale Serve `8450`, public Cloudflare Tunnel | Media server (see [jellyfin/README.md](jellyfin/README.md)) |
 | `mediarium` | Quadlet rootless | local `8264`, Tailscale Serve `8449`, public Cloudflare Tunnel | Media manager (see [mediarium/README.md](mediarium/README.md)) |
@@ -106,9 +106,8 @@ An existing file that differs from the versioned copy must be reviewed before
 the setup can replace it.
 
 Set up service-specific secrets and storage first, as described in each
-service's README. Keeper also requires its patched source tree on the host to
-build `localhost/keeper-standalone:meet`. The Lab container still maintains
-its own clone of the dotfiles inside its isolated home.
+service's README. The Lab container still maintains its own clone of the
+dotfiles inside its isolated home.
 
 Manage services on `bazzite`:
 
