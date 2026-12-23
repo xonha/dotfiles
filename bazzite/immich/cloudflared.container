@@ -9,7 +9,9 @@ Image=docker.io/cloudflare/cloudflared:2026.11.2
 ContainerName=cloudflared-immich
 Network=host
 EnvironmentFile=%h/.config/cloudflared/immich.env
-Exec=tunnel --no-autoupdate run
+# With Network=host, the default metrics address is open to the LAN and shows the
+# tunnel configuration.
+Exec=tunnel --no-autoupdate --metrics 127.0.0.1:20241 run
 
 [Service]
 Restart=always
