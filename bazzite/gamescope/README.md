@@ -2,10 +2,19 @@
 
 The Steam session on `bazzite` runs in gamescope, which drives one output at a
 time, and Sunshine streams that output. `10-gamescope-output.conf` makes it
-prefer `HDMI-A-1`, with the DisplayPort dummy plug (`DP-3`) as the fallback.
+prefer `HDMI-A-1`, with the DisplayPort dummy plug as the fallback.
 
-The DisplayPort dummy limits streaming to 60 fps: its EDID lists 1080p at
-120 Hz, but the kernel only offers 60 Hz at that resolution.
+`SCREEN_WIDTH` and `SCREEN_HEIGHT` in the same file fix the output at 1080p.
+Without them gamescope can pick the TV's preferred mode, 4K, and Steam Remote
+Play then shows only the top-left quarter of the screen.
+
+The output runs at 60 Hz. The TV's EDID, read on 2026-12-22, lists nothing above
+60 Hz, although a 1080p 120 Hz mode was used before. The DisplayPort dummy also
+only gets 60 Hz at 1080p. Check what the TV offers with:
+
+```bash
+ssh bazzite 'cat ~/.config/gamescope/edid.bin.modes'
+```
 
 `50-composite-force.lua` makes gamescope compose everything into one hardware
 plane. Sunshine captures a single plane, so without it Moonlight shows a black
