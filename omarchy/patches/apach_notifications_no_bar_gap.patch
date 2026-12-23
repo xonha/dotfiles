@@ -1,0 +1,8 @@
+--- a/CenterWindow.qml
++++ b/CenterWindow.qml
+@@ -71,7 +71,7 @@
+   readonly property real leftInset: marginX + (barPos === "left" ? barThickness + gap : 0)
+   readonly property real rightInset: marginX + (barPos === "right" ? barThickness + gap : 0)
+-  readonly property real topInset: marginY + (barPos === "top" ? barThickness + gap : 0)
++  readonly property real topInset: barPos === "top" ? barThickness : marginY
+   readonly property real bottomInset: marginY + (barPos === "bottom" ? barThickness + gap : 0)

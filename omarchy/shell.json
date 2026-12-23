@@ -58,20 +58,23 @@
           "urgentDiskPct": 80
         },
         {
+          "id": "intelligentwolf.taskbar",
+          "scope": "hidden"
+        },
+        {
           "hidden": [
             "1"
           ],
           "id": "xonha.tray",
           "pinned": []
-        },
-        {
-          "id": "intelligentwolf.taskbar",
-          "scope": "hidden"
         }
       ],
       "right": [
         {
           "id": "omarchy.indicators"
+        },
+        {
+          "id": "io.github.emdmed.omantra"
         },
         {
           "id": "omarchy.system-update"
@@ -94,9 +97,6 @@
         {
           "id": "io.github.hank-dev.ledvance",
           "autoAccent": false
-        },
-        {
-          "id": "io.github.emdmed.omantra"
         },
         {
           "batteryDisplayMode": 0,

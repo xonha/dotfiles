@@ -5,7 +5,7 @@ rtk = "latest"
 "pipx:graphifyy" = "latest"
 "pipx:git+https://github.com/github/spec-kit.git" = "latest"
 "cargo:domain-check" = "latest"
-bun = "1.4.5"
+bun = "1.5.0"
 gemini-cli = "latest"
 go = "1.27"
 "go:github.com/wailsapp/wails/v3/cmd/wails3" = "3.1.0"
@@ -16,6 +16,7 @@ cloudflare-cf = "1"
 rust = "stable"
 vite-plus = "latest"
 supabase = "latest"
+gcloud = "latest"
 
 [settings]
 disable_tools = ["antigravity-cli", "oh-my-pi", "pi"]

@@ -95,6 +95,13 @@ run() {
   else
     omarchy plugin add https://github.com/ApachaiZ/omarchy-notification-center.git --enable --yes
   fi
+  local notification_patch="$OMARCHY_ROOT/patches/apach_notifications_no_bar_gap.patch"
+  if patch --dry-run --batch -p1 -d "$notification_center" < "$notification_patch" >/dev/null; then
+    patch --batch -p1 -d "$notification_center" < "$notification_patch"
+  elif ! patch --dry-run --batch -R -p1 -d "$notification_center" < "$notification_patch" >/dev/null; then
+    error "Notification center changed upstream; review $notification_patch before applying."
+    return 1
+  fi
   omarchy bar move apach.notifications --section right
 
   # The optional engine lets the notification center control toast placement.
