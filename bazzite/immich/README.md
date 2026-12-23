@@ -142,8 +142,11 @@ keep `Linger=yes`.
 
 The setup installs an override in
 `~/.config/systemd/user/podman-restart.service.d/` with
-`RequiresMountsFor=/run/media/system/hd`. This way, the service waits for the HDD before
-trying to start the containers. The setup also refuses to start if the mount is not
+`RequiresMountsFor=/run/media/system/hd` and an `ExecStartPre` that waits up to 60
+seconds for the HDD. The wait is needed because the user manager does not wait for
+system mounts. When this service fails at boot, systemd can kill the `conmon` of
+containers that did start; they keep running, but Podman no longer monitors them
+until they are stopped and started. The setup also refuses to start if the mount is not
 `/dev/sdb1` or if `UPLOAD_LOCATION` does not exist.
 
 The setup also enables `immich-healthcheck.timer`, which runs every five
