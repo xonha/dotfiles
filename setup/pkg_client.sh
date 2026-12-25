@@ -23,6 +23,7 @@ PKG_CLIENT_EXTRA=(
   code
   papirus-icon-theme
   claude-desktop
+  gopass
 )
 
 PKG_CLIENT_AUR=(
