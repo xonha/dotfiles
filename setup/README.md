@@ -20,6 +20,7 @@ to the user's unit directory by the remote setup, without requiring mise on the 
 | `bash.sh` | Configures Bash as the login shell after validating `/etc/shells`. |
 | `pkg_client.sh` | Catalog of apps, monitor tools and services for any Arch-based client. |
 | `claude_chrome_brave.sh` | Copies the Claude in Chrome native messaging manifest that Claude Code generates into the Brave Origin profiles, which Claude Code does not cover. |
+| `bitwarden_brave.sh` | Copies the native messaging manifest that Bitwarden desktop generates into the Brave Origin profiles, so the extension can unlock through the desktop app. |
 | `services.sh` | Enables the available system services. |
 | `udev/usbc_wakeup.sh` | Installs the udev rule for wake from the external keyboard on this ThinkPad. |
 | `cpu_boost/install.sh` | Installs `cpu_boost_sync.service`, which turns CPU boost off in `power-saver` or on battery ([runbook](cpu_boost/README.md)). |
