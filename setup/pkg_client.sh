@@ -17,7 +17,6 @@ PKG_CLIENT_EXTRA=(
   google-chrome
   transmission-gtk
   bambustudio-bin
-  bitwarden
   kodi
   xdg-desktop-portal-wlr
   code
@@ -28,6 +27,9 @@ PKG_CLIENT_EXTRA=(
 
 PKG_CLIENT_AUR=(
   aur/onlyoffice-bin
+  # extra/bitwarden lags behind the auto-updated browser extension, and the
+  # two must speak the same protocol for biometric unlock.
+  aur/bitwarden-bin
   aur/metrolist-desktop-bin
 )
 
