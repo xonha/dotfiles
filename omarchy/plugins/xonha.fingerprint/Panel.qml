@@ -23,6 +23,12 @@ Panel {
   property var readers: []
   property string selectedReader: ""
   property string preferredReader: ""
+  property string selectedFinger: ""
+  readonly property var hands: [
+    ["left-little-finger", "left-ring-finger", "left-middle-finger", "left-index-finger", "left-thumb"],
+    ["right-thumb", "right-index-finger", "right-middle-finger", "right-ring-finger", "right-little-finger"]
+  ]
+  readonly property bool fingerEnrolled: isEnrolled(selectedFinger)
   property bool statusReady: false
 
   function readerLabel(reader) {
@@ -44,14 +50,40 @@ Panel {
     return count
   }
 
-  function nextFinger() {
+  function isEnrolled(finger) {
     var selected = selectedDevice()
-    var enrolled = selected && Array.isArray(selected.fingers) ? selected.fingers : []
+    return !!selected && Array.isArray(selected.fingers) && selected.fingers.indexOf(finger) >= 0
+  }
+
+  function fingerLabel(finger) {
+    var name = finger.replace(/^(left|right)-/, "").replace(/-finger$/, "")
+    return name.charAt(0).toUpperCase() + name.slice(1)
+  }
+
+  function suggestedFinger() {
     var choices = ["right-index-finger", "right-thumb", "left-index-finger", "left-thumb"]
     for (var i = 0; i < choices.length; i++) {
-      if (enrolled.indexOf(choices[i]) < 0) return choices[i]
+      if (!isEnrolled(choices[i])) return choices[i]
     }
-    return ""
+    return choices[0]
+  }
+
+  function moveFinger(dx, dy) {
+    for (var hand = 0; hand < hands.length; hand++) {
+      var index = hands[hand].indexOf(selectedFinger)
+      if (index < 0) continue
+      var row = Math.max(0, Math.min(hands.length - 1, hand + dy))
+      selectedFinger = hands[row][Math.max(0, Math.min(hands[row].length - 1, index + dx))]
+      return
+    }
+  }
+
+  function moveReader(direction) {
+    for (var i = 0; i < readers.length; i++) {
+      if (readers[i].reader !== selectedReader) continue
+      selectedReader = readers[(i + direction + readers.length) % readers.length].reader
+      return
+    }
   }
 
   function refresh() {
@@ -70,6 +102,7 @@ Panel {
     if (!selectedDevice()) {
       selectedReader = readers.length ? (preferredReader || readers[0].reader) : ""
     }
+    if (!selectedFinger) selectedFinger = suggestedFinger()
   }
 
   function open() { root.controller.show(); root.refresh() }
@@ -77,12 +110,12 @@ Panel {
   function toggle() { if (root.opened) root.close(); else root.open() }
 
   function runAction(kind) {
-    if (!root.bar || !root.selectedDevice()) return
-    var finger = kind === "enroll" ? root.nextFinger() : ""
-    if (kind === "enroll" && !finger) return
+    if (!root.bar || !root.selectedDevice() || !root.selectedFinger) return
+    // Enroll needs a free finger; every other action needs an enrolled one.
+    if ((kind === "enroll") === root.fingerEnrolled) return
     root.close()
     var command = root.action + " " + kind + " --reader " + root.selectedReader
-    if (finger) command += " --finger " + finger
+      + " --finger " + root.selectedFinger
     root.bar.run('omarchy-launch-floating-terminal-with-presentation "' + command + '"')
   }
 
@@ -135,17 +168,21 @@ Panel {
     open: root.opened
     focusTarget: keyCatcher
     contentWidth: panel.fittedContentWidth(Style.space(360))
-    contentHeight: panel.fittedContentHeight(column.implicitHeight, Style.space(480))
+    contentHeight: panel.fittedContentHeight(column.implicitHeight, Style.space(620))
 
     PanelKeyCatcher {
       id: keyCatcher
       anchors.fill: parent
       onCloseRequested: root.close()
       onActivateRequested: root.refresh()
+      onMoveRequested: function(dx, dy) { root.moveFinger(dx, dy) }
+      onTabRequested: function(direction) { root.moveReader(direction) }
+      onDeleteRequested: root.runAction("delete")
       onTextKey: function(t) {
         if (t === "r" || t === "R") root.refresh()
         if (t === "v" || t === "V") root.runAction("verify")
         if (t === "e" || t === "E") root.runAction("enroll")
+        if (t === "i" || t === "I") root.runAction("improve")
       }
 
       Column {
@@ -189,28 +226,82 @@ Panel {
 
         PanelSectionHeader {
           width: parent.width
-          text: "ACTIONS · " + root.readerLabel(root.selectedReader)
+          text: "FINGER · " + root.readerLabel(root.selectedReader)
           foreground: root.foreground
           fontFamily: root.fontFamily
         }
 
+        Repeater {
+          model: root.hands
+          Column {
+            id: handColumn
+            required property var modelData
+            required property int index
+            width: column.width
+            spacing: Style.space(4)
+            Text {
+              textFormat: Text.PlainText
+              text: handColumn.index === 0 ? "Left hand" : "Right hand"
+              color: root.dim
+              font.family: root.fontFamily
+              font.pixelSize: Style.font.caption
+            }
+            Row {
+              width: parent.width
+              spacing: Style.space(4)
+              Repeater {
+                model: handColumn.modelData
+                FingerChip {
+                  required property string modelData
+                  width: (handColumn.width - Style.space(4) * 4) / 5
+                  finger: modelData
+                }
+              }
+            }
+          }
+        }
+
         Row {
           width: parent.width
-          spacing: Style.space(8)
+          spacing: Style.space(6)
           ActionTile {
-            width: (parent.width - parent.spacing) / 2
+            width: (parent.width - parent.spacing * 3) / 4
             label: "Enroll"
-            hint: root.nextFinger() || "No slots available"
-            enabled: !!root.selectedDevice() && !!root.nextFinger()
+            hint: "E"
+            enabled: !!root.selectedDevice() && !root.fingerEnrolled
             onClicked: root.runAction("enroll")
           }
           ActionTile {
-            width: (parent.width - parent.spacing) / 2
+            width: (parent.width - parent.spacing * 3) / 4
             label: "Verify"
-            hint: "verify fingerprint"
-            enabled: !!root.selectedDevice() && root.selectedDevice().count > 0
+            hint: "V"
+            enabled: !!root.selectedDevice() && root.fingerEnrolled
             onClicked: root.runAction("verify")
           }
+          ActionTile {
+            width: (parent.width - parent.spacing * 3) / 4
+            label: "Improve"
+            hint: "I"
+            enabled: !!root.selectedDevice() && root.fingerEnrolled
+            onClicked: root.runAction("improve")
+          }
+          ActionTile {
+            width: (parent.width - parent.spacing * 3) / 4
+            label: "Delete"
+            hint: "X"
+            enabled: !!root.selectedDevice() && root.fingerEnrolled
+            onClicked: root.runAction("delete")
+          }
+        }
+
+        Text {
+          width: parent.width
+          textFormat: Text.PlainText
+          text: "Improve deletes the finger, enrolls it again covering more of its surface, then tests it."
+          color: root.dim
+          font.family: root.fontFamily
+          font.pixelSize: Style.font.caption
+          wrapMode: Text.WordWrap
         }
 
         Text {
@@ -264,6 +355,32 @@ Panel {
     MouseArea {
       anchors.fill: parent
       onClicked: root.selectedReader = row.device.reader
+    }
+  }
+
+  component FingerChip: Rectangle {
+    id: chip
+    property string finger: ""
+    readonly property bool enrolled: root.isEnrolled(finger)
+    readonly property bool current: root.selectedFinger === finger
+    height: Style.space(30)
+    radius: Style.cornerRadius
+    color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, enrolled ? 0.18 : 0.03)
+    border.width: current ? 2 : 1
+    border.color: current ? root.foreground : root.dim
+
+    Text {
+      anchors.centerIn: parent
+      textFormat: Text.PlainText
+      text: (chip.enrolled ? "✓ " : "") + root.fingerLabel(chip.finger)
+      color: chip.enrolled || chip.current ? root.foreground : root.dim
+      font.family: root.fontFamily
+      font.pixelSize: Style.font.caption
+      font.bold: chip.enrolled
+    }
+    MouseArea {
+      anchors.fill: parent
+      onClicked: root.selectedFinger = chip.finger
     }
   }
 

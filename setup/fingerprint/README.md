@@ -40,8 +40,16 @@ python3 setup/fingerprint/fingerprint_device.py enroll --reader synaptics
 python3 setup/fingerprint/fingerprint_device.py verify --reader synaptics
 ```
 
-The `xonha.fingerprint` Omarchy widget offers the same per-reader enrollment
-and verification from the bar. It uses the `` glyph and the system `fprintd`,
+Pass `--finger` (for example `left-thumb`) to choose the finger. `improve` and
+`delete` require it:
+
+```sh
+python3 setup/fingerprint/fingerprint_device.py improve --reader synaptics --finger right-thumb
+python3 setup/fingerprint/fingerprint_device.py delete --reader synaptics --finger right-thumb
+```
+
+The `xonha.fingerprint` Omarchy widget offers the same per-reader actions
+from the bar. It uses the `` glyph and the system `fprintd`,
 not the original `fingerprint-ocv` daemon.
 
 For automatic selection by whether the dongle is connected, register one
