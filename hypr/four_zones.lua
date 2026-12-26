@@ -33,6 +33,11 @@ local preferred_zone_by_class = {
   ["foot-maistodos-ssh"] = 5,
   ["BambuStudio"] = 5,
 }
+-- Omarchy floats these by default. Tile them however they open, including from
+-- the tray or the launcher, where no shortcut is waiting for the window.
+local tile_on_open_classes = {
+  ["bitwarden"] = true,
+}
 local pending_launches = {}
 
 local function least_populated_zone(count)
@@ -410,7 +415,7 @@ hl.on("window.open", function(window)
   end
   local workspace = samsung_workspace()
   if workspace and window.workspace and window.workspace.id == workspace.id and
-      not window.floating then show_window(window) end
+      (not window.floating or tile_on_open_classes[window.class]) then show_window(window) end
 end)
 
 hl.on("window.title", function(window)
