@@ -22,3 +22,11 @@ hl.device({
   name = "at-translated-set-2-keyboard",
   kb_options = "caps:swapescape",
 })
+
+-- The Corne's right half reaches the left one over Bluetooth, so a late key
+-- release turns into a run of repeated letters. Wait longer before repeating
+-- (default 250 ms) to hide short stalls, on this keyboard only.
+hl.device({
+  name = "zmk-project-corne-keyboard",
+  repeat_delay = 500,
+})
