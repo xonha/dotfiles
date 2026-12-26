@@ -1,0 +1,7 @@
+{
+  "id": "xonha.polkit",
+  "name": "Xonha Polkit Agent",
+  "omarchy": {
+    "clonedFrom": "omarchy.polkit"
+  }
+}

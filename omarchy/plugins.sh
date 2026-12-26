@@ -64,6 +64,36 @@ install_xonha_bar() (
   success "Installed xonha.bar."
 )
 
+# Omarchy's authentication dialog, patched to offer the fingerprint when the lid
+# is shut but the USB reader is connected.
+install_xonha_polkit() (
+  local native="${OMARCHY_PATH:-/usr/share/omarchy}/shell/plugins/polkit"
+  local config="$HOME/.config/omarchy"
+  local target="$config/plugins/xonha.polkit"
+  local clone="$OMARCHY_ROOT/plugins/xonha.polkit/clone.json"
+  local polkit_patch="$OMARCHY_ROOT/patches/xonha_polkit.patch"
+  local stage
+
+  if [[ -L $target || ( -e $target && ! -d $target ) ]]; then
+    error "Refusing to replace a non-directory or symlinked plugin: $target"
+    return 1
+  fi
+  mkdir -p "$config/plugins" || return 1
+  stage=$(mktemp -d "$config/.xonha-polkit.XXXXXX") || return 1
+  trap 'rm -rf -- "$stage"' EXIT
+  cp -aL "$native/." "$stage/" || return 1
+  if ! patch --batch --forward --fuzz=0 -p1 -d "$stage" < "$polkit_patch"; then
+    error "Omarchy polkit agent changed upstream; review $polkit_patch. Installed plugin was not touched."
+    return 1
+  fi
+  jq --slurpfile clone "$clone" '. * $clone[0]' "$native/manifest.json" > "$stage/manifest.json" || return 1
+  omarchy plugin validate "$stage" || return 1
+
+  mkdir -p "$target" || return 1
+  cp -aL "$stage/." "$target/" || return 1
+  success "Installed xonha.polkit."
+)
+
 run() {
   header "Install Omarchy shell plugins"
 
@@ -132,6 +162,7 @@ run() {
   fi
 
   install_xonha_bar
+  install_xonha_polkit
 
   # Keep the local plugin forks in sync with the versioned copies. Plugin code
   # must be copied: Omarchy does not load plugin directories through symlinks.
@@ -155,6 +186,11 @@ run() {
   install -m 0755 "$DOTFILES_ROOT/setup/fingerprint/fingerprint_device.py" "$fingerprint_helper"
   if omarchy-shell shell ping >/dev/null 2>&1; then
     omarchy-shell shell rescanPlugins
+    if ! omarchy plugin list --json | jq -e 'any(.[]; .id == "xonha.polkit" and .enabled)' >/dev/null; then
+      omarchy plugin enable xonha.polkit
+      # Swapping agents live leaves none registered until the shell restarts.
+      omarchy-restart-shell
+    fi
   fi
 
   success "Omarchy shell plugins installed and enabled."
@@ -164,6 +200,7 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   case "${1:-}" in
     "") run ;;
     --xonha-bar-only) install_xonha_bar ;;
-    *) error "Usage: $0 [--xonha-bar-only]"; exit 2 ;;
+    --xonha-polkit-only) install_xonha_polkit ;;
+    *) error "Usage: $0 [--xonha-bar-only|--xonha-polkit-only]"; exit 2 ;;
   esac
 fi

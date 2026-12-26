@@ -1,0 +1,13 @@
+--- a/PolkitAgent.qml
++++ b/PolkitAgent.qml
+@@ -345,7 +345,9 @@
+ 
+   Process {
+     id: laptopClosedProc
+-    command: ["bash", "-c", "omarchy-hw-laptop-closed && echo closed || echo open"]
++    // Ask the gate PAM runs, so the card shows the method PAM is waiting on: with
++    // the lid shut it still allows the fingerprint while the USB reader is in.
++    command: ["bash", "-c", "gate=/usr/local/libexec/xonha-fingerprint-lid-gate; [[ -x $gate ]] || gate=omarchy-hw-laptop-closed; $gate && echo closed || echo open"]
+     stdout: StdioCollector { id: laptopClosedOut; waitForEnd: true }
+     onExited: root.laptopClosed = String(laptopClosedOut.text || "").trim() === "closed"
+   }

@@ -167,10 +167,12 @@
     "transparencyToggle": false
   },
   "cloneSourceRestores": [
-    "apach.notification-engine"
+    "apach.notification-engine",
+    "xonha.polkit"
   ],
   "disabledPlugins": [
-    "omarchy.notifications"
+    "omarchy.notifications",
+    "omarchy.polkit"
   ],
   "dock": {
     "visibility": "off"
@@ -182,6 +184,9 @@
   "plugins": [
     {
       "id": "apach.notification-engine"
+    },
+    {
+      "id": "xonha.polkit"
     }
   ],
   "version": 1
