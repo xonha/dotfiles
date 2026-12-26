@@ -48,7 +48,7 @@ o.bind(
 )
 o.rebind("SUPER + X", "Files", grid_app(match_classes("folio"), "folio", 2)) -- Omarchy default: Universal cut
 o.bind("SUPER + S", "Files (position 5)", grid_app(match_classes("folio"), "folio", 5))
-o.bind("SUPER + W", "Passport", grid_app(match_classes("nz.plu.passport"), "passport"))
+o.bind("SUPER + W", "Bitwarden", grid_app(match_classes("bitwarden"), "bitwarden"))
 o.bind(
 	"SUPER + T",
 	"Todoist",
