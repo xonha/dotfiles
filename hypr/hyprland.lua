@@ -43,5 +43,8 @@ end
 -- Disable Omarchy's default window transparency (see default/hypr/windows.lua).
 o.window(".*", { tag = "-default-opacity", opacity = "1 1" })
 
+-- Files opens as a centered floating window (SUPER + C).
+o.window("^folio$", { float = true, center = true, size = { 1280, 800 } })
+
 -- Kodi needs X11 for rendering; keep its media interface fullscreen in Hyprland.
 o.window("^Kodi$", { fullscreen = true })

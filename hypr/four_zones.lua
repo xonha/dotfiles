@@ -14,7 +14,6 @@ local preferred_zone_by_class = {
   ["Metrolist"] = 1,
   ["com.metrolist.desktop"] = 1,
   ["brave-dlgohinmglaoopaiplliaecdpmnepmga-Default"] = 1,
-  ["folio"] = 2,
   ["bitwarden"] = 3,
   ["brave-origin"] = 5,
   ["google-chrome-maistodos"] = 4,
@@ -26,6 +25,10 @@ local preferred_zone_by_class = {
 -- the tray or the launcher, where no shortcut is waiting for the window.
 local tile_on_open_classes = {
   ["bitwarden"] = true,
+}
+-- Shortcuts keep these floating; moving one to a zone still tiles it.
+local keep_floating_classes = {
+  ["folio"] = true,
 }
 local pending_launches = {}
 
@@ -271,6 +274,13 @@ end
 local function show_window(window, zone)
   local workspace = samsung_workspace()
   if not window or not workspace then return end
+  if not zone and window.floating and keep_floating_classes[window.class] then
+    if not window.workspace or window.workspace.id ~= workspace.id then
+      hl.dispatch(hl.dsp.window.move({ window = window, workspace = workspace.name, follow = false }))
+    end
+    hl.dispatch(hl.dsp.focus({ window = window }))
+    return
+  end
   if center_span_window_id and tostring(window.stable_id) ~= center_span_window_id then
     restore_covered_center_windows(workspace)
   end
@@ -348,29 +358,30 @@ hl.on("window.active", function()
   end, { timeout = 10, type = "oneshot" })
 end)
 
-hl.on("window.open", function(window)
-  if window.class == "Kodi" then return end
+-- Place a window that a shortcut launched. Its title can arrive before it is
+-- mapped, while it does not count as floating yet, so go by class here.
+local function place_launched(window)
   for index, pending in ipairs(pending_launches) do
     if pending.match(window) then
       table.remove(pending_launches, index)
-      show_window(window, pending.zone or preferred_zone_by_class[window.class])
-      return
+      if pending.zone or not keep_floating_classes[window.class] then
+        show_window(window, pending.zone or preferred_zone_by_class[window.class])
+      end
+      return true
     end
   end
+  return false
+end
+
+hl.on("window.open", function(window)
+  if window.class == "Kodi" then return end
+  if place_launched(window) then return end
   local workspace = samsung_workspace()
   if workspace and window.workspace and window.workspace.id == workspace.id and
       (not window.floating or tile_on_open_classes[window.class]) then show_window(window) end
 end)
 
-hl.on("window.title", function(window)
-  for index, pending in ipairs(pending_launches) do
-    if pending.match(window) then
-      table.remove(pending_launches, index)
-      show_window(window, pending.zone or preferred_zone_by_class[window.class])
-      return
-    end
-  end
-end)
+hl.on("window.title", place_launched)
 
 local function restore_stashed_without_samsung()
   if samsung_workspace() then return end

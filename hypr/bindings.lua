@@ -32,15 +32,15 @@ hl.unbind("SUPER + G")
 hl.unbind("SUPER + R")
 hl.unbind("SUPER + S")
 o.bind(
-	"SUPER + C",
+	"SUPER + V",
 	"Foot + tmux",
 	grid_app(match_classes("foot-local"), "foot --app-id=foot-local -e tmux new-session -A -s main")
 )
 o.bind("SUPER + F", "Brave Origin", grid_app(match_classes("brave-origin"), "brave-origin"))
 o.bind("SUPER + Q", "Close window", hl.dsp.window.close())
 o.bind("SUPER + R", "WhatsApp (ZapFast)", grid_app(match_classes("zapfast"), "zapfast"))
-o.rebind("SUPER + X", "Files", grid_app(match_classes("folio"), "folio", 2)) -- Omarchy default: Universal cut
-o.bind("SUPER + S", "Files (position 5)", grid_app(match_classes("folio"), "folio", 5))
+o.bind("SUPER + C", "Files", grid_app(match_classes("folio"), "folio"))
+hl.unbind("SUPER + X") -- Omarchy default: Universal cut
 o.bind("SUPER + T", "Bitwarden", grid_app(match_classes("bitwarden"), "~/.config/scripts/open-bitwarden.sh"))
 o.bind(
 	"SUPER + W",
@@ -52,7 +52,7 @@ o.bind(
 )
 o.rebind("SUPER + E", "Metrolist", grid_app(match_classes("com.metrolist.desktop", "Metrolist"), "~/.local/bin/metrolist"))
 o.bind(
-	"SUPER + V",
+	"SUPER + D",
 	"Mais Todos",
 	grid_app(
 		match_classes("google-chrome-maistodos", "google-chrome"),
