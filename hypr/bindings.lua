@@ -40,7 +40,6 @@ o.bind("SUPER + F", "Brave Origin", grid_app(match_classes("brave-origin"), "bra
 o.bind("SUPER + Q", "Close window", hl.dsp.window.close())
 o.bind("SUPER + R", "WhatsApp (ZapFast)", grid_app(match_classes("zapfast"), "zapfast"))
 o.bind("SUPER + C", "Files", grid_app(match_classes("folio"), "folio"))
-hl.unbind("SUPER + X") -- Omarchy default: Universal cut
 o.bind("SUPER + T", "Bitwarden", grid_app(match_classes("bitwarden"), "~/.config/scripts/open-bitwarden.sh"))
 o.bind(
 	"SUPER + W",
@@ -70,7 +69,7 @@ hl.unbind("SUPER + RETURN")
 hl.unbind("SUPER + SHIFT + CTRL + SPACE")
 hl.unbind("SUPER + SHIFT + K")
 hl.unbind("SUPER + SHIFT + ALT + SPACE")
-o.bind("SUPER + A", "Calculator", "omacalc")
+o.rebind("SUPER + X", "Calculator", "omacalc") -- Omarchy default: Universal cut
 o.bind("SUPER + U", "AI agent quotas", { panel = "omarchy.agents" })
 hl.unbind("SUPER + Y")
 hl.unbind("SUPER + H")
@@ -134,7 +133,8 @@ hl.unbind("SUPER + SHIFT + D")
 hl.unbind("SUPER + SHIFT + V")
 -- Replaced Omarchy defaults: Q was Calculator (now unbound), A was ChatGPT. Z stays unbound.
 hl.unbind("SUPER + SHIFT + Q")
-o.rebind("SUPER + SHIFT + A", "Kill window (pick with cursor)", "hyprctl kill")
+hl.unbind("SUPER + SHIFT + A")
+o.rebind("SUPER + A", "Kill window (pick with cursor)", "hyprctl kill") -- Omarchy default: Select all
 
 -- Restore the SUPER + ALT actions replaced by the former zone shortcuts.
 hl.unbind("SUPER + ALT + E")
