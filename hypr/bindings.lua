@@ -353,6 +353,10 @@ o.bind("SUPER + SHIFT + ALT + 0", "Reset zoom", function()
 end)
 o.bind("SUPER + ALT + L", "Lock system", "omarchy-system-lock")
 
+if o.dictation_installed and o.dictation_installed() then
+  o.bind("SUPER + S", "Toggle dictation", "omarchy-dictation toggle")
+end
+
 -- Dictation keys from before Alt + Space and Right Alt became the defaults.
 -- Remove these lines to give the keys back to applications.
 if o.dictation_installed and o.dictation_installed() then
