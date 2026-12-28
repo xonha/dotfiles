@@ -31,6 +31,7 @@ PKG_CLIENT_AUR=(
   # two must speak the same protocol for biometric unlock.
   aur/bitwarden-bin
   aur/metrolist-desktop-bin
+  aur/zapfast-bin
 )
 
 run() {

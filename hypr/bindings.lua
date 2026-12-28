@@ -34,30 +34,23 @@ hl.unbind("SUPER + S")
 o.bind(
 	"SUPER + C",
 	"Foot + tmux",
-	grid_app(match_classes("foot-local"), "foot --app-id=foot-local -e tmux new-session -A -s main", 2)
+	grid_app(match_classes("foot-local"), "foot --app-id=foot-local -e tmux new-session -A -s main")
 )
 o.bind("SUPER + F", "Brave Origin", grid_app(match_classes("brave-origin"), "brave-origin"))
 o.bind("SUPER + Q", "Close window", hl.dsp.window.close())
-o.bind(
-	"SUPER + R",
-	"WhatsApp",
-	grid_app(
-		match_classes("brave-web.whatsapp.com__-Default"),
-		"brave-origin --profile-directory=Default --app=https://web.whatsapp.com/"
-	)
-)
+o.bind("SUPER + R", "WhatsApp (ZapFast)", grid_app(match_classes("zapfast"), "zapfast"))
 o.rebind("SUPER + X", "Files", grid_app(match_classes("folio"), "folio", 2)) -- Omarchy default: Universal cut
 o.bind("SUPER + S", "Files (position 5)", grid_app(match_classes("folio"), "folio", 5))
-o.bind("SUPER + W", "Bitwarden", grid_app(match_classes("bitwarden"), "~/.config/scripts/open-bitwarden.sh"))
+o.bind("SUPER + T", "Bitwarden", grid_app(match_classes("bitwarden"), "~/.config/scripts/open-bitwarden.sh"))
 o.bind(
-	"SUPER + T",
+	"SUPER + W",
 	"Todoist",
 	grid_app(
 		match_classes("brave-dlgohinmglaoopaiplliaecdpmnepmga-Default"),
 		brave_app("dlgohinmglaoopaiplliaecdpmnepmga")
 	)
 )
-o.rebind("SUPER + E", "Metrolist", grid_app(match_classes("Metrolist"), "~/.local/bin/metrolist"))
+o.rebind("SUPER + E", "Metrolist", grid_app(match_classes("com.metrolist.desktop", "Metrolist"), "~/.local/bin/metrolist"))
 o.bind(
 	"SUPER + V",
 	"Mais Todos",
@@ -88,7 +81,7 @@ hl.unbind("SUPER + O")
 hl.unbind("SUPER + N")
 o.bind("SUPER + H", "Focus left", hl.dsp.focus({ direction = "l" }))
 o.bind("SUPER + Y", "Reload state", "~/.config/scripts/reload-orchestrator.sh")
-o.bind("SUPER + H", "Keybindings", "omarchy-menu-keybindings")
+o.bind("SUPER + SHIFT + K", "Keybindings", "omarchy-menu-keybindings")
 o.bind("SUPER + N", "Theme menu", "omarchy-menu toggle theme")
 o.bind("SUPER + G", "Capture and edit region", "omasnap region --editor=window") -- Omarchy default (toggle grouping) is unbound above
 o.bind("SUPER + ALT + Z", "Settings", "omarchy-menu toggle")
@@ -102,11 +95,6 @@ o.bind("SUPER + code:47", "Lock screen", "omarchy system lock")
 o.bind("SUPER + Z", "Nexus", "~/.local/bin/nexus-toggle")
 -- The XING WEI receiver sends F19 when the airmouse's Power button is pressed.
 o.bind("F19", "Nexus (airmouse)", "~/.local/bin/nexus-toggle")
-o.bind(
-	"SUPER + D",
-	"Foot + tmux (position 5)",
-	grid_app(match_classes("foot-local"), "foot --app-id=foot-local -e tmux new-session -A -s main", 5)
-)
 -- System shortcuts
 hl.unbind("SUPER + BACKSPACE")
 hl.unbind("SUPER + P")
@@ -127,7 +115,7 @@ o.bind(
 )
 o.bind("SUPER + SHIFT + B", "Toggle fullscreen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 o.bind("SUPER + SHIFT + RETURN", "Toggle fullscreen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
-o.rebind("SUPER + SHIFT + X", "Split 4K row in two", four_zones.toggle_split_row) -- Omarchy default: X
+o.rebind("SUPER + SHIFT + X", "Split lower 4K row in two", four_zones.toggle_split_row) -- Omarchy default: X
 o.bind("SUPER + L", "Focus right", hl.dsp.focus({ direction = "r" }))
 
 -- Previous SUPER + SHIFT actions replaced by the 4K zones.
@@ -139,7 +127,8 @@ o.bind("SUPER + L", "Focus right", hl.dsp.focus({ direction = "r" }))
 -- Omarchy's older SUPER + SHIFT + C action was Calendar (https://app.hey.com/calendar/weeks/).
 
 -- Free SUPER + SHIFT + C (Omarchy's older SUPER + SHIFT + C was Calendar).
--- E toggles floating and D toggles simulated fullscreen; C moves the window to a new workspace; V is the lower-center zone.
+-- T toggles floating and G toggles simulated fullscreen; C moves the window to a new workspace; V is free.
+-- W E over S D F mirror the 4K zones 4 5 over 1 2 3.
 hl.unbind("SUPER + SHIFT + C")
 hl.unbind("SUPER + SHIFT + D")
 hl.unbind("SUPER + SHIFT + V")
@@ -160,16 +149,16 @@ o.bind("SUPER + SEMICOLON", "Modo jogo (1080p@85 / 4K60)", "~/.config/scripts/di
 o.bind("SUPER + ALT + C", "Control center", "omarchy-menu toggle system")
 local window_zone_shortcuts_4k = {
 	{ key = "W", zone = 4, name = "upper left" },
-	{ key = "F", zone = 5, name = "upper center" },
-	{ key = "T", zone = 6, name = "upper right" },
+	{ key = "E", zone = 5, name = "upper right" },
 	{ key = "S", zone = 1, name = "lower left" },
-	{ key = "V", zone = 2, name = "lower center" },
-	{ key = "G", zone = 3, name = "lower right" },
+	{ key = "D", zone = 2, name = "lower center" },
+	{ key = "F", zone = 3, name = "lower right" },
 }
 
-hl.unbind("SUPER + SHIFT + E")
+hl.unbind("SUPER + SHIFT + T")
+hl.unbind("SUPER + SHIFT + G")
 hl.unbind("SUPER + SHIFT + R")
-o.bind("SUPER + SHIFT + D", "Toggle simulated fullscreen", hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }))
+o.bind("SUPER + SHIFT + G", "Toggle simulated fullscreen", hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }))
 -- Floating-window helpers. Window and monitor coordinates are global logical
 -- pixels; monitor.size is in physical pixels, so it is divided by the scale,
 -- and monitor.reserved holds the bar/panel edges in logical pixels.
@@ -197,7 +186,7 @@ local function active_floating_window()
 	end
 end
 
-o.bind("SUPER + SHIFT + E", "Toggle floating window", function()
+o.bind("SUPER + SHIFT + T", "Toggle floating window", function()
 	local window = hl.get_active_window()
 	if not window then
 		return
