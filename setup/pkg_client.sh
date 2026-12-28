@@ -32,6 +32,7 @@ PKG_CLIENT_AUR=(
   aur/bitwarden-bin
   aur/metrolist-desktop-bin
   aur/zapfast-bin
+  aur/forticlient-vpn
 )
 
 run() {
