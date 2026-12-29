@@ -9,10 +9,10 @@ local center_span_window_id
 -- hidden zone and the stable_id of the window to bring back when the split ends.
 local row_splits = {}
 local preferred_zone_by_class = {
-  ["zapfast"] = 3,
+  ["zapfast"] = 1,
   ["brave-cinhimbnkkaeohfgghhklpknlkffjgod-Default"] = 1,
-  ["Metrolist"] = 1,
-  ["com.metrolist.desktop"] = 1,
+  ["Metrolist"] = 3,
+  ["com.metrolist.desktop"] = 3,
   ["brave-dlgohinmglaoopaiplliaecdpmnepmga-Default"] = 1,
   ["bitwarden"] = 3,
   ["brave-origin"] = 5,
