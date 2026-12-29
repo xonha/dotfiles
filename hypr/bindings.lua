@@ -126,8 +126,8 @@ o.bind("SUPER + L", "Focus right", hl.dsp.focus({ direction = "r" }))
 -- Omarchy's older SUPER + SHIFT + C action was Calendar (https://app.hey.com/calendar/weeks/).
 
 -- Free SUPER + SHIFT + C (Omarchy's older SUPER + SHIFT + C was Calendar).
--- T toggles floating and G toggles simulated fullscreen; C moves the window to a new workspace; V is free.
--- W E over S D F mirror the 4K zones 4 5 over 1 2 3.
+-- E toggles floating and G toggles simulated fullscreen; C moves the window to a new workspace.
+-- 4K zones: D (also W) and F are the upper 4 and 5, S is 1 and V is 2; zone 3 has no key.
 hl.unbind("SUPER + SHIFT + C")
 hl.unbind("SUPER + SHIFT + D")
 hl.unbind("SUPER + SHIFT + V")
@@ -149,10 +149,10 @@ o.bind("SUPER + SEMICOLON", "Modo jogo (1080p@85 / 4K60)", "~/.config/scripts/di
 o.bind("SUPER + ALT + C", "Control center", "omarchy-menu toggle system")
 local window_zone_shortcuts_4k = {
 	{ key = "W", zone = 4, name = "upper left" },
-	{ key = "E", zone = 5, name = "upper right" },
 	{ key = "S", zone = 1, name = "lower left" },
-	{ key = "D", zone = 2, name = "lower center" },
-	{ key = "F", zone = 3, name = "lower right" },
+	{ key = "V", zone = 2, name = "lower center" },
+	{ key = "D", zone = 4, name = "upper left" },
+	{ key = "F", zone = 5, name = "upper right" },
 }
 
 hl.unbind("SUPER + SHIFT + T")
@@ -186,7 +186,8 @@ local function active_floating_window()
 	end
 end
 
-o.bind("SUPER + SHIFT + T", "Toggle floating window", function()
+hl.unbind("SUPER + SHIFT + E")
+o.bind("SUPER + SHIFT + E", "Toggle floating window", function()
 	local window = hl.get_active_window()
 	if not window then
 		return
