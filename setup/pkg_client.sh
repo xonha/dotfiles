@@ -23,6 +23,7 @@ PKG_CLIENT_EXTRA=(
   papirus-icon-theme
   claude-desktop
   gopass
+  aws-cli-v2
 )
 
 PKG_CLIENT_AUR=(
@@ -32,7 +33,6 @@ PKG_CLIENT_AUR=(
   aur/bitwarden-bin
   aur/metrolist-desktop-bin
   aur/zapfast-bin
-  aur/forticlient-vpn
 )
 
 run() {
