@@ -11,10 +11,9 @@ verification. The bar glyph is ``.
 Do not install the upstream plugin's PAM bridge or `fprintd-list` shadow:
 Omarchy's native PAM setup already talks to the correct system daemon.
 
-PAM selects the connected reader with the most enrolled prints. To prefer the
-dongle when it is present and use Synaptics after unplugging it, enroll one
-finger on Synaptics and two different fingers on the USB reader. Authentication
-selection happens at the start of each PAM attempt, not mid-scan. Always keep
+The USB reader has priority whenever it is connected, whatever the number of
+prints on each reader (see `setup/fingerprint/README.md`). While it is
+connected only it is listed; unplug it to manage the internal reader. Always keep
 password authentication available.
 
 ## Managing fingers

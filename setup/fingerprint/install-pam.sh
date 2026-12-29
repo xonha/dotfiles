@@ -16,8 +16,13 @@ install -D -m 0644 "$SCRIPT_DIR/xonha_fprintd_refresh.service" \
   /etc/systemd/system/xonha_fprintd_refresh.service
 install -D -m 0755 "$SCRIPT_DIR/90-xonha-fprintd-resume" \
   /usr/lib/systemd/system-sleep/90-xonha-fprintd-resume
+install -D -m 0755 "$SCRIPT_DIR/fprintd_reader_priority.sh" \
+  /usr/local/libexec/xonha-fprintd-reader-priority
+install -D -m 0644 "$SCRIPT_DIR/20-xonha-reader-priority.conf" \
+  /etc/systemd/system/fprintd.service.d/20-xonha-reader-priority.conf
 systemctl daemon-reload
 udevadm control --reload-rules
+systemctl try-restart fprintd.service
 
 updated=0
 for pam in /etc/pam.d/sudo /etc/pam.d/polkit-1; do
@@ -40,5 +45,5 @@ for pam in /etc/pam.d/sudo /etc/pam.d/polkit-1; do
 done
 
 if (( updated == 0 )); then
-  printf 'PAM unchanged; installed %s and the CS9711 refresh rule.\n' "$gate"
+  printf 'PAM unchanged; installed %s and the CS9711 priority and refresh rules.\n' "$gate"
 fi

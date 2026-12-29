@@ -21,7 +21,8 @@ makepkg -Csi
 sudo systemctl restart fprintd.service
 ```
 
-Check that `GetDevices` returns two paths:
+Check that `GetDevices` returns one path with the dongle connected (two before
+the reader priority below is installed):
 
 ```sh
 busctl --system call net.reactivated.Fprint \
@@ -52,13 +53,18 @@ The `xonha.fingerprint` Omarchy widget offers the same per-reader actions
 from the bar. It uses the `` glyph and the system `fprintd`,
 not the original `fingerprint-ocv` daemon.
 
-For automatic selection by whether the dongle is connected, register one
-finger on the internal Synaptics reader and two different fingers on the
-external CS9711 USB reader (for example, right index on both and right thumb on
-the dongle). `pam_fprintd` then prefers the USB reader while both are connected and
-uses Synaptics when the dongle is absent. Its choice is made at the start of
-each authentication attempt; a disconnect during a scan does not switch
-readers mid-attempt.
+The CS9711 USB reader has priority whenever it is connected. `pam_fprintd` can
+only choose the reader with the most prints, so the choice is made before it:
+`fprintd_reader_priority.sh` runs each time `fprintd` starts and, while the
+dongle is present, sets `FP_DRIVERS_ALLOWLIST=cs9711` so the daemon offers only
+that reader. The number of prints on each reader does not matter. udev restarts
+`fprintd` when the dongle is connected or removed, which brings the internal
+Synaptics reader back; a disconnect during a scan fails that attempt.
+
+While the dongle is connected the internal reader is therefore hidden from the
+widget and from `fingerprint_device.py`: unplug the dongle to manage it. If the
+dongle has no prints, only the password works until you enroll one or unplug it.
+Install this with the PAM installer below.
 
 Omarchy skips PAM fingerprint authentication while the lid is closed. To keep
 the external reader usable in that state while still avoiding a timeout when
@@ -85,8 +91,8 @@ disconnect and reconnect. Try the dongle directly in a ThinkPad USB port first;
 it can be unstable behind unpowered hubs. A `Release` error after disconnect
 is only a cleanup symptom, not the cause of the failed enrollment.
 
-`fprintd-enroll` uses one default reader. This package makes both readers
-available but does not add simultaneous verification or mid-attempt fallback.
+`fprintd-enroll` uses one default reader. This package supports both readers
+but does not add simultaneous verification or mid-attempt fallback.
 
 To revert, reinstall Omarchy's package and restart fprintd:
 

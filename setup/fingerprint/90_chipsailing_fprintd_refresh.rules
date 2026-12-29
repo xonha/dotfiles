@@ -1,2 +1,5 @@
 # A reconnect can leave an old CS9711 device in fprintd's device list.
 ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="2541", ATTR{idProduct}=="0236", TAG+="systemd", ENV{SYSTEMD_WANTS}+="xonha_fprintd_refresh.service"
+# Unplugging it must bring the internal reader back. Attributes are gone by
+# then, so match the event's own PRODUCT (vendor/product/revision).
+ACTION=="remove", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ENV{PRODUCT}=="2541/236/*", RUN+="/usr/bin/systemctl --no-block start xonha_fprintd_refresh.service"

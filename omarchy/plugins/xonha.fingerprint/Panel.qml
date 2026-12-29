@@ -306,8 +306,8 @@ Panel {
 
         Text {
           width: parent.width
-          text: "When the dongle is connected, PAM uses the reader with the most enrolled fingerprints. "
-            + "To prefer the dongle, enroll 2 fingerprints on it and 1 on the internal reader. Without the dongle, the internal reader is used."
+          text: "The external reader has priority whenever it is connected. "
+            + "Unplug it to use or manage the internal reader."
           color: root.dim
           font.family: root.fontFamily
           font.pixelSize: Style.font.caption
