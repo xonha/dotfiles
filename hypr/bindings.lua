@@ -40,7 +40,7 @@ o.bind("SUPER + F", "Brave Origin", grid_app(match_classes("brave-origin"), "bra
 o.bind("SUPER + Q", "Close window", hl.dsp.window.close())
 o.rebind("SUPER + E", "WhatsApp (ZapFast)", grid_app(match_classes("zapfast"), "zapfast"))
 o.bind("SUPER + C", "Files", grid_app(match_classes("folio"), "folio"))
-o.bind("SUPER + T", "Bitwarden", grid_app(match_classes("bitwarden"), "~/.config/scripts/open-bitwarden.sh"))
+o.bind("SUPER + R", "Bitwarden", grid_app(match_classes("bitwarden"), "~/.config/scripts/open-bitwarden.sh"))
 o.bind(
 	"SUPER + W",
 	"Todoist",
@@ -49,7 +49,7 @@ o.bind(
 		brave_app("dlgohinmglaoopaiplliaecdpmnepmga")
 	)
 )
-o.bind("SUPER + R", "Metrolist", grid_app(match_classes("com.metrolist.desktop", "Metrolist"), "~/.local/bin/metrolist"))
+o.bind("SUPER + T", "Metrolist", grid_app(match_classes("com.metrolist.desktop", "Metrolist"), "~/.local/bin/metrolist"))
 o.bind(
 	"SUPER + D",
 	"Mais Todos",
