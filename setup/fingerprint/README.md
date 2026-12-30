@@ -82,7 +82,9 @@ available in either case.
 The installer also adds a udev rule that refreshes `fprintd` when the CS9711
 reconnects and a system-sleep hook that refreshes it after resume. Either event
 can otherwise leave stale reader entries in the running daemon and send `sudo`
-straight to the password prompt. Re-run the installer to apply these recovery
+straight to the password prompt. `fprintd_refresh.sh` waits for USB to settle
+and repeats the restart until the daemon matches the connected readers, because
+the dongle can drop and return faster than one restart takes. Re-run the installer to apply these recovery
 hooks on an existing installation. To clear duplicate entries immediately, run
 `sudo systemctl restart fprintd.service`.
 

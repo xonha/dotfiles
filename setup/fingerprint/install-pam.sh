@@ -18,6 +18,8 @@ install -D -m 0755 "$SCRIPT_DIR/90-xonha-fprintd-resume" \
   /usr/lib/systemd/system-sleep/90-xonha-fprintd-resume
 install -D -m 0755 "$SCRIPT_DIR/fprintd_reader_priority.sh" \
   /usr/local/libexec/xonha-fprintd-reader-priority
+install -D -m 0755 "$SCRIPT_DIR/fprintd_refresh.sh" \
+  /usr/local/libexec/xonha-fprintd-refresh
 install -D -m 0644 "$SCRIPT_DIR/20-xonha-reader-priority.conf" \
   /etc/systemd/system/fprintd.service.d/20-xonha-reader-priority.conf
 systemctl daemon-reload

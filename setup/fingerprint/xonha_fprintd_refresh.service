@@ -3,4 +3,4 @@ Description=Refresh fprintd after the CS9711 USB reader reconnects
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/systemctl try-restart fprintd.service
+ExecStart=/usr/local/libexec/xonha-fprintd-refresh
