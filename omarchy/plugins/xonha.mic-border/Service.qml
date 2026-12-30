@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Services.Pipewire
 import qs.Commons
 
-// Glows around every screen while the microphone is open, whether or not an app
+// Glows along the bottom and up the sides of every screen while the microphone is open, whether or not an app
 // is listening. Open means what config/scripts/mute-microphone.sh takes it to
 // mean: at least one capture source is not muted. The glow swells with the level
 // of the microphone; with reduced motion it stays still.
@@ -11,7 +11,13 @@ Item {
   id: root
 
   property bool previewing: false
-  readonly property bool shown: previewing || microphoneOpen
+  readonly property bool shown: !gameMode && (previewing || microphoneOpen)
+
+  // Game mode runs the Samsung below 4K (config/scripts/display_mode.sh). No
+  // border and no listening then, on any screen.
+  readonly property bool gameMode: Quickshell.screens.some(function(s) {
+    return s.model === "U32J59x" && s.width * s.devicePixelRatio < 3840
+  })
 
   // 0..1, one turn of the glow around the screen.
   property real phase: 0
@@ -41,11 +47,10 @@ Item {
     return open.indexOf(preferred) >= 0 ? preferred : (open[0] || null)
   }
 
-  // Same scale as Omarchy's ScreenRecording indicator: Quickshell reports the
-  // peak as its cube root, so 60 * log10 is decibels. -45 dBFS is a quiet room and
-  // -15 is speech close to the microphone.
+  // Quickshell reports the peak as its cube root, so 60 * log10 is decibels.
+  // -45 dBFS is a quiet room and -20 is normal speech, which fills the range.
   function loudness(peak) {
-    return peak > 0 ? Math.max(0, Math.min(1, (60 * Math.log(peak) / Math.LN10 + 45) / 30)) : 0
+    return peak > 0 ? Math.max(0, Math.min(1, (60 * Math.log(peak) / Math.LN10 + 45) / 25)) : 0
   }
 
   function step(interval) {
@@ -54,14 +59,14 @@ Item {
     var target = meter.enabled ? loudness(pendingPeak)
       : (previewing ? 0.5 - 0.5 * Math.cos(phase * 6 * Math.PI) : 0)
     pendingPeak = meter.enabled ? meter.peak : 0
-    // Rises almost at once with a syllable, falls back slowly.
-    level += (target - level) * (target > level ? 0.6 : 0.15)
+    // Rises almost at once with a syllable and falls back before the next one.
+    level += (target - level) * (target > level ? 0.7 : 0.22)
   }
 
   PwNodePeakMonitor {
     id: meter
     node: root.meteredMicrophone
-    enabled: !!root.meteredMicrophone && !Style.reduceMotion
+    enabled: root.shown && !!root.meteredMicrophone && !Style.reduceMotion
     onPeakChanged: root.pendingPeak = Math.max(root.pendingPeak, peak)
   }
 
@@ -85,7 +90,7 @@ Item {
   ShellIpc {
     target: "mic-border"
     function preview(): string { root.previewing = true; previewTimer.restart(); return "ok" }
-    function status(): string { return root.microphoneOpen ? "open" : "muted" }
+    function status(): string { return (root.microphoneOpen ? "open" : "muted") + (root.gameMode ? ", hidden by game mode" : "") }
   }
 
   Variants {
@@ -95,7 +100,6 @@ Item {
       id: frame
       required property var modelData
 
-      EdgeStrip { service: root; targetScreen: frame.modelData; edge: "top" }
       EdgeStrip { service: root; targetScreen: frame.modelData; edge: "bottom" }
       EdgeStrip { service: root; targetScreen: frame.modelData; edge: "left" }
       EdgeStrip { service: root; targetScreen: frame.modelData; edge: "right" }
