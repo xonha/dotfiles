@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "xonha.mic-border",
   "name": "Microphone border",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": "xonha",
   "license": "MIT",
-  "description": "Animated glow in the theme's red along the bottom and sides of every screen while the microphone is open, swelling with its level.",
+  "description": "A peak in the theme's red fading in from each side of every screen while the microphone is open, growing with its level.",
   "kinds": [
     "service"
   ],

@@ -3,10 +3,10 @@ import Quickshell
 import Quickshell.Services.Pipewire
 import qs.Commons
 
-// Glows along the bottom and up the sides of every screen while the microphone is open, whether or not an app
-// is listening. Open means what config/scripts/mute-microphone.sh takes it to
-// mean: at least one capture source is not muted. The glow swells with the level
-// of the microphone; with reduced motion it stays still.
+// Shows a peak on each side of every screen while the microphone is open, whether
+// or not an app is listening. Open means what config/scripts/mute-microphone.sh
+// takes it to mean: at least one capture source is not muted. The peaks grow with
+// the level of the microphone; with reduced motion they stay small and still.
 Item {
   id: root
 
@@ -14,12 +14,12 @@ Item {
   readonly property bool shown: !gameMode && (previewing || microphoneOpen)
 
   // Game mode runs the Samsung below 4K (config/scripts/display_mode.sh). No
-  // border and no listening then, on any screen.
+  // peaks and no listening then, on any screen.
   readonly property bool gameMode: Quickshell.screens.some(function(s) {
     return s.model === "U32J59x" && s.width * s.devicePixelRatio < 3840
   })
 
-  // 0..1, one turn of the glow around the screen.
+  // 0..1, one turn of the shimmer along the peaks.
   property real phase: 0
 
   // 0..1, how loud the microphone is.
@@ -48,9 +48,9 @@ Item {
   }
 
   // Quickshell reports the peak as its cube root, so 60 * log10 is decibels.
-  // -45 dBFS is a quiet room and -20 is normal speech, which fills the range.
+  // -45 dBFS is a quiet room, -20 is normal speech and -8, a loud voice, is the top.
   function loudness(peak) {
-    return peak > 0 ? Math.max(0, Math.min(1, (60 * Math.log(peak) / Math.LN10 + 45) / 25)) : 0
+    return peak > 0 ? Math.max(0, Math.min(1, (60 * Math.log(peak) / Math.LN10 + 45) / 37)) : 0
   }
 
   function step(interval) {
@@ -59,8 +59,8 @@ Item {
     var target = meter.enabled ? loudness(pendingPeak)
       : (previewing ? 0.5 - 0.5 * Math.cos(phase * 6 * Math.PI) : 0)
     pendingPeak = meter.enabled ? meter.peak : 0
-    // Rises almost at once with a syllable and falls back before the next one.
-    level += (target - level) * (target > level ? 0.7 : 0.22)
+    // Rises with a syllable and falls back slower, so the peaks do not flicker.
+    level += (target - level) * (target > level ? 0.5 : 0.16)
   }
 
   PwNodePeakMonitor {
@@ -73,7 +73,7 @@ Item {
   // Mute is only known for tracked nodes.
   PwObjectTracker { objects: root.microphones }
 
-  // 30 fps is plenty for a slow glow and halves what a 60 Hz animation costs.
+  // 30 fps is plenty here and halves what a 60 Hz animation costs.
   Timer {
     interval: 33
     repeat: true
@@ -100,9 +100,8 @@ Item {
       id: frame
       required property var modelData
 
-      EdgeStrip { service: root; targetScreen: frame.modelData; edge: "bottom" }
-      EdgeStrip { service: root; targetScreen: frame.modelData; edge: "left" }
-      EdgeStrip { service: root; targetScreen: frame.modelData; edge: "right" }
+      SidePeak { service: root; targetScreen: frame.modelData; edge: "left" }
+      SidePeak { service: root; targetScreen: frame.modelData; edge: "right" }
     }
   }
 }
