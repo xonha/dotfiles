@@ -5,7 +5,8 @@ import qs.Commons
 
 // Glows around every screen while the microphone is open, whether or not an app
 // is listening. Open means what config/scripts/mute-microphone.sh takes it to
-// mean: at least one capture source is not muted.
+// mean: at least one capture source is not muted. The glow swells with the level
+// of the microphone; with reduced motion it stays still.
 Item {
   id: root
 
@@ -14,6 +15,11 @@ Item {
 
   // 0..1, one turn of the glow around the screen.
   property real phase: 0
+
+  // 0..1, how loud the microphone is.
+  property real level: 0
+  // Loudest peak since the last frame.
+  property real pendingPeak: 0
 
   readonly property var microphones: {
     var nodes = Pipewire.nodes ? Pipewire.nodes.values : []
@@ -24,6 +30,41 @@ Item {
     return n.ready && n.audio && !n.audio.muted
   })
 
+  // The default source is the one apps record; any other open one stands in when
+  // it is muted. Bluetooth is left out: listening to a headset can switch it to
+  // its low quality call profile.
+  readonly property var meteredMicrophone: {
+    var open = microphones.filter(function(n) {
+      return n.ready && !n.audio.muted && String(n.name).indexOf("bluez") !== 0
+    })
+    var preferred = Pipewire.defaultAudioSource
+    return open.indexOf(preferred) >= 0 ? preferred : (open[0] || null)
+  }
+
+  // Same scale as Omarchy's ScreenRecording indicator: Quickshell reports the
+  // peak as its cube root, so 60 * log10 is decibels. -45 dBFS is a quiet room and
+  // -15 is speech close to the microphone.
+  function loudness(peak) {
+    return peak > 0 ? Math.max(0, Math.min(1, (60 * Math.log(peak) / Math.LN10 + 45) / 30)) : 0
+  }
+
+  function step(interval) {
+    phase = (phase + interval / 6000) % 1
+    // A preview while muted has nothing to hear, so it sweeps the whole range.
+    var target = meter.enabled ? loudness(pendingPeak)
+      : (previewing ? 0.5 - 0.5 * Math.cos(phase * 6 * Math.PI) : 0)
+    pendingPeak = meter.enabled ? meter.peak : 0
+    // Rises almost at once with a syllable, falls back slowly.
+    level += (target - level) * (target > level ? 0.6 : 0.15)
+  }
+
+  PwNodePeakMonitor {
+    id: meter
+    node: root.meteredMicrophone
+    enabled: !!root.meteredMicrophone && !Style.reduceMotion
+    onPeakChanged: root.pendingPeak = Math.max(root.pendingPeak, peak)
+  }
+
   // Mute is only known for tracked nodes.
   PwObjectTracker { objects: root.microphones }
 
@@ -32,7 +73,7 @@ Item {
     interval: 33
     repeat: true
     running: root.shown && !Style.reduceMotion
-    onTriggered: root.phase = (root.phase + interval / 6000) % 1
+    onTriggered: root.step(interval)
   }
 
   Timer {

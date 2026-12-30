@@ -12,7 +12,7 @@ PanelWindow {
   required property var targetScreen
   required property string edge
 
-  readonly property int thickness: 32
+  readonly property int thickness: 48
   readonly property bool horizontal: edge === "top" || edge === "bottom"
 
   screen: targetScreen
@@ -55,6 +55,7 @@ PanelWindow {
       strip.edge === "bottom" ? screenSize.y - strip.thickness : (strip.horizontal ? 0 : strip.thickness))
     readonly property real thickness: strip.thickness
     readonly property real phase: strip.service.phase
+    readonly property real level: strip.service.level
     fragmentShader: Qt.resolvedUrl("shaders/glow.frag.qsb")
   }
 }

@@ -14,6 +14,7 @@ layout(std140, binding = 0) uniform buf {
   vec2 origin;
   float thickness;
   float phase;
+  float level;
 };
 
 const float TAU = 6.28318530718;
@@ -29,10 +30,12 @@ void main() {
   float comet = pow(0.5 + 0.5 * cos(TAU * (2.0 * turn - 2.0 * phase)), 3.0);
   float ripple = 0.5 + 0.5 * sin(TAU * (5.0 * turn + phase));
 
-  // A solid line that never dims, plus a glow that travels.
-  float line = 1.0 - smoothstep(3.0, 4.5, d);
-  float reach = 4.0 + 5.0 * comet + 1.5 * ripple;
-  float glow = exp(-d / reach) * (0.35 + 0.45 * comet);
+  // A solid line that never dims, plus a glow that travels. The microphone level
+  // thickens the line and pushes the glow inwards, all around the screen.
+  float edge = 3.0 + 3.0 * level;
+  float line = 1.0 - smoothstep(edge, edge + 1.5, d);
+  float reach = 4.0 + 5.0 * comet + 1.5 * ripple + 11.0 * level;
+  float glow = exp(-d / reach) * (0.35 + 0.45 * comet + 0.35 * level * (1.0 - comet));
   glow *= 1.0 - smoothstep(thickness * 0.5, thickness, d);
 
   float alpha = clamp(max(line * 0.95, glow), 0.0, 1.0);
