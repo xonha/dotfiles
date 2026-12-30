@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
 # Toggle mute on every capture source, regardless of the current default.
 # Monitor sources are outputs exposed as inputs and are intentionally ignored.
+# The feedback is the border around the screen (Omarchy plugin xonha.mic-border).
 
 set -Eeuo pipefail
-
-MIC_ON_SOUND="/usr/share/sounds/freedesktop/stereo/message-new-instant.oga"
-MIC_OFF_SOUND="/usr/share/sounds/freedesktop/stereo/network-connectivity-lost.oga"
 
 mapfile -t sources < <(
   pactl list short sources | awk '$2 !~ /\.monitor$/ { print $2 }'
@@ -29,11 +27,3 @@ done
 for source in "${sources[@]}"; do
   pactl set-source-mute "$source" "$target"
 done
-
-if ((target)); then
-  [[ -f "$MIC_OFF_SOUND" ]] && pw-play "$MIC_OFF_SOUND" >/dev/null 2>&1 &
-  omarchy-osd -i microphone-muted -m "Microphone muted"
-else
-  [[ -f "$MIC_ON_SOUND" ]] && pw-play "$MIC_ON_SOUND" >/dev/null 2>&1 &
-  omarchy-osd -i microphone -m "Microphone on"
-fi

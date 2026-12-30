@@ -192,6 +192,9 @@
     },
     {
       "id": "xonha.osd"
+    },
+    {
+      "id": "xonha.mic-border"
     }
   ],
   "version": 1
