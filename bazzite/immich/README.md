@@ -159,6 +159,47 @@ media, another Compose directory, its own containers and local port `2284`.
 Do not point staging at this deployment's `UPLOAD_LOCATION` or
 `DB_DATA_LOCATION` paths.
 
+## MCP server (AI assistants)
+
+`immich_mcp.sh` lets an MCP client such as Claude Code query the library. It runs
+[immich-photo-manager](https://github.com/drolosoft/immich-photo-manager), a
+community project, pinned by digest. Each client session starts a throwaway
+container over SSH and stdio: there is no permanent service and no open port.
+The container has a read-only root, no host folders and reaches Immich through
+the `immich_default` network.
+
+What the client may do is limited by the API key, not by the script. Create a key
+in Immich under Account Settings > API Keys with only these permissions:
+
+```text
+album.read asset.read asset.statistics asset.view duplicate.read face.read
+map.read map.search memory.read person.read person.statistics server.about
+stack.read tag.read timeline.read user.read
+```
+
+Tools that write, delete, upload or share are still listed, but Immich refuses
+them. Do not add `asset.download` or any write permission unless it is needed.
+
+Save the key on Bazzite in `~/.config/immich/mcp.env` (mode 600, not versioned):
+
+```text
+IMMICH_API_KEY=...
+```
+
+`setup.sh` installs the script in `~/.local/libexec/`. Register it on the client:
+
+```bash
+claude mcp add --scope user immich -- ssh -T -o BatchMode=yes bazzite .local/libexec/immich_mcp.sh
+```
+
+Whatever the assistant reads (file names, dates, locations, albums, and
+thumbnails when asked to look at photos) is sent to its model provider.
+
+Known issue in 2.0.16 with Immich v4: searches always report `total: 0`, although
+the results are returned
+([#35](https://github.com/drolosoft/immich-photo-manager/issues/35)). To update,
+change the digest in `immich_mcp.sh` and check that searches still work.
+
 ## Security and scope
 
 - PostgreSQL and Redis have no ports published to the network.
