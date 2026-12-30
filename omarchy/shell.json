@@ -168,11 +168,13 @@
   },
   "cloneSourceRestores": [
     "apach.notification-engine",
-    "xonha.polkit"
+    "xonha.polkit",
+    "xonha.osd"
   ],
   "disabledPlugins": [
     "omarchy.notifications",
-    "omarchy.polkit"
+    "omarchy.polkit",
+    "omarchy.osd"
   ],
   "dock": {
     "visibility": "off"
@@ -187,6 +189,9 @@
     },
     {
       "id": "xonha.polkit"
+    },
+    {
+      "id": "xonha.osd"
     }
   ],
   "version": 1

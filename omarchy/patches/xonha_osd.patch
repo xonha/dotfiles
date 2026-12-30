@@ -1,0 +1,28 @@
+--- a/Osd.qml
++++ b/Osd.qml
+@@ -9,6 +9,9 @@
+ Item {
+   id: root
+ 
++  // Injected by omarchy-shell.
++  property var shell: null
++
+   property bool opened: false
+   property string icon: ""
+   property string message: ""
+@@ -140,8 +143,13 @@
+       width: card.borderLeft + root.pad + root.contentWidth + root.pad + card.borderRight
+       height: card.borderTop + root.pad + Style.font.displayLarge + root.pad + card.borderBottom
+       anchors.horizontalCenter: parent.horizontalCenter
+-      anchors.bottom: parent.bottom
+-      anchors.bottomMargin: Style.space(67)
++      // On the Samsung 4K, centered where zones 2, 4 and 5 meet: the upper zones
++      // are half the screen tall and start below a top bar (hypr/four_zones.lua).
++      // Near the bottom edge everywhere else.
++      readonly property bool centered: !!panel.screen && String(panel.screen.model).indexOf("U32J59x") >= 0
++      readonly property var bar: root.shell ? root.shell.bar : null
++      readonly property int barOffset: bar && !bar.barHidden && bar.position === "top" && panel.screen ? bar.barSizeFor(panel.screen.name) : 0
++      y: centered ? Math.round((parent.height - height) / 2) + barOffset : parent.height - height - Style.space(67)
+       color: Util.alpha(Commons.Color.background, 0.97)
+       borderSpec: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Math.max(1, Style.space(2)))
+       radius: Style.cornerRadius

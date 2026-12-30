@@ -1,0 +1,7 @@
+{
+  "id": "xonha.osd",
+  "name": "Xonha On-screen Display",
+  "omarchy": {
+    "clonedFrom": "omarchy.osd"
+  }
+}

@@ -64,14 +64,14 @@ install_xonha_bar() (
   success "Installed xonha.bar."
 )
 
-# Omarchy's authentication dialog, patched to offer the fingerprint when the lid
-# is shut but the USB reader is connected.
-install_xonha_polkit() (
-  local native="${OMARCHY_PATH:-/usr/share/omarchy}/shell/plugins/polkit"
+# Install a stock Omarchy plugin (polkit, osd) as xonha.<name>, with our patch.
+install_patched_clone() (
+  local name="$1"
+  local native="${OMARCHY_PATH:-/usr/share/omarchy}/shell/plugins/$name"
   local config="$HOME/.config/omarchy"
-  local target="$config/plugins/xonha.polkit"
-  local clone="$OMARCHY_ROOT/plugins/xonha.polkit/clone.json"
-  local polkit_patch="$OMARCHY_ROOT/patches/xonha_polkit.patch"
+  local target="$config/plugins/xonha.$name"
+  local clone="$OMARCHY_ROOT/plugins/xonha.$name/clone.json"
+  local clone_patch="$OMARCHY_ROOT/patches/xonha_$name.patch"
   local stage
 
   if [[ -L $target || ( -e $target && ! -d $target ) ]]; then
@@ -79,11 +79,11 @@ install_xonha_polkit() (
     return 1
   fi
   mkdir -p "$config/plugins" || return 1
-  stage=$(mktemp -d "$config/.xonha-polkit.XXXXXX") || return 1
+  stage=$(mktemp -d "$config/.xonha-$name.XXXXXX") || return 1
   trap 'rm -rf -- "$stage"' EXIT
   cp -aL "$native/." "$stage/" || return 1
-  if ! patch --batch --forward --fuzz=0 -p1 -d "$stage" < "$polkit_patch"; then
-    error "Omarchy polkit agent changed upstream; review $polkit_patch. Installed plugin was not touched."
+  if ! patch --batch --forward --fuzz=0 -p1 -d "$stage" < "$clone_patch"; then
+    error "Omarchy $name plugin changed upstream; review $clone_patch. Installed plugin was not touched."
     return 1
   fi
   jq --slurpfile clone "$clone" '. * $clone[0]' "$native/manifest.json" > "$stage/manifest.json" || return 1
@@ -91,8 +91,15 @@ install_xonha_polkit() (
 
   mkdir -p "$target" || return 1
   cp -aL "$stage/." "$target/" || return 1
-  success "Installed xonha.polkit."
+  success "Installed xonha.$name."
 )
+
+# Authentication dialog that offers the fingerprint when the lid is shut but the
+# USB reader is connected.
+install_xonha_polkit() { install_patched_clone polkit; }
+
+# On-screen display centered on the Samsung 4K monitor.
+install_xonha_osd() { install_patched_clone osd; }
 
 run() {
   header "Install Omarchy shell plugins"
@@ -163,6 +170,7 @@ run() {
 
   install_xonha_bar
   install_xonha_polkit
+  install_xonha_osd
 
   # Keep the local plugin forks in sync with the versioned copies. Plugin code
   # must be copied: Omarchy does not load plugin directories through symlinks.
@@ -186,6 +194,9 @@ run() {
   install -m 0755 "$DOTFILES_ROOT/setup/fingerprint/fingerprint_device.py" "$fingerprint_helper"
   if omarchy-shell shell ping >/dev/null 2>&1; then
     omarchy-shell shell rescanPlugins
+    if ! omarchy plugin list --json | jq -e 'any(.[]; .id == "xonha.osd" and .enabled)' >/dev/null; then
+      omarchy plugin enable xonha.osd
+    fi
     if ! omarchy plugin list --json | jq -e 'any(.[]; .id == "xonha.polkit" and .enabled)' >/dev/null; then
       omarchy plugin enable xonha.polkit
       # Swapping agents live leaves none registered until the shell restarts.
@@ -201,6 +212,7 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
     "") run ;;
     --xonha-bar-only) install_xonha_bar ;;
     --xonha-polkit-only) install_xonha_polkit ;;
-    *) error "Usage: $0 [--xonha-bar-only|--xonha-polkit-only]"; exit 2 ;;
+    --xonha-osd-only) install_xonha_osd ;;
+    *) error "Usage: $0 [--xonha-bar-only|--xonha-polkit-only|--xonha-osd-only]"; exit 2 ;;
   esac
 fi
