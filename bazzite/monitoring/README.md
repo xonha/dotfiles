@@ -1,7 +1,7 @@
 # Bazzite monitoring
 
 Deploy from the client with `bash bazzite/monitoring/setup.sh`.
-The timer checks all 12 containers every five minutes, media mount, application
+The timer checks all 10 containers every five minutes, media mount, application
 HTTP endpoints, SSH banner, SMB port, PostgreSQL and Redis readiness, and ML ping.
 Failures appear in `journalctl --user -u bazzite-healthcheck.service`.
 The monitor reports failures without restarting applications with active work.
@@ -24,7 +24,6 @@ time to at least three minutes and enable the email integration.
 
 Quadlet restart policies use a 30-second retry interval and disable the start
 rate limit so network or storage delays do not permanently exhaust retries.
-Mediarium and Jellyfin already gate startup on the expected media disk.
 Samba uses mount propagation from the parent media directory.
 Immich retains its separate mount-aware recovery and serialized Compose startup.
 Podman boot restart owns the Compose stack; Quadlets use systemd restart policies.
@@ -44,6 +43,6 @@ The `immich:public` check fetches one URL four times
 through its public domain to catch this; a FAIL there with the matching `:http`
 check OK points to the tunnel, not the application.
 SMB TCP checks do not validate authenticated file access or write permissions.
-The `<service>:tailnet` checks cover Keeper, Jellyfin and Mediarium through
-Tailscale Serve and Caddy, the only way to reach them since 2026-12-23.
+The `keeper:tailnet` check covers Keeper through Tailscale Serve and Caddy, the
+only way to reach it since 2026-12-23.
 No reboot or destructive recovery was performed during this audit.

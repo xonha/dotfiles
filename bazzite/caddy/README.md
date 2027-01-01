@@ -23,15 +23,11 @@ keeper.plu.nz ──DNS only──▶ 100.120.120.71
 | Name | Destination | Note |
 |---|---|---|
 | `keeper.plu.nz` | `http://127.0.0.1:8088` | Keeper.sh |
-| `jellyfin.plu.nz` | `http://127.0.0.1:8096` | Jellyfin |
-| `mediarium.plu.nz` | `http://127.0.0.1:8264` | Mediarium |
 | `crafty.plu.nz` | `https://127.0.0.1:8443` | Crafty; self-signed certificate on the backend |
 | `sunshine.plu.nz` | `https://127.0.0.1:47990` | Sunshine (Flatpak, outside the repository); self-signed certificate on the backend |
 
-Keeper, Jellyfin and Mediarium were public through the Cloudflare Tunnel until
-2026-12-23. Only `immich.plu.nz` and `monitor.plu.nz` always use it; Jellyfin and
-Mediarium can be switched back with [expose](../expose/README.md). The previous DNS
-records are saved on bazzite in `~/.config/caddy/dns-backup-20261223.json`.
+Keeper was public through the Cloudflare Tunnel until 2026-12-23. Only
+`immich.plu.nz` and `monitor.plu.nz` use it now. The previous DNS records are saved on bazzite in `~/.config/caddy/dns-backup-20261223.json`.
 
 In production since 2026-11-03: `*.plu.nz` certificate issued by Let's
 Encrypt and renewed by Caddy itself. The `keeper.plu.nz` record was created

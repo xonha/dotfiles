@@ -2,8 +2,7 @@
 
 The media HD (`/dev/sdb1`, ext4, label `hd`, UUID
 `545d7008-0382-4acc-81a6-fd11e1195bbf`) must be mounted at
-`/run/media/system/hd`. Immich, Jellyfin, Mediarium and Samba depend on that
-path.
+`/run/media/system/hd`. Immich and Samba depend on that path.
 
 ## Why fstab plus an udev override
 
@@ -53,6 +52,5 @@ findmnt /run/media/system/hd    # SOURCE must be /dev/sdb1
 systemctl status run-media-system-hd.mount
 ```
 
-User services that require the mount (`podman-restart`, `immich-start`,
-`jellyfin`, `mediarium`) must be started again if they failed while the disk
-was missing. See `bazzite/monitoring/README.md`.
+User services that require the mount (`podman-restart`, `immich-start`) must
+be started again if they failed while the disk was missing. See `bazzite/monitoring/README.md`.

@@ -9,7 +9,7 @@ scp -q "$root/"*.service "$root/"*.timer "$host:.config/systemd/user/"
 # Apply only restart policy overrides: no container recreation or session loss.
 ssh "$host" 'bash -s' <<'REMOTE'
 set -eu
-for unit in samba crafty caddy lab keeper mediarium jellyfin cloudflared; do
+for unit in samba crafty caddy lab keeper cloudflared; do
  mkdir -p "$HOME/.config/systemd/user/$unit.service.d"
  printf '[Unit]\nStartLimitIntervalSec=0\n[Service]\nRestartSec=30\n' > "$HOME/.config/systemd/user/$unit.service.d/30-restart-policy.conf"
 done
