@@ -3,10 +3,12 @@ import Quickshell
 import Quickshell.Services.Pipewire
 import qs.Commons
 
-// Shows a peak on each side of every screen while the microphone is open, whether
-// or not an app is listening. Open means what config/scripts/mute-microphone.sh
-// takes it to mean: at least one capture source is not muted. The peaks grow with
-// the level of the microphone; with reduced motion they stay small and still.
+// Shows a moving wave on each side and in the middle of every screen while the
+// microphone is open, whether or not an app is listening. Open means what
+// config/scripts/mute-microphone.sh takes it to mean: at least one capture source
+// is not muted. The waves grow with the level of the microphone and keep moving in
+// silence, as a reminder that it is open; with reduced motion they stay small and
+// still.
 Item {
   id: root
 
@@ -14,12 +16,15 @@ Item {
   readonly property bool shown: !gameMode && (previewing || microphoneOpen)
 
   // Game mode runs the Samsung below 4K (config/scripts/display_mode.sh). No
-  // peaks and no listening then, on any screen.
+  // waves and no listening then, on any screen.
   readonly property bool gameMode: Quickshell.screens.some(function(s) {
     return s.model === "U32J59x" && s.width * s.devicePixelRatio < 3840
   })
 
-  // 0..1, one turn of the shimmer along the peaks.
+  // Where the 4K window zones meet, as a fraction of the screen height.
+  readonly property real seam: 0.514
+
+  // 0..1, one loop of the waves.
   property real phase: 0
 
   // 0..1, how loud the microphone is.
@@ -54,12 +59,12 @@ Item {
   }
 
   function step(interval) {
-    phase = (phase + interval / 6000) % 1
+    phase = (phase + interval / 12000) % 1
     // A preview while muted has nothing to hear, so it sweeps the whole range.
     var target = meter.enabled ? loudness(pendingPeak)
-      : (previewing ? 0.5 - 0.5 * Math.cos(phase * 6 * Math.PI) : 0)
+      : (previewing ? 0.5 - 0.5 * Math.cos(phase * 12 * Math.PI) : 0)
     pendingPeak = meter.enabled ? meter.peak : 0
-    // Rises with a syllable and falls back slower, so the peaks do not flicker.
+    // Rises with a syllable and falls back slower, so the waves do not flicker.
     level += (target - level) * (target > level ? 0.5 : 0.16)
   }
 
@@ -100,8 +105,9 @@ Item {
       id: frame
       required property var modelData
 
-      SidePeak { service: root; targetScreen: frame.modelData; edge: "left" }
-      SidePeak { service: root; targetScreen: frame.modelData; edge: "right" }
+      Wave { service: root; targetScreen: frame.modelData; place: "left" }
+      Wave { service: root; targetScreen: frame.modelData; place: "right" }
+      Wave { service: root; targetScreen: frame.modelData; place: "center" }
     }
   }
 }

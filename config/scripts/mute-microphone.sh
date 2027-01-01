@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Toggle mute on every capture source, regardless of the current default.
 # Monitor sources are outputs exposed as inputs and are intentionally ignored.
-# The feedback is a peak on each side of the screen (Omarchy plugin xonha.mic-border).
+# The feedback is a moving wave on each side and in the middle of the screen
+# (Omarchy plugin xonha.mic-border).
 
 set -Eeuo pipefail
 

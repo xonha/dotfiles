@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "xonha.mic-border",
   "name": "Microphone border",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": "xonha",
   "license": "MIT",
-  "description": "A peak in the theme's red fading in from each side of every screen while the microphone is open, growing with its level.",
+  "description": "Round waves in the theme's red moving on each side and in the middle of every screen while the microphone is open, growing with its level.",
   "kinds": [
     "service"
   ],
